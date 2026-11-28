@@ -23,6 +23,8 @@ const collections = [
   ['Typography', 28],
   ['Elevation', 6],
 ] as const;
+/** token names break after a slash, not mid-word (phones) */
+const slashes = (s: string) => s.split('/').map((p, j) => (j === 0 ? p : `/<wbr>${p}`)).join('');
 const chain = [
   { state: 'default', prim: 'primitives/primary/800', hex: '#244d9e', token: 'button/surface/solid/primary/default' },
   { state: 'hover', prim: 'primitives/primary/900', hex: '#1b3c7d', token: 'button/surface/solid/primary/hover' },
@@ -141,10 +143,10 @@ const log = [
               <div class="sv-row" data-sv-row={i}>
                 <span class="sv-chip">
                   <span class:list={['sv-sw', r.ring && 'sv-sw--ring']} style={`--sw:${r.hex}`}></span>
-                  {r.prim}
+                  <span set:html={slashes(r.prim)} />
                 </span>
                 <span class="sv-arr" aria-hidden="true"></span>
-                <span class="sv-chip sv-chip--tok">{r.token}</span>
+                <span class="sv-chip sv-chip--tok" set:html={slashes(r.token)} />
                 <span class="sv-arr" aria-hidden="true"></span>
                 <span class="sv-state">{r.state}</span>
               </div>
@@ -321,8 +323,47 @@ const log = [
     font-size: 11.5px;
     color: #6b7588;
   }
+  /* phones (Emir, 28 Nov: the names broke letter by letter in three narrow columns): each row reads top to bottom
+     as a small card — the state, the primitive, a short down line, the semantic token */
+  @media (max-width: 639px) {
+    .sv-head {
+      display: none;
+    }
+    .sv-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      padding: 10px;
+      border: 1px solid #eef1f5;
+      border-radius: 8px;
+    }
+    .sv-state {
+      order: -1;
+      font-size: 11px;
+    }
+    .sv-chip {
+      justify-self: start;
+      max-width: 100%;
+    }
+    .sv-arr {
+      width: 2px;
+      height: 12px;
+      margin-left: 16px;
+      transform-origin: top;
+      transform: scaleY(0.3);
+    }
+    .sv-row > .sv-arr:nth-child(4) {
+      display: none;
+    }
+    .sv-chip {
+      overflow-wrap: normal;
+    }
+    .sv-preview :global(.q-btn) {
+      white-space: nowrap;
+    }
+  }
   .sv-preview {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 18px;
     margin-top: auto;

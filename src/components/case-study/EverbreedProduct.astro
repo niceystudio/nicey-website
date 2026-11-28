@@ -159,7 +159,7 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
   }
   .ep-stage {
     position: sticky;
-    top: calc(var(--head) + (100svh - var(--head) - var(--phone-w) * 852 / 393) / 2);
+    top: calc(var(--head) + (100svh - var(--head) - ((var(--phone-w) - 20px) * 852 / 393 + 20px)) / 2);
     align-self: start;
     display: flex;
     justify-content: center;
@@ -169,7 +169,8 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
   .ep-phone {
     position: relative;
     width: var(--phone-w);
-    aspect-ratio: 393 / 852;
+    /* the screen (inside the 10px padding) has the clip's exact 393 × 852 shape, so nothing is cropped at the sides */
+    height: calc((var(--phone-w) - 20px) * 852 / 393 + 20px);
     padding: 10px;
     border-radius: 52px;
     background: var(--color-band);
@@ -293,6 +294,27 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
     }
     .ep-desk {
       grid-template-columns: 1fr;
+    }
+  }
+  /* phones (Emir, 28 Nov: the two screens ran off the right edge): the same two screens, smaller, inside the column */
+  @media (max-width: 639px) {
+    .ep-desk-stack {
+      padding: 0;
+    }
+    .ep-browser--back {
+      width: 72%;
+      transform: rotate(-1.5deg);
+    }
+    .ep-browser--front {
+      width: 78%;
+      margin-top: 22%;
+    }
+    .ep-dots {
+      padding: 6px 8px;
+    }
+    .ep-dots i {
+      width: 6px;
+      height: 6px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -23,7 +23,7 @@ const STEPS = 5;
 
   <div class="panel agc-panel">
     <div class="agc-bar">
-      <span class="agc-mono">Example · the same change, two ways</span>
+      <span class="agc-mono">Example · <span class="agc-long">the same change, </span>two ways</span>
       <button type="button" class="agc-replay" data-agc-replay>Replay</button>
     </div>
     <div class="agc-cols">
@@ -110,6 +110,12 @@ const STEPS = 5;
     letter-spacing: 0.02em;
     cursor: pointer;
     transition: transform 160ms var(--ease-out);
+  }
+  /* phones (Emir, 28 Nov): the caption fits on one line beside Replay */
+  @media (max-width: 639px) {
+    .agc-long {
+      display: none;
+    }
   }
   .agc-replay::before {
     content: '↻\00a0';
