@@ -208,9 +208,11 @@ const services = [
     width: 100%;
   }
   .sc2-phone {
+    /* the screen (inside the padding) has the clip's exact 393 × 852 shape, so nothing is cropped at the sides */
+    --pad: var(--spacing-2xs);
     width: 180px;
-    aspect-ratio: 393 / 852;
-    padding: var(--spacing-2xs);
+    height: calc((180px - 2 * var(--pad)) * 852 / 393 + 2 * var(--pad));
+    padding: var(--pad);
     border-radius: 34px;
     background: var(--color-band);
   }

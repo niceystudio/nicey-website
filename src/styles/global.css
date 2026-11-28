@@ -584,11 +584,39 @@
     align-self: stretch;
     gap: 2px;
   }
-  /* one line where it fits (after the base rules, so it wins); on a phone the tabs wrap and the file name goes */
+  /* one line where it fits (after the base rules, so it wins) */
   @media (min-width: 640px) {
     .term-bar,
     .term-tabs {
       flex-wrap: nowrap;
+    }
+  }
+  /* phones (Emir, 28 Nov: "fix first" dropped to a second line): the tabs stay on one line and scroll sideways;
+     the file name goes */
+  @media (max-width: 639px) {
+    .term-bar {
+      flex-wrap: nowrap;
+      padding: 0 0 0 56px;
+    }
+    .term-bar::before {
+      left: 14px;
+    }
+    .term-tabs {
+      flex: 1 1 auto;
+      flex-wrap: nowrap;
+      min-width: 0;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      /* a soft edge on the right says there is more to scroll */
+      mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    }
+    .term-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .term-tab {
+      flex: 0 0 auto;
+      padding: 0 8px;
     }
   }
   .term-tab {

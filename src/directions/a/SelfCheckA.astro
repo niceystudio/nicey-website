@@ -61,7 +61,7 @@ const gets = [
       <PixelFieldA mode="drift" seed={17} />
       <div class="scr term" data-scr={JSON.stringify(script)} data-md-skip>
         <div class="scr-bar term-bar">
-          <span>your agent · example run</span>
+          <span class="scr-title"><span class="scr-title-who">your agent · </span>example run</span>
           <button type="button" class="scr-replay" data-scr-replay>Replay</button>
         </div>
         <div class="scr-out" data-scr-out tabindex="0" aria-label="Example self-check run" role="log">
@@ -188,7 +188,15 @@ const gets = [
   .scr-bar {
     padding-right: var(--spacing-2xs);
   }
+  /* one line on every width (Emir, 28 Nov: on a phone the title and Replay were squeezed onto two rows) */
+  .scr-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .scr-replay {
+    flex: 0 0 auto;
     margin-left: auto;
     min-height: 32px;
     padding: 0 var(--spacing-xs);
@@ -199,6 +207,9 @@ const gets = [
     font: inherit;
     cursor: pointer;
     transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .scr-replay::before {
+    content: '↻\00a0';
   }
   .scr-replay:active {
     transform: scale(var(--scale-press));
@@ -220,6 +231,18 @@ const gets = [
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: rgba(243, 240, 233, 0.25) transparent;
+  }
+  /* phones: a shorter window, so it is not a tall empty box before the run starts; the run scrolls inside it */
+  @media (max-width: 639px) {
+    .scr-bar {
+      padding-right: 6px;
+    }
+    .scr-out {
+      height: 300px;
+    }
+    .scr-title-who {
+      display: none;
+    }
   }
   .scr-out:focus-visible {
     outline: 2px solid var(--color-focus);

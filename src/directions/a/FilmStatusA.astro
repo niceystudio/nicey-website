@@ -504,6 +504,50 @@ const tests = [
   .fb-blocked {
     background: #fff8f7;
   }
+  /* phones (Emir, 28 Nov): a compact list — test number with the name under it, the status on the right */
+  @media (max-width: 639px) {
+    .fb-table .q-tr {
+      grid-template-columns: 20px minmax(0, 1fr) auto;
+      grid-template-areas: 'c t s' 'c n s';
+      column-gap: 10px;
+      padding: 8px 10px;
+    }
+    .fb-table .q-tr > :nth-child(1) {
+      grid-area: c;
+    }
+    .fb-table .q-tr > :nth-child(2) {
+      grid-area: t;
+    }
+    .fb-table .q-tr > :nth-child(3) {
+      grid-area: n;
+      color: #6b7588;
+      font-size: 12px;
+    }
+    .fb-table .q-tr > :nth-child(4) {
+      grid-area: s;
+    }
+    .fb-table .q-th {
+      min-height: 30px;
+      padding-block: 0;
+    }
+    .fb-table .q-th > :nth-child(3) {
+      display: none;
+    }
+    .fb-table .q-th {
+      grid-template-areas: 'c t s';
+    }
+    .fb-st {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .fb-lock {
+      text-align: right;
+    }
+    .fb-top .q-btn {
+      white-space: nowrap;
+    }
+  }
   .fb-modal {
     position: absolute;
     top: 50%;

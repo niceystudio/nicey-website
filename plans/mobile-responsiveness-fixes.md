@@ -1,6 +1,6 @@
 # Mobile responsiveness fixes — plan
 
-Status: **plan only, no code yet.** Start after the open PRs (#13–#18) are merged into `master`; then re-check every item below on the live site and update this list before working.
+Status: **done on 28 Nov 2026** (Goran approved starting before #13–#18). All 10 items fixed against the live site (`master` at `c65beb3`), checked at 375px and 390px and on desktop at 1440px.
 
 Found on 28 Nov 2026 from phone screenshots (iPhone, nicey.studio) and a check of every live page at 390px wide.
 
