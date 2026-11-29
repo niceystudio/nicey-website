@@ -8,6 +8,7 @@
  */
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
+import CopyPrompt from '../../components/CopyPrompt.astro';
 import PixelFieldA from './PixelFieldA.astro';
 ---
 
@@ -25,8 +26,9 @@ import PixelFieldA from './PixelFieldA.astro';
         edit your file.
       </p>
       <div class="ha-ctas">
-        {/* Goran 24 Nov: one action here — Get a free audit is already in the nav */}
-        <Button href={links.bookCall} target="_blank" rel="noopener">Book a call</Button>
+        {/* Goran 29 Nov: two actions, like notion.so. Copy the self-check prompt first, contact second */}
+        <CopyPrompt showFile={false} variant="primary" />
+        <Button href={links.bookCall} variant="secondary" target="_blank" rel="noopener">Contact us</Button>
       </div>
     </div>
   </div>
