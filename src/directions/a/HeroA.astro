@@ -26,8 +26,8 @@ import PixelFieldA from './PixelFieldA.astro';
         edit your file.
       </p>
       <div class="ha-ctas">
-        {/* Goran 29 Nov: two actions, like notion.so. Copy the self-check prompt first, contact second */}
-        <CopyPrompt showFile={false} variant="primary" />
+        {/* Goran 29 Nov: two actions, like notion.so. The prompt field with Copy inside first, contact second */}
+        <CopyPrompt showFile={false} field />
         <Button href={links.bookCall} variant="secondary" target="_blank" rel="noopener">Contact us</Button>
       </div>
     </div>
@@ -100,7 +100,8 @@ import PixelFieldA from './PixelFieldA.astro';
   .ha-ctas {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: stretch; /* the prompt field and Contact us share one height */
+    width: 100%;
     gap: var(--spacing-xs);
   }
   /* on load: each line prints in on its block, holds, then the block fades and the text stays */

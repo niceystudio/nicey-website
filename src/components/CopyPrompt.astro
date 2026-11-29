@@ -12,17 +12,24 @@ interface Props {
   showFile?: boolean;
   /** primary (accent fill, e.g. the hero's first action) or secondary (outline, the default) */
   variant?: 'primary' | 'secondary';
+  /** field: the prompt shown in a box, fading out on the right, with the copy button inside (hero, 29 Nov, after notion.so) */
+  field?: boolean;
 }
-const { showFile = true, variant = 'secondary' } = Astro.props;
+const { showFile = true, variant = 'secondary', field = false } = Astro.props;
 const prompt = aiReadyPrompt((Astro.site ?? SITE));
 ---
 
-<div class="cp">
-  <button type="button" class:list={['cp-btn pill pill-lg', variant === 'primary' ? 'pill-ink' : 'pill-outline']} data-copy-prompt={prompt}>
+<div class:list={['cp', field && 'cp--field']}>
+  {field && <span class="cp-text" aria-hidden="true" data-copy-text>{prompt}</span>}
+  <button
+    type="button"
+    class:list={['cp-btn pill', field ? 'pill-sm' : 'pill-lg', variant === 'primary' || field ? 'pill-ink' : 'pill-outline']}
+    data-copy-prompt={prompt}
+  >
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
       ><rect x="5" y="5" width="9" height="9" rx="2"></rect><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"></path></svg
     >
-    <span data-copy-label>Copy prompt for your agent</span>
+    <span data-copy-label>{field ? 'Copy prompt' : 'Copy prompt for your agent'}</span>
   </button>
   {/* hidden in A, but it comes back if copying fails: the way to recover (20 Nov review) */}
   <a href="/ai-ready.md" class="hit cp-file" hidden={!showFile} data-copy-file>/ai-ready.md</a>
@@ -45,6 +52,43 @@ const prompt = aiReadyPrompt((Astro.site ?? SITE));
   .cp-btn.pill-outline.is-done {
     border-color: var(--color-ink);
   }
+  /* field: the whole prompt on one line, fading out before the button; a click anywhere copies */
+  .cp--field {
+    position: relative;
+    flex-wrap: nowrap;
+    width: min(100%, 560px);
+    padding: 6px 6px 6px 16px;
+    gap: var(--spacing-xs);
+    background: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    cursor: pointer;
+    transition: border-color 150ms var(--ease-out);
+  }
+  .cp--field:hover,
+  .cp--field:has(.cp-btn:focus-visible) {
+    border-color: var(--color-ink);
+  }
+  .cp-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    color: var(--color-ink-2);
+    mask-image: linear-gradient(to right, #000 60%, transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 60%, transparent);
+    user-select: none;
+  }
+  .cp--field .cp-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cp--field .cp-file {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+  }
   .cp-file {
     color: var(--color-ink-2);
     text-underline-offset: 3px;
@@ -54,7 +98,11 @@ const prompt = aiReadyPrompt((Astro.site ?? SITE));
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-copy-prompt]').forEach((btn) => {
     const label = btn.querySelector<HTMLElement>('[data-copy-label]')!;
-    const live = btn.parentElement?.querySelector<HTMLElement>('[data-copy-live]');
+    const root = btn.closest<HTMLElement>('.cp');
+    const live = root?.querySelector<HTMLElement>('[data-copy-live]');
+    const idle = label.textContent ?? '';
+    // field: a click on the prompt text copies too
+    if (root?.classList.contains('cp--field')) root.addEventListener('click', (e) => { if (e.target !== btn && !btn.contains(e.target as Node)) btn.click(); });
     let t = 0;
     btn.addEventListener('click', async () => {
       let ok = true;
@@ -63,17 +111,19 @@ const prompt = aiReadyPrompt((Astro.site ?? SITE));
       } catch {
         ok = false;
       }
-      label.textContent = ok ? 'Copied. Paste it into your agent' : "Couldn't copy. Open the prompt file instead";
+      label.textContent = ok
+        ? root?.classList.contains('cp--field') ? 'Copied' : 'Copied. Paste it into your agent'
+        : "Couldn't copy. Open the prompt file instead";
       if (live) live.textContent = label.textContent;
       btn.classList.toggle('is-done', ok);
       clearTimeout(t);
       // failure: show the file link and keep the message until the next click
       if (!ok) {
-        btn.parentElement?.querySelector<HTMLElement>('[data-copy-file]')?.removeAttribute('hidden');
+        root?.querySelector<HTMLElement>('[data-copy-file]')?.removeAttribute('hidden');
         return;
       }
       t = window.setTimeout(() => {
-        label.textContent = 'Copy prompt for your agent';
+        label.textContent = idle;
         btn.classList.remove('is-done');
       }, 2200);
     });
