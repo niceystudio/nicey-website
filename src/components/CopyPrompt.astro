@@ -84,6 +84,22 @@ const prompt = aiReadyPrompt((Astro.site ?? SITE));
     align-items: center;
     gap: 8px;
   }
+  /* mobile: no room for the prompt to read, so only the button (Goran 29 Nov) */
+  @media (max-width: 767px) {
+    .cp--field {
+      width: auto;
+      padding: 0;
+      background: none;
+      border: 0;
+    }
+    .cp-text {
+      display: none;
+    }
+    .cp--field .cp-btn {
+      padding: 15px 20px;
+      line-height: 1.5;
+    }
+  }
   .cp--field .cp-file {
     position: absolute;
     top: calc(100% + 8px);
