@@ -65,6 +65,13 @@ const org = {
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Google tag (GTM-TRJD9GKN) -->
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-TRJD9GKN"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
@@ -86,6 +93,7 @@ const org = {
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistMonoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistPixelLatin} as="font" type="font/woff2" crossorigin />

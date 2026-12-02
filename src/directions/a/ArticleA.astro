@@ -104,19 +104,25 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
                 )
               ) : 'table' in b ? (
                 <div class="ar-table-wrap">
-                  <table class="ar-table">
+                  <table class="ar-table" role="table">
                     {b.table.caption && <caption class="caption-sm">{b.table.caption}</caption>}
-                    <thead>
-                      <tr>
+                    <thead role="rowgroup">
+                      <tr role="row">
                         {b.table.head.map((h) => (
-                          <th scope="col">{h}</th>
+                          <th scope="col" role="columnheader">{h}</th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {b.table.rows.map((r) => (
-                        <tr>
-                          {r.map((c, k) => (k === 0 ? <th scope="row" set:html={c} /> : <td set:html={c} />))}
+                        <tr role="row">
+                          {r.map((c, k) =>
+                            k === 0 ? (
+                              <th scope="row" role="rowheader" set:html={c} />
+                            ) : (
+                              <td role="cell" data-label={b.table.head[k]} set:html={c} />
+                            ),
+                          )}
                         </tr>
                       ))}
                     </tbody>
@@ -399,6 +405,53 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
   .ar-table tbody tr:last-child > * {
     border-bottom: 0;
+  }
+  /* phones (Emir, 28 Nov: three columns were too tight and code names split): each row becomes a small card —
+     the first cell as its title, every other cell under its column name. The roles keep it a table for screen readers. */
+  @media (max-width: 639px) {
+    .ar-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .ar-table,
+    .ar-table caption,
+    .ar-table tbody,
+    .ar-table tr,
+    .ar-table tbody th,
+    .ar-table td {
+      display: block;
+    }
+    .ar-table tbody tr {
+      padding: var(--spacing-sm);
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .ar-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .ar-table tbody th,
+    .ar-table td {
+      padding: 0;
+      border-bottom: 0;
+    }
+    .ar-table td {
+      margin-top: var(--spacing-2xs);
+    }
+    .ar-table td::before {
+      content: attr(data-label);
+      display: block;
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+    .ar-table :global(code) {
+      overflow-wrap: anywhere;
+    }
   }
   .ar-callout {
     display: flex;

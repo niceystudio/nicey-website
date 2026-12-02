@@ -15,6 +15,16 @@ const bars = [9, 4, 7, 6, 3];
 const scores = ['76/100', '34/100', '58/100', '51/100', '27/100'];
 const days = ['2 days', '5 days', '1 day', '3 days', '4 days'];
 const bar = (n: number) => '▇'.repeat(n) + '░'.repeat(12 - n);
+/* phones (Emir, 28 Nov: the scores were cut off): about 30 characters fit, so a shorter bar and the score without /100 */
+const barS = (n: number) => '▇'.repeat(Math.round(n / 1.5)) + '░'.repeat(8 - Math.round(n / 1.5));
+const short = (s: string) => s.replace('/100', '');
+const drift: [string, string, string][] = [
+  ['color.accent', '≠', 'purple-2'],
+  ['border/default', '=', 'border/default'],
+  ['text/default', '≠', 'col-7'],
+  ['border/primary/default', '=', 'border/primary/default'],
+  ['opacity/disabled', '≠', 'violet-final'],
+];
 const pages = [
   {
     id: 'score',
@@ -26,6 +36,11 @@ const pages = [
       ''.padEnd(46, '─'),
       `${'grade'.padEnd(19)} C`,
     ],
+    narrow: [
+      ...pillars.map((p, i) => `${p.padEnd(18)}${barS(bars[i])} ${short(scores[i])}`),
+      ''.padEnd(29, '─'),
+      `${'grade'.padEnd(18)}C`,
+    ],
   },
   {
     id: 'drift',
@@ -35,12 +50,9 @@ const pages = [
     lines: [
       `${'figma'.padEnd(24)}   code`,
       ''.padEnd(46, '─'),
-      `${'color.accent'.padEnd(24, '.')} ≠ purple-2`,
-      `${'border/default'.padEnd(24, '.')} = border/default`,
-      `${'text/default'.padEnd(24, '.')} ≠ col-7`,
-      `${'border/primary/default'.padEnd(24, '.')} = border/primary/default`,
-      `${'opacity/disabled'.padEnd(24, '.')} ≠ violet-final`,
+      ...drift.map(([f, s, c]) => `${f.padEnd(24, '.')} ${s} ${c}`),
     ],
+    narrow: ['figma → code', ''.padEnd(29, '─'), ...drift.map(([f, s, c]) => `${f}\n  ${s} ${c}`)],
   },
   {
     id: 'fix',
@@ -48,6 +60,7 @@ const pages = [
     cmd: 'nicey audit your-file.fig --page fix',
     note: 'Top findings, each sized in days.',
     lines: pillars.map((p, i) => `${String(i + 1).padStart(2, '0')}  ${p.toLowerCase().padEnd(20, '.')} top finding  ${days[i]}`),
+    narrow: pillars.map((p, i) => `${String(i + 1).padStart(2, '0')} ${p.toLowerCase().padEnd(18, '.')} ${days[i]}`),
   },
 ];
 ---
@@ -66,7 +79,7 @@ const pages = [
     </Fragment>
     {
       pages.map((p, i) => (
-        <pre class="term-body term-cursor ra-page" role="tabpanel" tabindex="0" aria-label={`audit report: ${p.tab}`} hidden={i !== 0} data-ra-page={i}><span><span class="term-ps">$</span> {p.cmd}</span>{'\n'}<span class="term-note"># {p.note}</span>{'\n\n'}{p.lines.join('\n')}</pre>
+        <pre class="term-body term-cursor ra-page" role="tabpanel" tabindex="0" aria-label={`audit report: ${p.tab}`} hidden={i !== 0} data-ra-page={i}><span><span class="term-ps">$</span> {p.cmd}</span>{'\n'}<span class="term-note"># {p.note}</span>{'\n\n'}<span class="ra-wide">{p.lines.join('\n')}</span><span class="ra-narrow">{p.narrow.join('\n')}</span></pre>
       ))
     }
   </Terminal>
@@ -97,6 +110,23 @@ const pages = [
   .ra-page[hidden] {
     display: none;
   }
+  .ra-narrow {
+    display: none;
+  }
+  /* phones: the narrow page (about 30 characters a line); the command line wraps instead of running off */
+  @media (max-width: 560px) {
+    .ra-page {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 12px;
+    }
+    .ra-wide {
+      display: none;
+    }
+    .ra-narrow {
+      display: inline;
+    }
+  }
   @media (max-width: 900px) {
     .ra-stage {
       padding: var(--spacing-md);
@@ -121,6 +151,13 @@ const pages = [
       i = k;
       selectTab(tabs, k);
       pages.forEach((p, n) => (p.hidden = n !== k));
+      // phones: the tab row scrolls sideways; keep the open tab fully in view (without moving the page)
+      const row = tabs[k].parentElement;
+      if (row && row.scrollWidth > row.clientWidth) {
+        const t = tabs[k];
+        if (t.offsetLeft < row.scrollLeft) row.scrollLeft = t.offsetLeft;
+        else if (t.offsetLeft + t.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = t.offsetLeft + t.offsetWidth - row.clientWidth + 24;
+      }
     };
     selectTab(tabs, 0);
     tabKeys(tabs, (n) => {

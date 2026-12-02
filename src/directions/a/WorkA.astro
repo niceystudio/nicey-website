@@ -97,10 +97,11 @@ const rows: Row[] = [
               <span class="flex flex-[1_1_220px] flex-col gap-2.5">
                 <span class="text-work">{r.name}</span>
                 <span class="caption-sm text-ink-2">{r.meta}</span>
-                <span class="wka-wip">Case study in progress</span>
+                <span class="wka-wip"><span class="wka-wip-t">Case study in progress</span><span class="wka-wip-car" aria-hidden="true"></span></span>
               </span>
               <span class="max-w-[44ch] flex-[1_1_300px] text-body text-pretty text-ink-2">{r.description}</span>
               <span aria-hidden="true"></span>
+              <span class="wka-noise" aria-hidden="true"></span>
             </div>
           )}
         </li>
@@ -436,9 +437,6 @@ const rows: Row[] = [
     .wka :global(.work-row.is-wip:hover) {
       background: transparent !important;
     }
-    .wka :global(.work-row.is-wip:hover)::before {
-      transform: scaleY(0) !important;
-    }
     .wka :global(.work-row:hover) {
       background: var(--color-surface) !important;
     }
@@ -476,3 +474,51 @@ const rows: Row[] = [
     font-weight: 400;
   }
 </style>
+
+<style is:global>
+  /* Work in progress rows (30 Nov, Emir): the row has no case study yet, so its hover is a different state.
+     Desktop: the label is hidden at rest (visibility keeps its space, no jump); on hover the row fills with a stepped
+     ASCII dither and the label types in with a blinking caret. Touch screens have no hover: the label stays visible. */
+  .wka .work-row.is-wip { overflow: hidden; }
+  .wka .wka-wip { display: inline-flex; align-items: center; }
+  .wka .wka-wip-t { display: inline-block; white-space: nowrap; }
+  .wka .wka-wip-car { display: none; width: 0.6em; height: 1.05em; margin-left: 3px; background: var(--color-accent); }
+  .wka .wka-noise { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .wka .work-row.is-wip .wka-wip { visibility: hidden; }
+    .wka .work-row.is-wip:hover .wka-wip { visibility: visible; color: var(--color-ink); }
+    .wka .work-row.is-wip:hover .wka-wip-car { display: inline-block; }
+    .wka .work-row.is-wip:hover::before { transform: scaleY(1) !important; background: var(--color-muted) !important; }
+    .wka .wka-noise {
+      display: block; position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+      font-family: var(--font-mono); font-size: 12px; line-height: 14px; white-space: normal; word-break: break-all; overflow-wrap: anywhere;
+      color: var(--color-ink-2); opacity: 0;
+    }
+    .wka .work-row.is-wip:hover .wka-noise { opacity: 0.16; clip-path: inset(0 0 0 0); }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .wka .wka-noise { clip-path: inset(0 100% 0 0); transition: opacity 150ms linear, clip-path 420ms steps(10, end); }
+    .wka .work-row.is-wip:hover .wka-wip-t { animation: wka-retype 640ms steps(22, end) both; }
+    .wka .work-row.is-wip:hover .wka-wip-car { animation: wka-car-in 1ms linear 640ms both, wka-blink 1s steps(2, jump-none) 640ms infinite; }
+  }
+  @keyframes wka-retype { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes wka-car-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes wka-blink { 50% { opacity: 0.25; } }
+</style>
+
+<script>
+  // fill each work-in-progress row's dither once; re-roll it while the row is hovered
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const GL = '·:-=+*#%@/\\|<>[]{}01';
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll<HTMLElement>('.wka-noise').forEach((n) => {
+      const roll = () => { let s = ''; for (let i = 0; i < 2400; i++) s += GL[(Math.random() * GL.length) | 0]; n.textContent = s; };
+      roll();
+      if (reduced) return;
+      let t = 0;
+      const row = n.parentElement!;
+      row.addEventListener('pointerenter', () => { clearInterval(t); t = window.setInterval(roll, 90); });
+      row.addEventListener('pointerleave', () => clearInterval(t));
+    });
+  }
+</script>
