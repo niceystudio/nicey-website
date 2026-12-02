@@ -1,6 +1,6 @@
 ---
 import '@fontsource-variable/geist';
-import { SITE, GA_ID } from '../lib/site';
+import { SITE, GTM_ID } from '../lib/site';
 import '@fontsource-variable/geist-mono';
 import '@fontsource/geist-pixel/400.css';
 // the Editorial style's display face; the file is only fetched once that style is picked
@@ -44,9 +44,9 @@ const tokenCss = {
   font: { editorial: instrumentSerifLatin } as Record<string, string>,
 };
 const siteUrl = (Astro.site ?? SITE).href;
-// Google Analytics (src/lib/track.ts): only on the production deployment and only once GA_ID is set, so previews,
-// local builds and Lighthouse CI don't count
-const gaId = process.env.VERCEL_ENV === 'production' ? GA_ID : '';
+// Google Tag Manager (GA4 and the events in src/lib/track.ts): only on the production deployment, so previews, local
+// builds and Lighthouse CI don't count
+const gtmId = process.env.VERCEL_ENV === 'production' ? GTM_ID : '';
 // who we are, said the same way as the footer and the home page; sameAs = the profiles in links.ts
 const org = {
   '@context': 'https://schema.org',
@@ -65,13 +65,45 @@ const org = {
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Google tag (GTM-TRJD9GKN) -->
-    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-TRJD9GKN"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
+    {
+      gtmId && (
+        <>
+          <!-- Google Tag Manager: consent defaults and a clean address go in before the container loads -->
+          <script is:inline>
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () {
+              dataLayer.push(arguments);
+            };
+            // consent mode: analytics cookies only after "Allow" in the consent bar (ConsentBar.astro); ads never
+            var c = null;
+            try {
+              c = localStorage.getItem('nicey-consent');
+            } catch (e) {}
+            gtag('consent', 'default', {
+              analytics_storage: c === 'granted' ? 'granted' : 'denied',
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
+            });
+            // cal.com forwards the attendee's name and email to /booked in the URL: take them out of the address
+            // before GTM can read it; /booked reads the original query from window.__bookedQuery
+            if (location.pathname.replace(/\/$/, '') === '/booked' && location.search) {
+              window.__bookedQuery = location.search;
+              history.replaceState(null, '', location.pathname);
+            }
+            // page_location for the GA4 tag in GTM: path plus utm_* only, so no other query string reaches GA
+            var keep = new URLSearchParams();
+            new URLSearchParams(location.search).forEach(function (v, k) {
+              if (k.indexOf('utm_') === 0) keep.set(k, v);
+            });
+            var s = keep.toString();
+            dataLayer.push({ page_location: location.origin + location.pathname + (s ? '?' + s : '') });
+            dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          </script>
+          <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`} />
+        </>
+      )
+    }
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
@@ -97,40 +129,6 @@ const org = {
     <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistMonoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistPixelLatin} as="font" type="font/woff2" crossorigin />
-    {
-      gaId && (
-        <>
-          <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
-          <script is:inline define:vars={{ gaId }}>
-            // page_location without the query string (keeping utm_*): cal.com forwards the attendee's name and email
-            // to /booked in the URL, and personal data must never reach Google Analytics
-            window.dataLayer = window.dataLayer || [];
-            window.gtag = function () {
-              dataLayer.push(arguments);
-            };
-            var q = new URLSearchParams(location.search);
-            var keep = new URLSearchParams();
-            q.forEach(function (v, k) {
-              if (k.indexOf('utm_') === 0) keep.set(k, v);
-            });
-            var s = keep.toString();
-            // consent mode: analytics cookies only after "Allow" in the consent bar (ConsentBar.astro); ads never
-            var c = null;
-            try {
-              c = localStorage.getItem('nicey-consent');
-            } catch (e) {}
-            gtag('consent', 'default', {
-              analytics_storage: c === 'granted' ? 'granted' : 'denied',
-              ad_storage: 'denied',
-              ad_user_data: 'denied',
-              ad_personalization: 'denied',
-            });
-            gtag('js', new Date());
-            gtag('config', gaId, { page_location: location.origin + location.pathname + (s ? '?' + s : '') });
-          </script>
-        </>
-      )
-    }
     <!-- Theme before first paint: stored choice, else the system preference. -->
     <script is:inline>
       (function () {
@@ -172,6 +170,6 @@ const org = {
   <body>
     <slot />
     <TokenSwitcher />
-    {gaId && <ConsentBar />}
+    {gtmId && <ConsentBar />}
   </body>
 </html>

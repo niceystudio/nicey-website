@@ -56,15 +56,17 @@ import Button from '../components/ui/Button.astro';
   import { track } from '../lib/track';
 
   // once per booking: a reload or a second visit in the same tab doesn't count again
+  // on production Base.astro has already taken the query out of the address (before GTM loads) and kept it here
+  const query = (window as unknown as { __bookedQuery?: string }).__bookedQuery ?? location.search;
   const KEY = 'nicey-booked';
   let seen = false;
   try {
     const last = sessionStorage.getItem(KEY);
-    // the address is cleaned below, so a reload arrives with no query: that is the same booking
-    seen = last !== null && (location.search === '' || last === location.search);
-    if (!seen) sessionStorage.setItem(KEY, location.search);
+    // the address is cleaned, so a reload arrives with no query: that is the same booking
+    seen = last !== null && (query === '' || last === query);
+    if (!seen) sessionStorage.setItem(KEY, query);
   } catch {}
-  const source = new URLSearchParams(location.search).get('source') ?? 'site';
+  const source = new URLSearchParams(query).get('source') ?? 'site';
   if (!seen) track(source === 'audit' ? 'audit_requested' : 'call_booked', { source });
   // cal.com forwards the attendee's name and email in the URL: drop them from the address bar and history
   if (location.search) history.replaceState(null, '', location.pathname);

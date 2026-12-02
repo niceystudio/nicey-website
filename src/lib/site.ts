@@ -5,5 +5,5 @@
 export const SITE_URL = 'https://nicey.studio';
 export const SITE = new URL(SITE_URL);
 
-/** Google Analytics 4 measurement ID (G-…). Empty = no analytics on the site. */
-export const GA_ID = '';
+/** Google Tag Manager container (GTM-…); GA4 is set up inside it. Empty = no analytics on the site. */
+export const GTM_ID = 'GTM-TRJD9GKN';
