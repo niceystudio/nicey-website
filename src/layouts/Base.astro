@@ -90,8 +90,11 @@ const org = {
     <script type="application/ld+json" set:html={JSON.stringify(org)} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="color-scheme" content="light dark" />
+    <!-- icons: .ico for tools that never read the SVG, SVG for modern tabs (dark-scheme aware), manifest for Android -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistMonoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistPixelLatin} as="font" type="font/woff2" crossorigin />

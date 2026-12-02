@@ -1,0 +1,14 @@
+{
+  "name": "Nicey Studio",
+  "short_name": "Nicey",
+  "description": "A design systems studio for legacy products and teams scaling with agents.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#fff8f1",
+  "theme_color": "#fff8f1",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
