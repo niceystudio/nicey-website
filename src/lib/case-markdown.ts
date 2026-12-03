@@ -72,7 +72,7 @@ export function caseMarkdown(s: CaseStudy, url: string): string {
   // direction A · The project (24 Nov): the client card and the written story, same text as the page
   if (s.client) {
     const c = s.client;
-    out.push('## The project', '', c.storyHeading, '', `### ${c.name}`, '', ...c.facts.map((f) => `- **${f.term}**: ${f.detail}`), '');
+    out.push('## The project', '', ...(c.storyHeading ? [c.storyHeading, ''] : []), `### ${c.name}`, '', ...c.facts.map((f) => `- **${f.term}**: ${f.detail}`), '');
     for (const [h, ps] of [['Overview', c.overview], ['The challenge', c.challenge], ['The result', c.results]] as const) {
       out.push(`### ${h}`, '', ...ps.flatMap((p) => [p, '']));
     }

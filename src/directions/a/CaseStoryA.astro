@@ -10,7 +10,11 @@ import type { CaseStudy } from '../../data/case-studies';
 
 interface Props {
   study: CaseStudy;
+  /** Goran 3 Dec (one hero): no big heading and no client card (its facts are in the hero strip); each block is a
+   *  heading on the left and its text on the right */
+  plain?: boolean;
 }
+const { plain = false } = Astro.props;
 const c = Astro.props.study.client!;
 const blocks = [
   { h: 'Overview', ps: c.overview },
@@ -19,13 +23,15 @@ const blocks = [
 ];
 ---
 
-<section aria-labelledby="story-head" class="container-page cst">
-  <SectionHead id="story-head" caption="The project" headingClass="max-w-[22ch]">
-    {c.storyHeading}
-  </SectionHead>
+<section aria-label={plain ? `About the project with ${c.name}` : undefined} aria-labelledby={plain ? undefined : 'story-head'} class:list={['container-page cst', plain && 'cst--plain']}>
+  {!plain && c.storyHeading && (
+    <SectionHead id="story-head" caption="The project" headingClass="max-w-[22ch]">
+      {c.storyHeading}
+    </SectionHead>
+  )}
 
   <div class="cst-body">
-    <aside class="cst-card" aria-label={`About ${c.name}`}>
+    {!plain && <aside class="cst-card" aria-label={`About ${c.name}`}>
       <p class="cst-client m-0">{c.name}</p>
       <dl class="cst-facts m-0">
         {
@@ -37,7 +43,7 @@ const blocks = [
           ))
         }
       </dl>
-    </aside>
+    </aside>}
 
     <div class="cst-text">
       {
@@ -131,6 +137,34 @@ const blocks = [
     font-size: 22px;
     line-height: 1.25;
     font-weight: 400;
+  }
+  /* plain: one column of rows, heading left and text right, ruled like the facts strip */
+  .cst--plain .cst-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cst--plain .cst-text {
+    max-width: none;
+    gap: 0;
+  }
+  .cst--plain .cst-block {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--spacing-sm) var(--spacing-2xl);
+    padding-block: var(--spacing-lg);
+    border-top: 1px solid var(--a-rule);
+  }
+  .cst--plain .cst-block > p {
+    grid-column: 2;
+    max-width: 68ch;
+  }
+  @media (max-width: 1023px) {
+    .cst--plain .cst-block {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-sm);
+    }
+    .cst--plain .cst-block > p {
+      grid-column: 1;
+    }
   }
   .cst-p {
     font-size: var(--text-body);
