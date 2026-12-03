@@ -9,7 +9,8 @@ const PASS = 85, PARTIAL = 55;
 const result = (s) => (s === null ? 'n/a' : s >= PASS ? 'pass' : s >= PARTIAL ? 'partial' : 'fail');
 const pct = (b, t) => (t ? Math.round((1000 * b) / t) / 10 : null);
 const clamp = (x) => (x === null ? null : Math.max(0, Math.min(100, Math.round(x))));
-const ex = (a, n = 3) => [...new Set(a)].slice(0, n);
+// examples are labels, or [label, Figma node id] so the agent can link straight to the layer
+const ex = (a, n = 3) => { const seen = new Set(), out = []; for (const x of a) { const [l, id] = Array.isArray(x) ? x : [x, null]; if (seen.has(l)) continue; seen.add(l); out.push([l, id]); if (out.length >= n) break; } return out; };
 const bump = (o, k, n = 1) => (o[k] = (o[k] || 0) + n);
 const ws = (s) => s !== s.trim() || /\s{2,}/.test(s) || s.split('/').some((g) => g !== g.trim());
 const EMOJI = /\p{Extended_Pictographic}/u;
@@ -38,12 +39,16 @@ const localVar = new Map(all.map((v) => [v.id, v]));
 const isAlias = (val) => val && typeof val === 'object' && val.type === 'VARIABLE_ALIAS';
 const aliasedBy = {};
 for (const v of all) for (const val of Object.values(v.valuesByMode)) if (isAlias(val)) bump(aliasedBy, val.id);
+const hexOf = (c) => '#' + [c.r, c.g, c.b].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('') + (c.a === undefined || c.a === 1 ? '' : Math.round(c.a * 255).toString(16).padStart(2, '0'));
+const aliasName = (v) => { for (const val of Object.values(v.valuesByMode)) if (isAlias(val)) { const t = localVar.get(val.id); return t ? t.name : null; } return null; };
+const literalOf = (v) => { for (const val of Object.values(v.valuesByMode)) { if (isAlias(val)) continue; if (val && typeof val === 'object' && 'r' in val) return hexOf(val); if (typeof val === 'string') return val; } return null; };
 const vars = all.map((v) => {
   const col = colById.get(v.variableCollectionId);
   let alias = 0, raw = 0;
   for (const md of col ? col.modes : []) { const val = v.valuesByMode[md.modeId]; if (val === undefined) continue; if (isAlias(val)) alias++; else raw++; }
   return { id: v.id, name: v.name, collection: col ? col.name : '?', type: v.resolvedType, scopes: v.scopes, web: (v.codeSyntax && v.codeSyntax.WEB) || '',
-    value: raw === 0 ? 'alias' : alias === 0 ? 'raw' : 'mixed', aliasedBy: aliasedBy[v.id] || 0, hasDescription: !!v.description };
+    value: raw === 0 ? 'alias' : alias === 0 ? 'raw' : 'mixed', aliasedBy: aliasedBy[v.id] || 0, hasDescription: !!v.description,
+    aliasOf: aliasName(v), literal: literalOf(v), modeNames: col ? col.modes.map((md) => md.name) : [] };
 });
 const firstValue = (v) => { // first literal value, following local aliases
   const seen = new Set();
@@ -61,7 +66,7 @@ const unscopedOf = (v) => v.scopes.length === 1 && v.scopes[0] === 'ALL_SCOPES';
 const KEYS = ['text', 'textColor', 'fill', 'stroke', 'radius', 'spacing', 'effect', 'iconColor'];
 const blank = () => Object.fromEntries(KEYS.map((k) => [k, [0, 0]]));
 const total = blank();
-const usage = {}, hex = {};
+const usage = {}, hex = {}, hexNodes = {}, styleIds = {}, rawNode = {};
 const rawValues = { spacing: {}, radius: {} };
 const opacity = [], instances = [], roots = [], sets = [];
 const FRAMEISH = ['FRAME', 'COMPONENT', 'COMPONENT_SET', 'INSTANCE', 'SECTION'];
@@ -70,7 +75,7 @@ const SPACING = ['itemSpacing', 'counterAxisSpacing', 'paddingLeft', 'paddingRig
 const CORNERS = ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius'];
 const isSolid = (p) => p && p.type === 'SOLID' && p.visible !== false;
 const toHex = (c) => '#' + [c.r, c.g, c.b].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
-const rawValue = (kind, v) => bump(rawValues[kind], String(Math.round(v * 100) / 100));
+const rawValue = (kind, v, id) => { const k = String(Math.round(v * 100) / 100); bump(rawValues[kind], k); rawNode[kind + k] = rawNode[kind + k] || id; };
 const styled = (id) => !!id && id !== figma.mixed;
 
 function walk(n, s, root) {
@@ -81,8 +86,10 @@ function walk(n, s, root) {
     const key = field === 'fills' ? (n.type === 'TEXT' ? 'textFill' : FRAMEISH.includes(n.type) ? 'frameFill' : 'shapeFill') : field;
     for (const a of Array.isArray(val) ? val : [val]) if (a && a.id) { bump((usage[a.id] = usage[a.id] || {}), key); s.tokens++; }
   }
+  for (const k of ['textStyleId', 'fillStyleId', 'strokeStyleId', 'effectStyleId']) if (styled(n[k])) { styleIds[n[k]] = styleIds[n[k]] || [k.replace('StyleId', ''), 0, n.id]; styleIds[n[k]][1]++; }
   if (styled(n.textStyleId) || n.fillStyleId || n.strokeStyleId || n.effectStyleId) s.tokens++;
-  const miss = (k) => s.miss.push(k);
+  const miss = (k) => { s.miss.push(k); s.first[k] = s.first[k] || n.id; };
+  const typed = (c) => { const h = toHex(c); bump(hex, h); const a = (hexNodes[h] = hexNodes[h] || []); if (a.length < 6) a.push([n.id, root.id]); };
   if (n.type === 'TEXT') {
     s.text[1]++;
     let ok = styled(n.textStyleId);
@@ -90,39 +97,39 @@ function walk(n, s, root) {
     if (ok) s.text[0]++; else miss('text');
     if (Array.isArray(n.fills)) for (const p of n.fills.filter(isSolid)) {
       s.textColor[1]++;
-      if ((p.boundVariables && p.boundVariables.color) || styled(n.fillStyleId)) s.textColor[0]++; else { bump(hex, toHex(p.color)); miss('textColor'); }
+      if ((p.boundVariables && p.boundVariables.color) || styled(n.fillStyleId)) s.textColor[0]++; else { typed(p.color); miss('textColor'); }
     }
   } else if ('fills' in n && Array.isArray(n.fills)) {
     const key = ICONISH.includes(n.type) ? 'iconColor' : 'fill';
     for (const p of n.fills.filter(isSolid)) {
       s[key][1]++;
-      if ((p.boundVariables && p.boundVariables.color) || styled(n.fillStyleId)) s[key][0]++; else { if (key === 'fill') bump(hex, toHex(p.color)); miss(key); }
+      if ((p.boundVariables && p.boundVariables.color) || styled(n.fillStyleId)) s[key][0]++; else { if (key === 'fill') typed(p.color); miss(key); }
     }
   }
   if ('strokes' in n && Array.isArray(n.strokes) && n.strokeWeight !== 0) {
     const key = ICONISH.includes(n.type) ? 'iconColor' : 'stroke';
     for (const p of n.strokes.filter(isSolid)) {
       s[key][1]++;
-      if ((p.boundVariables && p.boundVariables.color) || n.strokeStyleId) s[key][0]++; else { if (key === 'stroke') bump(hex, toHex(p.color)); miss(key); }
+      if ((p.boundVariables && p.boundVariables.color) || n.strokeStyleId) s[key][0]++; else { if (key === 'stroke') typed(p.color); miss(key); }
     }
   }
   if ('cornerRadius' in n && n.type !== 'TEXT' && !ICONISH.includes(n.type) && (n.cornerRadius === figma.mixed || n.cornerRadius > 0)) {
     s.radius[1]++;
     if (CORNERS.some((c) => bv[c]) || bv.cornerRadius) s.radius[0]++;
-    else { miss('radius'); rawValue('radius', n.cornerRadius === figma.mixed ? Math.max(...CORNERS.map((c) => n[c] || 0)) : n.cornerRadius); }
+    else { miss('radius'); rawValue('radius', n.cornerRadius === figma.mixed ? Math.max(...CORNERS.map((c) => n[c] || 0)) : n.cornerRadius, n.id); }
   }
   if (n.layoutMode && n.layoutMode !== 'NONE')
     for (const f of SPACING)
       if (typeof n[f] === 'number' && n[f] > 0 && !(f === 'itemSpacing' && n.primaryAxisAlignItems === 'SPACE_BETWEEN') && !(f === 'counterAxisSpacing' && n.layoutWrap !== 'WRAP')) {
         s.spacing[1]++;
-        if (bv[f]) s.spacing[0]++; else { miss('spacing'); rawValue('spacing', n[f]); }
+        if (bv[f]) s.spacing[0]++; else { miss('spacing'); rawValue('spacing', n[f], n.id); }
       }
   if ('effects' in n && Array.isArray(n.effects))
     for (const e of n.effects.filter((e) => e.visible !== false)) {
       s.effect[1]++;
       if (n.effectStyleId) s.effect[0]++; else miss('effect');
     }
-  if (typeof n.opacity === 'number' && n.opacity < 1 && !bv.opacity && n !== root) opacity.push({ root: root.id, value: Math.round(n.opacity * 100) });
+  if (typeof n.opacity === 'number' && n.opacity < 1 && !bv.opacity && n !== root) opacity.push({ root: root.id, value: Math.round(n.opacity * 100), id: n.id });
   if (n.type === 'INSTANCE') {
     instances.push({ node: n, root: root.name });
     for (const c of n.findAllWithCriteria({ types: ['INSTANCE'] })) instances.push({ node: c, root: root.name });
@@ -148,23 +155,23 @@ for (const page of figma.root.children) {
       } catch (e) { error = true; }
       sets.push({ id: r.id, name: r.name, page: page.name, variants: r.children.length, axes, props, hasDescription: !!r.description, error });
     }
-    const s = { ...blank(), tokens: 0, miss: [] };
+    const s = { ...blank(), tokens: 0, miss: [], first: {} };
     walk(r, s, r);
     for (const k of KEYS) { total[k][0] += s[k][0]; total[k][1] += s[k][1]; }
-    roots.push({ id: r.id, name: r.name, stats: s, tokens: s.tokens });
+    roots.push({ id: r.id, name: r.name, stats: s, tokens: s.tokens, first: s.first });
   }
   if (sampled) break;
 }
 if (figma.currentPage !== startPage) await figma.setCurrentPageAsync(startPage);
 
 // instances: main component here, in another library, or deleted
-const foreign = {}, missingMains = [];
+const foreign = {}, foreignNode = {}, missingMains = [];
 for (const { node, root } of instances) {
   if (Date.now() - T0 > BUDGET) { sampled = true; break; }
   let main = null;
   try { main = await node.getMainComponentAsync(); } catch (e) {}
-  if (!main) { missingMains.push(root); continue; }
-  if (main.remote) bump(foreign, main.parent && main.parent.type === 'COMPONENT_SET' ? main.parent.name : main.name);
+  if (!main) { missingMains.push([`in ${root}`, node.id]); continue; }
+  if (main.remote) { const k = main.parent && main.parent.type === 'COMPONENT_SET' ? main.parent.name : main.name; bump(foreign, k); foreignNode[k] = foreignNode[k] || node.id; }
 }
 // variables that come from another library
 let bindings = 0, remoteBindings = 0;
@@ -204,7 +211,7 @@ coverage.iconColor = { bound: iconBound, total: iconTotal, pct: pct(iconBound, i
 const covKeys = Object.keys(COVERAGE_WEIGHTS).filter((k) => coverage[k].total);
 const covScore = covKeys.length ? covKeys.reduce((a, k) => a + coverage[k].pct * COVERAGE_WEIGHTS[k], 0) / covKeys.reduce((a, k) => a + COVERAGE_WEIGHTS[k], 0) : null;
 // icon colours leave artwork out of the count, so their examples do too; the other kinds count everything
-const worstOf = (kind) => roots.filter((r) => kind !== 'iconColor' || !artwork.has(r.id)).map((r) => [artwork.has(r.id) ? `${r.name}, artwork` : r.name, r.stats.miss.filter((k) => k === kind).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([nm, n]) => `${nm} (${n})`);
+const worstOf = (kind) => roots.filter((r) => kind !== 'iconColor' || !artwork.has(r.id)).map((r) => [artwork.has(r.id) ? `${r.name}, artwork` : r.name, r.stats.miss.filter((k) => k === kind).length, r.first[kind]]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([nm, n, id]) => [`${nm} (${n})`, id]);
 
 // Components: interaction states and API
 const nameCount = {};
@@ -246,8 +253,8 @@ for (const s of analyzed) {
   if (s.interactive && item && !s.hasFocus) s.interactive = false;
 }
 const interactiveSets = analyzed.filter((s) => s.interactive);
-const missingFocus = interactiveSets.filter((s) => !s.hasFocus).map((s) => s.name);
-const missingPressed = interactiveSets.filter((s) => !s.hasPressed).map((s) => s.name);
+const missingFocus = interactiveSets.filter((s) => !s.hasFocus).map((s) => [s.name, s.id]);
+const missingPressed = interactiveSets.filter((s) => !s.hasPressed).map((s) => [s.name, s.id]);
 const focusPct = pct(interactiveSets.length - missingFocus.length, interactiveSets.length);
 const pressedPct = pct(interactiveSets.length - missingPressed.length, interactiveSets.length);
 const issueSets = analyzed.filter((s) => s.issues.length);
@@ -276,7 +283,7 @@ primitiveBound.sort((a, b) => b[1] - a[1]);
 const noSemanticLayer = vars.some((v) => v.type === 'COLOR') && !semanticCollections.length;
 const descPool = semanticCollections.length ? vars.filter((v) => tier[v.collection] === 'semantic') : vars;
 const fieldSets = analyzed.filter((s) => FIELD_NAME.test(s.name));
-const fieldNoSlot = fieldSets.filter((s) => !s.props.some((p) => p.type === 'INSTANCE_SWAP' || p.type === 'SLOT')).map((s) => s.name);
+const fieldNoSlot = fieldSets.filter((s) => !s.props.some((p) => p.type === 'INSTANCE_SWAP' || p.type === 'SLOT')).map((s) => [s.name, s.id]);
 const ai = {
   compDesc: analyzed.length ? pct(analyzed.filter((s) => s.hasDescription).length, analyzed.length) : null,
   semantic: noSemanticLayer ? 0 : colorUses ? 100 - pct(primitiveColorUses, colorUses) : null,
@@ -290,8 +297,9 @@ const aiScore = aiKeys.length ? aiKeys.reduce((a, k) => a + ai[k] * AI_WEIGHTS[k
 // Library health
 const opacityKept = opacity.filter((o) => !artwork.has(o.root));
 const opacityValues = {};
-for (const o of opacityKept) bump(opacityValues, o.value + '%');
-const tokenless = roots.filter((r) => r.tokens === 0 && !artwork.has(r.id)).map((r) => r.name);
+const opacityNode = {};
+for (const o of opacityKept) { bump(opacityValues, o.value + '%'); opacityNode[o.value + '%'] = opacityNode[o.value + '%'] || o.id; }
+const tokenless = roots.filter((r) => r.tokens === 0 && !artwork.has(r.id)).map((r) => [r.name, r.id]);
 const scale = (kind) => {
   const out = new Map();
   const re = kind === 'radius' ? /radius|corner|round/i : /spacing|space|gap|padding|margin/i;
@@ -311,7 +319,7 @@ const rawRows = (kind) => {
   const full = kind === 'radius' ? [...tokens.entries()].find(([k]) => Number(k) >= 500) : null;
   return Object.entries(rawValues[kind]).sort((a, b) => b[1] - a[1]).map(([value, count]) => {
     const t = tokens.get(value) || (full && Number(value) >= 500 ? full[1] : null);
-    return t ? `${value}px typed in ${count}× (token ${t[0]} has this value)` : `${value}px typed in ${count}× (not on your scale)`;
+    return [t ? `${value}px typed in ${count}× (token ${t[0]} has this value)` : `${value}px typed in ${count}× (not on your scale)`, rawNode[kind + value]];
   });
 };
 const FIELD_SCOPE = { textFill: 'TEXT_FILL', frameFill: 'FRAME_FILL', shapeFill: 'SHAPE_FILL', strokes: 'STROKE_COLOR', opacity: 'OPACITY' };
@@ -337,6 +345,88 @@ const hygieneScore = bindings || instances.length
   ? (localShare ?? 100) - Math.min(30, missingMains.length * 5) - Math.min(15, foreignCount / 2) - Math.min(10, opacityKept.length / 5) - Math.min(10, tokenless.length * 2) - Math.min(10, wrongKind.reduce((a, w) => a + w[1], 0) / 5)
   : null;
 
+// Token names (ZeroDrift's design checks: listed as details, not scored)
+const segs = (name) => name.split('/').map((x) => x.trim()).filter(Boolean);
+const lev = (a, b, max = 2) => {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = row;
+    if (Math.min(...row) > max) return max + 1;
+  }
+  return prev[b.length];
+};
+const untypeable = vars.filter((v) => [...v.name].some((ch) => ch.codePointAt(0) > 127)).map((v) => v.name);
+const byLower = new Map(), segCount = new Map();
+for (const v of vars) for (const g of segs(v.name)) {
+  const k = g.toLowerCase();
+  if (!byLower.has(k)) byLower.set(k, {});
+  bump(byLower.get(k), g); // spellings of this name part
+  if (k.length >= 5) segCount.set(k, (segCount.get(k) || 0) + 1);
+}
+const caseSplitsFixed = [...byLower].filter(([, sp]) => Object.keys(sp).length > 1).map(([, sp]) => Object.keys(sp).join(' / '));
+const words = [...segCount.keys()].sort();
+const typos = [];
+for (let i = 0; i < words.length && words.length < 3000; i++) for (let j = i + 1; j < words.length; j++) {
+  const a = words[i], b = words[j], d = lev(a, b);
+  if (d > 2 || d / Math.max(a.length, b.length) > 0.25 || a.replace(/\d+/g, '') === b.replace(/\d+/g, '')) continue;
+  const [rare, common] = segCount.get(a) <= segCount.get(b) ? [a, b] : [b, a];
+  if (rare.includes(common) || common.includes(rare)) continue; // component / components is an affix, not a typo
+  if (segCount.get(common) / segCount.get(rare) >= 3) typos.push(`${rare} (${segCount.get(rare)}×) next to ${common} (${segCount.get(common)}×)`);
+}
+const COLOUR = { white: '#ffffff', black: '#000000', red: 'red', green: 'green', blue: 'blue', orange: 'orange', yellow: 'yellow', grey: 'grey', gray: 'grey' };
+const NEAR = [['yellow', 'orange'], ['orange', 'red'], ['red', 'pink'], ['pink', 'purple'], ['purple', 'blue'], ['blue', 'teal'], ['teal', 'green'], ['green', 'yellow']];
+const near = (a, b) => NEAR.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+const leaf = (name) => (segs(name).at(-1) || '').toLowerCase();
+const colourIn = (name) => segs(name).flatMap((g) => g.toLowerCase().split(/[^a-z]+/)).map((w) => (w === 'gray' ? 'grey' : w)).find((w) => w in COLOUR);
+const byName = new Map(vars.map((v) => [v.name, v]));
+const resolveLit = (v) => { const seen = new Set(); let cur = v; while (cur && !seen.has(cur.name)) { seen.add(cur.name); if (!cur.aliasOf) return cur.literal; cur = byName.get(cur.aliasOf); } return null; };
+const reads = (hx) => {
+  const mm = /^#?([0-9a-f]{6})/i.exec(hx || ''); if (!mm) return null;
+  const n = parseInt(mm[1], 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  if (r > 245 && g > 245 && b > 245) return '#ffffff';
+  if (r < 12 && g < 12 && b < 12) return '#000000';
+  if (Math.max(r, g, b) - Math.min(r, g, b) < 16) return 'grey';
+  if (r >= g && r >= b) return g > b + 40 ? 'orange' : 'red';
+  return g >= r && g >= b ? 'green' : 'blue';
+};
+const nameConflicts = [];
+for (const v of vars) {
+  const claimLeaf = COLOUR[leaf(v.name)];
+  if (claimLeaf && v.type === 'COLOR') { const got = reads(resolveLit(v)); if (got && got !== claimLeaf && !near(claimLeaf, got)) nameConflicts.push(`${v.name} is ${resolveLit(v)}`); }
+  if (v.aliasOf) {
+    const said = colourIn(v.name), points = colourIn(v.aliasOf);
+    const inLeaf = said && leaf(v.name).split(/[^a-z]+/).map((w) => (w === 'gray' ? 'grey' : w)).includes(said);
+    const looks = v.type === 'COLOR' ? reads(resolveLit(v)) : null;
+    if (said && points && said !== points && inLeaf && COLOUR[said] !== looks) nameConflicts.push(`${v.name} points to ${v.aliasOf}`);
+  }
+}
+const literalGroups = {};
+for (const v of vars) if (!v.aliasOf && typeof v.literal === 'string') (literalGroups[v.literal.toLowerCase()] = literalGroups[v.literal.toLowerCase()] || []).push(v.name);
+const copied = Object.entries(literalGroups).filter(([, a]) => a.length > 1).sort((a, b) => b[1].length - a[1].length).map(([val, a]) => `${val}: ${a.slice(0, 3).join(', ')}${a.length > 3 ? '…' : ''}`);
+const defaultModes = cols.filter((c) => c.modes.length > 1 && c.modes.every((md) => /^mode ?\d+$/i.test(md.name))).map((c) => c.name);
+
+// Variant explosion: true/false variants multiply the variant count
+const explosion = analyzed.map((s) => {
+  const boolAxes = Object.values(s.axes).filter((vs) => vs.length <= 2 && vs.every((v) => BOOL_SET.has(String(v).trim().toLowerCase()))).length;
+  return { s, boolAxes };
+}).filter(({ s, boolAxes }) => boolAxes && s.variants >= 40).sort((a, b) => b.s.variants - a.s.variants)
+  .map(({ s, boolAxes }) => [`${s.name}: ${s.variants} variants, ${Math.ceil(s.variants / 2 ** boolAxes)} with boolean properties`, s.id]);
+
+// Styles from another library (or deleted)
+const remoteStyles = {};
+for (const [id, [kind, n, node]] of Object.entries(styleIds)) {
+  if (Date.now() - T0 > BUDGET) { sampled = true; break; }
+  let st = null;
+  try { st = await figma.getStyleByIdAsync(id); } catch (e) {}
+  if (st && !st.remote) continue;
+  const key = `${st ? st.name : '(deleted style)'} · ${kind}`;
+  remoteStyles[key] = remoteStyles[key] || [0, node];
+  remoteStyles[key][0] += n;
+}
+
 // ── 4 · Scores: the same formulas as the full audit ──────────
 const scores = {
   metadata: vars.length ? (narrowedPct ?? 100) * 0.5 + codeSyntaxPct * 0.5 - Math.min(20, dupWeb.length * 2) : null,
@@ -348,15 +438,19 @@ const scores = {
   health: hygieneScore,
 };
 // a measure: what was counted, its share in percent (null when it is a plain count), whether it is a problem, examples
-const m = (what, share, examples = [], problem = share !== null && share < 100) =>
-  ({ what, share: share === null ? null : problem ? Math.min(99, Math.floor(share)) : Math.round(share), problem, examples: ex(examples) });
+const m = (what, share, examples = [], problem = share !== null && share < 100) => {
+  const e = ex(examples);
+  const node = (id) => (id && id.startsWith('I') ? id.slice(1).split(';')[0] : id); // a layer inside an instance: link the instance
+  return { what, share: share === null ? null : problem ? Math.min(99, Math.floor(share)) : Math.round(share), problem, examples: e.map((x) => x[0]), ...(e.some((x) => x[1]) ? { nodes: e.map((x) => node(x[1])) } : {}) };
+};
 const pillar = (n, name, key, measures) => {
   const score = clamp(scores[key]);
-  const ms = measures.filter((x) => x.problem || x.share !== null).sort((a, b) => (b.problem - a.problem) || ((a.share ?? 50) - (b.share ?? 50)));
+  const ms = measures.filter((x) => x.problem || x.share !== null).sort((a, b) => (!!a.detail - !!b.detail) || (b.problem - a.problem) || ((a.share ?? 50) - (b.share ?? 50)));
   return { n, name, score, result: result(score), measures: ms };
 };
 const cov = (k, label) => coverage[k].total ? m(`${label}: ${coverage[k].bound} of ${coverage[k].total} use a token or style`, coverage[k].pct, worstOf(k)) : null;
 const count = (n, one, many, examples) => m(`${n} ${n === 1 ? one : many}`, null, examples, n > 0);
+const detail = (...a) => ({ ...count(...a), detail: true }); // listed, does not change the score
 
 const out = {
   sampled, // true: the file was too big to scan in one go; the counts cover part of it
@@ -369,18 +463,25 @@ const out = {
       m(`${scopeEligible.length - unscoped.length} of ${scopeEligible.length} variables have narrowed scopes (not "All scopes")`, narrowedPct, unscoped.map((v) => v.name)),
       m(`${withWeb.length} of ${vars.length} variables have a web code name`, codeSyntaxPct, vars.filter((v) => !v.web).map((v) => v.name)),
       count(dupWeb.length, 'code name is used by more than one variable', 'code names are used by more than one variable', dupWeb),
+      detail(typos.length, 'name part looks like a typo of another', 'name parts look like typos of others', typos),
+      detail(caseSplitsFixed.length, 'name part is written in two cases', 'name parts are written in more than one case', caseSplitsFixed),
+      detail(nameConflicts.length, 'token name says one colour and holds another', 'token names say one colour and hold another', nameConflicts),
+      detail(untypeable.length, 'token name has a character you cannot type', 'token names have characters you cannot type', untypeable),
+      detail(copied.length, 'raw value is copied into several tokens', 'raw values are copied into several tokens', copied),
+      detail(defaultModes.length, 'collection still has default mode names (Mode 1, Mode 2)', 'collections still have default mode names (Mode 1, Mode 2)', defaultModes),
     ]),
     pillar(2, 'Token binding', 'binding', [
       cov('fill', 'fills'), cov('textColor', 'text colours'), cov('text', 'text layers with a text style'), cov('stroke', 'strokes'),
       cov('radius', 'corner radius'), cov('spacing', 'spacing (padding and gaps)'), cov('iconColor', 'icon colours'),
-      count(Object.keys(hex).length, 'colour is typed in by hand', 'different colours are typed in by hand', Object.entries(hex).sort((a, b) => b[1] - a[1]).map(([h, n]) => `${h} (${n}×)`)),
+      detail(Object.keys(hex).length, 'colour is typed in by hand', 'different colours are typed in by hand', Object.entries(hex).sort((a, b) => b[1] - a[1]).map(([h, n]) => { const ui = hexNodes[h].find(([, rt]) => !artwork.has(rt)); return [`${h} (${n}×)${ui ? '' : ', artwork'}`, (ui || hexNodes[h][0])[0]]; }).sort((a, b) => a[0].includes('artwork') - b[0].includes('artwork'))),
     ].filter(Boolean)),
     pillar(3, 'Interaction states', 'states', [
       m(`${interactiveSets.length - missingFocus.length} of ${interactiveSets.length} interactive components have a Focus state`, focusPct, missingFocus),
       m(`${interactiveSets.length - missingPressed.length} of ${interactiveSets.length} interactive components have a Pressed state`, pressedPct, missingPressed),
     ]),
     pillar(4, 'Component API', 'api', [
-      m(`${analyzed.length - issueSets.length} of ${analyzed.length} components have clean property names`, pct(analyzed.length - issueSets.length, analyzed.length), issueSets.map((s) => `${s.name}: ${s.issues[0]}`)),
+      detail(explosion.length, 'component has 40+ variants because of true/false variants', 'components have 40+ variants because of true/false variants', explosion),
+      m(`${analyzed.length - issueSets.length} of ${analyzed.length} components have clean property names`, pct(analyzed.length - issueSets.length, analyzed.length), issueSets.map((s) => [`${s.name}: ${s.issues[0]}`, s.id])),
       count(stateAxisNames.size > 1 ? stateAxisNames.size : 0, 'name for the state property', 'different names for the state property', [...stateAxisNames].map((a) => `"${a}"`)),
       count(sizeEntries.length > 1 ? sizeEntries.length : 0, 'size scale in use', `size scales in use (${sizeEntries.map(([k, a]) => `${k} in ${a.length}`).join(', ')})`, sizeEntries.slice(1).flatMap(([k, a]) => a.map((x) => `${x} uses ${k.includes(' + ') ? 'a mix: ' + k : k}`))),
     ]),
@@ -388,7 +489,7 @@ const out = {
       coverage.effect.total ? m(`${coverage.effect.bound} of ${coverage.effect.total} effects use an effect style`, coverage.effect.pct, worstOf('effect')) : count(0, 'effect in components', 'effects in components', []),
     ]),
     pillar(6, 'AI readiness', 'ai', [
-      m(`${analyzed.filter((s) => s.hasDescription).length} of ${analyzed.length} components have a description`, ai.compDesc, analyzed.filter((s) => !s.hasDescription).map((s) => s.name)),
+      m(`${analyzed.filter((s) => s.hasDescription).length} of ${analyzed.length} components have a description`, ai.compDesc, analyzed.filter((s) => !s.hasDescription).map((s) => [s.name, s.id])),
       noSemanticLayer ? m('no semantic colour layer: components use raw colour tokens', 0)
         : m(`${colorUses - primitiveColorUses} of ${colorUses} colour bindings use semantic tokens (${primitiveColorUses} point straight to primitives)`, ai.semantic, primitiveBound.map(([nm, n]) => `${nm} (${n}×)`)),
       m(`${fieldSets.length - fieldNoSlot.length} of ${fieldSets.length} inputs have swappable icon or action slots`, ai.slots, fieldNoSlot),
@@ -398,8 +499,9 @@ const out = {
     pillar(8, 'Library health (extra)', 'health', [
       m(`${bindings - remoteBindings} of ${bindings} token bindings use this file's own variables`, localShare, Object.entries(libraries).sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l} (${n})`)),
       count(missingMains.length, 'instance points to a deleted component', 'instances point to a deleted component', missingMains),
-      count(foreignCount, 'instance comes from another library', 'instances come from another library', Object.entries(foreign).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`)),
-      count(opacityKept.length, 'layer has opacity typed by hand', 'layers have opacity typed by hand', Object.entries(opacityValues).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n}×)`)),
+      detail(Object.keys(remoteStyles).length, 'style comes from another library or was deleted', 'styles come from another library or were deleted', Object.entries(remoteStyles).sort((a, b) => b[1][0] - a[1][0]).map(([k, [n, node]]) => [`${k} (${n}×)`, node])),
+      count(foreignCount, 'instance comes from another library', 'instances come from another library', Object.entries(foreign).sort((a, b) => b[1] - a[1]).map(([k, n]) => [`${k} (${n})`, foreignNode[k]])),
+      count(opacityKept.length, 'layer has opacity typed by hand', 'layers have opacity typed by hand', Object.entries(opacityValues).sort((a, b) => b[1] - a[1]).map(([k, n]) => [`${k} (${n}×)`, opacityNode[k]])),
       count(tokenless.length, 'component uses no token or style at all', 'components use no token or style at all', tokenless),
       count(wrongKind.length, 'token is bound to the wrong kind of property', 'tokens are bound to the wrong kind of property', wrongKind.map(([k, n]) => `${k} (${n}×)`)),
       count(Object.keys(rawValues.spacing).length, 'spacing value is typed in by hand', 'different spacing values are typed in by hand', rawRows('spacing')),
