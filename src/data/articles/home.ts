@@ -182,7 +182,7 @@ export const homeArticle: Article = {
           p: 'The audit looks at seven pillars: token metadata, token binding, interaction states, component API, elevation and effects, AI readiness, and design-to-code sync when we have repo access. You get the report, then a call to walk through it.',
         },
         {
-          p: 'Prefer to check on your own first? Paste the <a href="/ai-ready.md">self-check prompt</a> into Claude Code, Cursor or any agent with Figma access. It reads your file locally and nothing is sent to us. When you are ready, <a href="/#audit">get the full audit</a> or book a short intro call.',
+          p: 'Prefer to check on your own first? Paste the <a href="/ai-ready.md">self-check prompt</a> into Claude Code, Cursor or any agent with Figma access. It only reads your file, and nothing is sent to us. When you are ready, <a href="/#audit">get the full audit</a> or book a short intro call.',
         },
       ],
     },

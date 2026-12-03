@@ -1,0 +1,220 @@
+// Nicey design system self-check · read-only. It never creates, edits or deletes anything.
+// Run it once, unchanged, as the code of use_figma (official Figma MCP) or figma_execute (Figma Console MCP).
+// Only edit the next line: true adds the code names of your tokens, for check 7 (design and code).
+const WITH_CODE_NAMES = false;
+
+const T0 = Date.now(), BUDGET = 45000;
+const PASS = 0.9, PARTIAL = 0.5;
+const SKIP_PAGE = /archive|deprecated|\bold\b|playground|sandbox|cover|changelog|thumbnail|scratch|wip/i;
+const ARTWORK = /icon|flag|logo|illustration|cursor|emoji|pictogram/i;
+const NOT_ARTWORK = /button|input|field|select|toggle|tab/i;
+const INTERACTIVE = /button|btn|input|field|textarea|checkbox|radio|switch|toggle|select|dropdown|chip|link|slider|stepper|search|menu ?item|segment/i;
+const INPUT = /input|field|textarea|select|dropdown|search/i;
+const PRIMITIVE_COL = /primitive|palette|base|core|global|foundation|reference|\bref\b|raw/i;
+const STATE_VALUE = /hover|focus|disabled|press/i;
+
+const pct = (a, b) => (b ? a / b : null);
+const result = (s) => (s === null ? 'n/a' : s >= PASS ? 'pass' : s >= PARTIAL ? 'partial' : 'fail');
+const ex = (a) => [...new Set(a)].slice(0, 3);
+
+// tokens
+const cols = await figma.variables.getLocalVariableCollectionsAsync();
+const vars = await figma.variables.getLocalVariablesAsync();
+const colById = Object.fromEntries(cols.map((c) => [c.id, c]));
+const varById = Object.fromEntries(vars.map((v) => [v.id, v]));
+const aliasIn = {}, aliasOut = {};
+for (const v of vars) {
+  for (const val of Object.values(v.valuesByMode)) {
+    if (val && val.type === 'VARIABLE_ALIAS') {
+      aliasOut[v.variableCollectionId] = (aliasOut[v.variableCollectionId] || 0) + 1;
+      const t = varById[val.id];
+      if (t && t.variableCollectionId !== v.variableCollectionId) aliasIn[t.variableCollectionId] = (aliasIn[t.variableCollectionId] || 0) + 1;
+    }
+  }
+}
+const isPrimCol = (c) => !!c && (PRIMITIVE_COL.test(c.name) || ((aliasIn[c.id] || 0) > 0 && (aliasOut[c.id] || 0) < c.variableIds.length * 0.1));
+const primCols = new Set(cols.filter(isPrimCol).map((c) => c.id));
+const isPrimVar = (v) => primCols.has(v.variableCollectionId);
+
+let scopeOk = 0, coded = 0, semTotal = 0, semDesc = 0;
+const allScopes = [], noCode = [], noDesc = [], codeSeen = {};
+for (const v of vars) {
+  // hidden from pickers (no scopes) or narrowed both count as fine; "All scopes" does not
+  if (v.scopes.includes('ALL_SCOPES')) allScopes.push(v.name); else scopeOk++;
+  const cs = Object.entries(v.codeSyntax || {});
+  if (cs.length) coded++; else noCode.push(v.name);
+  for (const [k, n] of cs) (codeSeen[k + ':' + n] = codeSeen[k + ':' + n] || []).push(v.name);
+  if (!isPrimVar(v)) { semTotal++; if (v.description) semDesc++; else noDesc.push(v.name); }
+}
+const dupCodes = Object.values(codeSeen).filter((a) => a.length > 1);
+
+// components
+const remoteCol = {};
+async function bindingKind(id) {
+  const v = varById[id] || (await figma.variables.getVariableByIdAsync(id));
+  if (!v) return null;
+  if (colById[v.variableCollectionId]) return isPrimVar(v) ? 'prim' : 'sem';
+  if (!(v.variableCollectionId in remoteCol)) {
+    const c = await figma.variables.getVariableCollectionByIdAsync(v.variableCollectionId).catch(() => null);
+    remoteCol[v.variableCollectionId] = c ? PRIMITIVE_COL.test(c.name) : false;
+  }
+  return remoteCol[v.variableCollectionId] ? 'prim' : 'sem';
+}
+function walk(n, f) {
+  f(n);
+  if (n.type === 'INSTANCE') return; // an instance's insides belong to its own component
+  if ('children' in n) for (const c of n.children) walk(c, f);
+}
+const visible = (p) => p.visible !== false;
+
+const comps = [];
+let sampled = false;
+const startPage = figma.currentPage;
+for (const page of figma.root.children) {
+  if (SKIP_PAGE.test(page.name)) continue;
+  if (Date.now() - T0 > BUDGET) { sampled = true; break; }
+  try { await page.loadAsync(); } catch (e) { await figma.setCurrentPageAsync(page); }
+  for (const n of page.findAllWithCriteria({ types: ['COMPONENT_SET', 'COMPONENT'] })) {
+    if (n.type === 'COMPONENT' && n.parent && n.parent.type === 'COMPONENT_SET') continue;
+    if (/^[._]/.test(n.name)) continue;
+    comps.push({ n, page: page.name });
+  }
+}
+if (figma.currentPage !== startPage) await figma.setCurrentPageAsync(startPage);
+
+const raw = { fills: 0, strokes: 0, spacing: 0, radius: 0, effects: 0 };
+let effStyled = 0, effAll = 0, bindPrim = 0, bindSem = 0, scanned = 0;
+const ui = [], rawWorst = [], primUsers = {}, effRaw = [];
+const descMissing = [], focusMissing = [], pressMissing = [], inputsNoSlot = [];
+const stateAxis = {}, sizeVocab = {};
+let described = 0, interactive = 0, inputs = 0, inputsOk = 0;
+
+const vocab = (o) => {
+  const s = String(o).trim().toLowerCase();
+  if (/^[sml]$/.test(s)) return 'S / M / L';
+  if (/^(sm|md|lg)$/.test(s)) return 'sm / md / lg';
+  if (/^(x*-?small|small|medium|large|x*-?large|tiny|huge)$/.test(s)) return 'small / medium / large';
+  if (/^\d+$/.test(s)) return 'numbers';
+  return null; // xs, xl, 2xl fit every scale
+};
+
+for (const { n, page } of comps) {
+  if (Date.now() - T0 > BUDGET) { sampled = true; break; }
+  scanned++;
+  const art = (ARTWORK.test(n.name) || ARTWORK.test(page)) && !NOT_ARTWORK.test(n.name);
+  if (art) continue; // icons, flags and logos are artwork: not part of these checks
+  ui.push(n.name);
+  if ((n.description || '').trim()) described++; else descMissing.push(n.name);
+
+  let defs = {};
+  try { defs = n.componentPropertyDefinitions || {}; } catch (e) {}
+  const variants = Object.entries(defs).filter(([, d]) => d.type === 'VARIANT');
+  const values = variants.flatMap(([, d]) => d.variantOptions || []);
+  const isUI = INTERACTIVE.test(n.name) || values.some((v) => /hover/i.test(v));
+  if (isUI) {
+    interactive++;
+    const f = values.some((v) => /focus/i.test(v)), p = values.some((v) => /press/i.test(v));
+    if (!f) focusMissing.push(n.name);
+    if (!p) pressMissing.push(n.name);
+  }
+  for (const [k, d] of variants) {
+    const name = k.split('#')[0].trim().toLowerCase();
+    if ((d.variantOptions || []).some((v) => STATE_VALUE.test(v))) (stateAxis[name] = stateAxis[name] || []).push(n.name);
+    if (/size/i.test(name)) {
+      const kinds = [...new Set((d.variantOptions || []).map(vocab).filter(Boolean))];
+      for (const kd of kinds) (sizeVocab[kd] = sizeVocab[kd] || []).push(n.name);
+    }
+  }
+  if (INPUT.test(n.name) && isUI) {
+    inputs++;
+    if (Object.values(defs).some((d) => d.type === 'INSTANCE_SWAP' || d.type === 'SLOT')) inputsOk++; else inputsNoSlot.push(n.name);
+  }
+
+  let r = 0;
+  const ids = [];
+  walk(n, (x) => {
+    if (x.type === 'INSTANCE' || x.type === 'COMPONENT_SET') return;
+    const bv = x.boundVariables || {};
+    if (Array.isArray(x.fills) && !(x.fillStyleId && x.fillStyleId !== '')) {
+      for (const p of x.fills.filter(visible)) if (p.type === 'SOLID' && !(p.boundVariables && p.boundVariables.color)) { raw.fills++; r++; }
+    }
+    if (Array.isArray(x.strokes) && !(x.strokeStyleId && x.strokeStyleId !== '')) {
+      for (const p of x.strokes.filter(visible)) if (p.type === 'SOLID' && !(p.boundVariables && p.boundVariables.color)) { raw.strokes++; r++; }
+    }
+    if (x.layoutMode && x.layoutMode !== 'NONE') {
+      for (const k of ['paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom', 'itemSpacing']) if (x[k] > 0 && !bv[k]) { raw.spacing++; r++; }
+    }
+    if ('cornerRadius' in x) {
+      const cr = x.cornerRadius;
+      const bound = bv.cornerRadius || bv.topLeftRadius || bv.topRightRadius || bv.bottomLeftRadius || bv.bottomRightRadius;
+      if (!bound && (cr === figma.mixed || cr > 0)) { raw.radius++; r++; }
+    }
+    if (Array.isArray(x.effects) && x.effects.some(visible)) {
+      effAll++;
+      if (x.effectStyleId) effStyled++;
+      else if (x.effects.filter(visible).every((e) => e.boundVariables && Object.keys(e.boundVariables).length)) effStyled++;
+      else { raw.effects++; r++; effRaw.push(n.name); }
+    }
+    for (const v of Object.values(bv)) (Array.isArray(v) ? v : [v]).forEach((b) => b && b.id && ids.push(b.id));
+    for (const k of ['fills', 'strokes', 'effects']) if (Array.isArray(x[k])) for (const p of x[k]) for (const b of Object.values((p && p.boundVariables) || {})) b && b.id && ids.push(b.id);
+  });
+  for (const id of ids) {
+    const kind = await bindingKind(id);
+    if (kind === 'prim') { bindPrim++; primUsers[n.name] = (primUsers[n.name] || 0) + 1; }
+    else if (kind === 'sem') bindSem++;
+  }
+  rawWorst.push([n.name, r]);
+}
+
+const clean = rawWorst.filter(([, r]) => r === 0).length;
+const top = (o) => Object.entries(o).sort((a, b) => b[1].length - a[1].length);
+const axes = top(stateAxis), sizes = top(sizeVocab);
+const axisTotal = axes.reduce((s, [, a]) => s + a.length, 0), sizeTotal = sizes.reduce((s, [, a]) => s + a.length, 0);
+
+// every measure carries its own result and examples, so the agent can name what drives a pillar's result
+const m = (what, score, examples = []) => ({ what, result: result(score), share: score === null ? null : Math.round(score * 100), examples: ex(examples) });
+const pillar = (n, name, measures) => {
+  const scored = measures.filter((x) => x.result !== 'n/a');
+  const order = ['fail', 'partial', 'pass'];
+  scored.sort((a, b) => order.indexOf(a.result) - order.indexOf(b.result) || a.share - b.share);
+  return { n, name, result: scored.length ? scored[0].result : 'n/a', measures: scored.length ? scored : measures };
+};
+const primTop = Object.entries(primUsers).sort((a, b) => b[1] - a[1]).map(([x, c]) => `${x} (${c})`);
+
+const out = {
+  sampled, // true: the file was too big to scan in time, so the counts cover part of it
+  rules: { pass: '90% or more', partial: '50% to 89%', fail: 'under 50%', pillar: 'the lowest measure decides' },
+  scanned: { components: scanned, ui_components: ui.length, interactive, inputs, variables: vars.length, primitive_collections: cols.filter((c) => primCols.has(c.id)).map((c) => c.name) },
+  pillars: [
+    pillar(1, 'Token metadata', [
+      m(`${scopeOk} of ${vars.length} variables have narrowed scopes or are hidden (not "All scopes")`, pct(scopeOk, vars.length), allScopes),
+      m(`${coded} of ${vars.length} variables have a code name`, pct(coded, vars.length), noCode),
+      m(`${dupCodes.length} code names are used by more than one variable`, dupCodes.length ? 0.89 : null, dupCodes.map((a) => a.join(' = '))),
+    ]),
+    pillar(2, 'Token binding', [
+      m(`${clean} of ${rawWorst.length} components have no typed-in values (typed-in: ${raw.fills} fills, ${raw.strokes} strokes, ${raw.spacing} spacing, ${raw.radius} radius, ${raw.effects} effects)`, pct(clean, rawWorst.length),
+        rawWorst.filter(([, r]) => r > 0).sort((a, b) => b[1] - a[1]).map(([nm, r]) => `${nm} (${r})`)),
+    ]),
+    pillar(3, 'Interaction states', [
+      m(`${interactive - focusMissing.length} of ${interactive} interactive components have a Focus state`, pct(interactive - focusMissing.length, interactive), focusMissing),
+      m(`${interactive - pressMissing.length} of ${interactive} interactive components have a Pressed state`, pct(interactive - pressMissing.length, interactive), pressMissing),
+    ]),
+    pillar(4, 'Component API', [
+      m(`state property names: ${axes.map(([k, a]) => `"${k}" in ${a.length}`).join(', ') || 'none'}`, axes.length ? pct(axes[0][1].length, axisTotal) : null, axes.slice(1).flatMap(([k, a]) => a.map((x) => `${x} ("${k}")`))),
+      m(`size scales: ${sizes.map(([k, a]) => `${k} in ${a.length}`).join(', ') || 'none'}`, sizes.length ? pct(sizes[0][1].length, sizeTotal) : null, sizes.slice(1).flatMap(([k, a]) => a.slice(0, 2).map((x) => `${x} (${k})`))),
+    ]),
+    pillar(5, 'Elevation & effects', [
+      m(effAll ? `${effStyled} of ${effAll} effects use an effect style or variables` : 'no effects in components', effAll ? pct(effStyled, effAll) : null, effRaw),
+    ]),
+    pillar(6, 'AI readiness', [
+      m(`${described} of ${ui.length} components have a description`, pct(described, ui.length), descMissing),
+      m(`${bindSem} of ${bindSem + bindPrim} token bindings in components are semantic; ${bindPrim} point straight to primitives`, pct(bindSem, bindSem + bindPrim), primTop),
+      m(`${inputsOk} of ${inputs} inputs have swappable icon or action slots`, pct(inputsOk, inputs), inputsNoSlot),
+      m(`${semDesc} of ${semTotal} semantic tokens have a description`, pct(semDesc, semTotal), noDesc),
+    ]),
+    { n: 7, name: 'Design ↔ code sync', result: 'skipped', measures: [{ what: 'needs the code of this design system; see step 6 of the instructions', result: 'skipped', examples: [] }] },
+  ],
+};
+if (!vars.length && !scanned) out.note = 'No local variables or components: this file uses a library. Ask for the library file itself.';
+if (WITH_CODE_NAMES) out.code_names = vars.map((v) => [v.name, (v.codeSyntax || {}).WEB || null]);
+return out;
