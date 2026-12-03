@@ -1,220 +1,412 @@
 // Nicey design system self-check · read-only. It never creates, edits or deletes anything.
+// The same measurements and scores as Nicey's full audit (ZeroDrift), in one call.
 // Run it once, unchanged, as the code of use_figma (official Figma MCP) or figma_execute (Figma Console MCP).
 // Only edit the next line: true adds the code names of your tokens, for check 7 (design and code).
 const WITH_CODE_NAMES = false;
 
-const T0 = Date.now(), BUDGET = 45000;
-const PASS = 0.9, PARTIAL = 0.5;
-const SKIP_PAGE = /archive|deprecated|\bold\b|playground|sandbox|cover|changelog|thumbnail|scratch|wip/i;
-const ARTWORK = /icon|flag|logo|illustration|cursor|emoji|pictogram/i;
-const NOT_ARTWORK = /button|input|field|select|toggle|tab/i;
-const INTERACTIVE = /button|btn|input|field|textarea|checkbox|radio|switch|toggle|select|dropdown|chip|link|slider|stepper|search|menu ?item|segment/i;
-const INPUT = /input|field|textarea|select|dropdown|search/i;
-const PRIMITIVE_COL = /primitive|palette|base|core|global|foundation|reference|\bref\b|raw/i;
-const STATE_VALUE = /hover|focus|disabled|press/i;
-
-const pct = (a, b) => (b ? a / b : null);
+const T0 = Date.now(), BUDGET = 50000;
+const PASS = 85, PARTIAL = 55;
 const result = (s) => (s === null ? 'n/a' : s >= PASS ? 'pass' : s >= PARTIAL ? 'partial' : 'fail');
-const ex = (a) => [...new Set(a)].slice(0, 3);
+const pct = (b, t) => (t ? Math.round((1000 * b) / t) / 10 : null);
+const clamp = (x) => (x === null ? null : Math.max(0, Math.min(100, Math.round(x))));
+const ex = (a, n = 3) => [...new Set(a)].slice(0, n);
+const bump = (o, k, n = 1) => (o[k] = (o[k] || 0) + n);
+const ws = (s) => s !== s.trim() || /\s{2,}/.test(s) || s.split('/').some((g) => g !== g.trim());
+const EMOJI = /\p{Extended_Pictographic}/u;
 
-// tokens
+const INTERACTIVE_NAME = /(button|btn|input|field|checkbox|check box|radio|switch|toggle|tab\b|tabs|select|dropdown|drop down|menu ?item|link|chip|pagination|slider|segmented|accordion|search|date ?picker|stepper|close|sort|column header|nav ?item|sidebar ?item|list ?item|option|choice|selection card|switcher|picker|combobox|text ?area)/i;
+const FIELD_NAME = /(input|text ?field|\bfield\b|text ?area|search|combobox|select|date ?picker|drop ?down)/i;
+const PRIMITIVE_COLLECTION = /(primitive|base|core|global|palette|foundation|raw|brand)/i;
+const STATE_WORD = /^(default|rest|enabled|hover|hovered|focus|focused|pressed|press|active|disabled|selected|checked|error|loading|filled|empty|open|closed)$/i;
+const BOOL_SET = new Set(['true', 'false', 'yes', 'no', 'on', 'off']);
+const ARTWORK = /(country ?flag|flags?\b(?!line)|logo(?!ut)|cursor|brand|card ?provider|illustration|artwork|avatar|emoji|payment|app ?store|mascot)/i;
+const TSHIRT = /^(\d?x{0,3}[sml]|xxs|xxl|md|lg|sm|xs|xl|\d?xl)$/i;
+const WORDY = /^(x*-?small|medium|x*-?large|tiny|huge|regular|compact|default)$/i;
+const sizeVocabulary = (values) => [...new Set(values.map((v) => {
+  const s = String(v).trim();
+  if (/\d/.test(s) && !TSHIRT.test(s)) return 'pixels';
+  if (TSHIRT.test(s)) return 't-shirt (xs…xl)';
+  if (WORDY.test(s)) return 'words (Small…Large)';
+  return 'other';
+}))].sort().join(' + ');
+
+// ── 1 · Variables ───────────────────────────────────────────
 const cols = await figma.variables.getLocalVariableCollectionsAsync();
-const vars = await figma.variables.getLocalVariablesAsync();
-const colById = Object.fromEntries(cols.map((c) => [c.id, c]));
-const varById = Object.fromEntries(vars.map((v) => [v.id, v]));
-const aliasIn = {}, aliasOut = {};
-for (const v of vars) {
-  for (const val of Object.values(v.valuesByMode)) {
-    if (val && val.type === 'VARIABLE_ALIAS') {
-      aliasOut[v.variableCollectionId] = (aliasOut[v.variableCollectionId] || 0) + 1;
-      const t = varById[val.id];
-      if (t && t.variableCollectionId !== v.variableCollectionId) aliasIn[t.variableCollectionId] = (aliasIn[t.variableCollectionId] || 0) + 1;
+const all = await figma.variables.getLocalVariablesAsync();
+const colById = new Map(cols.map((c) => [c.id, c]));
+const localVar = new Map(all.map((v) => [v.id, v]));
+const isAlias = (val) => val && typeof val === 'object' && val.type === 'VARIABLE_ALIAS';
+const aliasedBy = {};
+for (const v of all) for (const val of Object.values(v.valuesByMode)) if (isAlias(val)) bump(aliasedBy, val.id);
+const vars = all.map((v) => {
+  const col = colById.get(v.variableCollectionId);
+  let alias = 0, raw = 0;
+  for (const md of col ? col.modes : []) { const val = v.valuesByMode[md.modeId]; if (val === undefined) continue; if (isAlias(val)) alias++; else raw++; }
+  return { id: v.id, name: v.name, collection: col ? col.name : '?', type: v.resolvedType, scopes: v.scopes, web: (v.codeSyntax && v.codeSyntax.WEB) || '',
+    value: raw === 0 ? 'alias' : alias === 0 ? 'raw' : 'mixed', aliasedBy: aliasedBy[v.id] || 0, hasDescription: !!v.description };
+});
+const firstValue = (v) => { // first literal value, following local aliases
+  const seen = new Set();
+  let cur = localVar.get(v.id);
+  while (cur && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    const val = Object.values(cur.valuesByMode)[0];
+    if (isAlias(val)) cur = localVar.get(val.id); else return val;
+  }
+  return undefined;
+};
+const unscopedOf = (v) => v.scopes.length === 1 && v.scopes[0] === 'ALL_SCOPES';
+
+// ── 2 · Components and binding scan ─────────────────────────
+const KEYS = ['text', 'textColor', 'fill', 'stroke', 'radius', 'spacing', 'effect', 'iconColor'];
+const blank = () => Object.fromEntries(KEYS.map((k) => [k, [0, 0]]));
+const total = blank();
+const usage = {}, hex = {};
+const rawValues = { spacing: {}, radius: {} };
+const opacity = [], instances = [], roots = [], sets = [];
+const FRAMEISH = ['FRAME', 'COMPONENT', 'COMPONENT_SET', 'INSTANCE', 'SECTION'];
+const ICONISH = ['VECTOR', 'BOOLEAN_OPERATION', 'STAR', 'LINE', 'POLYGON'];
+const SPACING = ['itemSpacing', 'counterAxisSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom'];
+const CORNERS = ['topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius'];
+const isSolid = (p) => p && p.type === 'SOLID' && p.visible !== false;
+const toHex = (c) => '#' + [c.r, c.g, c.b].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+const rawValue = (kind, v) => bump(rawValues[kind], String(Math.round(v * 100) / 100));
+const styled = (id) => !!id && id !== figma.mixed;
+
+function walk(n, s, root) {
+  if (n.visible === false) return;
+  if (n.type === 'COMPONENT_SET') { for (const c of n.children) walk(c, s, root); return; } // the set's own frame is canvas chrome
+  const bv = n.boundVariables || {};
+  for (const [field, val] of Object.entries(bv)) {
+    const key = field === 'fills' ? (n.type === 'TEXT' ? 'textFill' : FRAMEISH.includes(n.type) ? 'frameFill' : 'shapeFill') : field;
+    for (const a of Array.isArray(val) ? val : [val]) if (a && a.id) { bump((usage[a.id] = usage[a.id] || {}), key); s.tokens++; }
+  }
+  if (styled(n.textStyleId) || n.fillStyleId || n.strokeStyleId || n.effectStyleId) s.tokens++;
+  const miss = (k) => s.miss.push(k);
+  if (n.type === 'TEXT') {
+    s.text[1]++;
+    let ok = styled(n.textStyleId);
+    if (n.textStyleId === figma.mixed) ok = n.getStyledTextSegments(['textStyleId']).every((g) => g.textStyleId);
+    if (ok) s.text[0]++; else miss('text');
+    if (Array.isArray(n.fills)) for (const p of n.fills.filter(isSolid)) {
+      s.textColor[1]++;
+      if ((p.boundVariables && p.boundVariables.color) || styled(n.fillStyleId)) s.textColor[0]++; else { bump(hex, toHex(p.color)); miss('textColor'); }
+    }
+  } else if ('fills' in n && Array.isArray(n.fills)) {
+    const key = ICONISH.includes(n.type) ? 'iconColor' : 'fill';
+    for (const p of n.fills.filter(isSolid)) {
+      s[key][1]++;
+      if ((p.boundVariables && p.boundVariables.color) || styled(n.fillStyleId)) s[key][0]++; else { if (key === 'fill') bump(hex, toHex(p.color)); miss(key); }
     }
   }
-}
-const isPrimCol = (c) => !!c && (PRIMITIVE_COL.test(c.name) || ((aliasIn[c.id] || 0) > 0 && (aliasOut[c.id] || 0) < c.variableIds.length * 0.1));
-const primCols = new Set(cols.filter(isPrimCol).map((c) => c.id));
-const isPrimVar = (v) => primCols.has(v.variableCollectionId);
-
-let scopeOk = 0, coded = 0, semTotal = 0, semDesc = 0;
-const allScopes = [], noCode = [], noDesc = [], codeSeen = {};
-for (const v of vars) {
-  // hidden from pickers (no scopes) or narrowed both count as fine; "All scopes" does not
-  if (v.scopes.includes('ALL_SCOPES')) allScopes.push(v.name); else scopeOk++;
-  const cs = Object.entries(v.codeSyntax || {});
-  if (cs.length) coded++; else noCode.push(v.name);
-  for (const [k, n] of cs) (codeSeen[k + ':' + n] = codeSeen[k + ':' + n] || []).push(v.name);
-  if (!isPrimVar(v)) { semTotal++; if (v.description) semDesc++; else noDesc.push(v.name); }
-}
-const dupCodes = Object.values(codeSeen).filter((a) => a.length > 1);
-
-// components
-const remoteCol = {};
-async function bindingKind(id) {
-  const v = varById[id] || (await figma.variables.getVariableByIdAsync(id));
-  if (!v) return null;
-  if (colById[v.variableCollectionId]) return isPrimVar(v) ? 'prim' : 'sem';
-  if (!(v.variableCollectionId in remoteCol)) {
-    const c = await figma.variables.getVariableCollectionByIdAsync(v.variableCollectionId).catch(() => null);
-    remoteCol[v.variableCollectionId] = c ? PRIMITIVE_COL.test(c.name) : false;
+  if ('strokes' in n && Array.isArray(n.strokes) && n.strokeWeight !== 0) {
+    const key = ICONISH.includes(n.type) ? 'iconColor' : 'stroke';
+    for (const p of n.strokes.filter(isSolid)) {
+      s[key][1]++;
+      if ((p.boundVariables && p.boundVariables.color) || n.strokeStyleId) s[key][0]++; else { if (key === 'stroke') bump(hex, toHex(p.color)); miss(key); }
+    }
   }
-  return remoteCol[v.variableCollectionId] ? 'prim' : 'sem';
+  if ('cornerRadius' in n && n.type !== 'TEXT' && !ICONISH.includes(n.type) && (n.cornerRadius === figma.mixed || n.cornerRadius > 0)) {
+    s.radius[1]++;
+    if (CORNERS.some((c) => bv[c]) || bv.cornerRadius) s.radius[0]++;
+    else { miss('radius'); rawValue('radius', n.cornerRadius === figma.mixed ? Math.max(...CORNERS.map((c) => n[c] || 0)) : n.cornerRadius); }
+  }
+  if (n.layoutMode && n.layoutMode !== 'NONE')
+    for (const f of SPACING)
+      if (typeof n[f] === 'number' && n[f] > 0 && !(f === 'itemSpacing' && n.primaryAxisAlignItems === 'SPACE_BETWEEN') && !(f === 'counterAxisSpacing' && n.layoutWrap !== 'WRAP')) {
+        s.spacing[1]++;
+        if (bv[f]) s.spacing[0]++; else { miss('spacing'); rawValue('spacing', n[f]); }
+      }
+  if ('effects' in n && Array.isArray(n.effects))
+    for (const e of n.effects.filter((e) => e.visible !== false)) {
+      s.effect[1]++;
+      if (n.effectStyleId) s.effect[0]++; else miss('effect');
+    }
+  if (typeof n.opacity === 'number' && n.opacity < 1 && !bv.opacity && n !== root) opacity.push({ root: root.id, value: Math.round(n.opacity * 100) });
+  if (n.type === 'INSTANCE') {
+    instances.push({ node: n, root: root.name });
+    for (const c of n.findAllWithCriteria({ types: ['INSTANCE'] })) instances.push({ node: c, root: root.name });
+    return; // an instance's insides belong to its own component
+  }
+  if ('children' in n) for (const c of n.children) walk(c, s, root);
 }
-function walk(n, f) {
-  f(n);
-  if (n.type === 'INSTANCE') return; // an instance's insides belong to its own component
-  if ('children' in n) for (const c of n.children) walk(c, f);
-}
-const visible = (p) => p.visible !== false;
 
-const comps = [];
-let sampled = false;
+let sampled = false, pagesWithComponents = 0;
 const startPage = figma.currentPage;
 for (const page of figma.root.children) {
-  if (SKIP_PAGE.test(page.name)) continue;
-  if (Date.now() - T0 > BUDGET) { sampled = true; break; }
+  if (Date.now() - T0 > BUDGET * 0.7) { sampled = true; break; }
   try { await page.loadAsync(); } catch (e) { await figma.setCurrentPageAsync(page); }
-  for (const n of page.findAllWithCriteria({ types: ['COMPONENT_SET', 'COMPONENT'] })) {
-    if (n.type === 'COMPONENT' && n.parent && n.parent.type === 'COMPONENT_SET') continue;
-    if (/^[._]/.test(n.name)) continue;
-    comps.push({ n, page: page.name });
+  const found = page.findAllWithCriteria({ types: ['COMPONENT_SET', 'COMPONENT'] }).filter((n) => !(n.type === 'COMPONENT' && n.parent && n.parent.type === 'COMPONENT_SET'));
+  if (found.length) pagesWithComponents++;
+  for (const r of found) {
+    if (Date.now() - T0 > BUDGET * 0.7) { sampled = true; break; }
+    if (r.type === 'COMPONENT_SET') {
+      let axes = {}, props = [], error = false;
+      try {
+        for (const [a, d] of Object.entries(r.variantGroupProperties || {})) axes[a] = d.values;
+        for (const [k, d] of Object.entries(r.componentPropertyDefinitions || {})) if (d.type !== 'VARIANT') props.push({ name: k.replace(/#[^#]*$/, ''), type: d.type });
+      } catch (e) { error = true; }
+      sets.push({ id: r.id, name: r.name, page: page.name, variants: r.children.length, axes, props, hasDescription: !!r.description, error });
+    }
+    const s = { ...blank(), tokens: 0, miss: [] };
+    walk(r, s, r);
+    for (const k of KEYS) { total[k][0] += s[k][0]; total[k][1] += s[k][1]; }
+    roots.push({ id: r.id, name: r.name, stats: s, tokens: s.tokens });
   }
+  if (sampled) break;
 }
 if (figma.currentPage !== startPage) await figma.setCurrentPageAsync(startPage);
 
-const raw = { fills: 0, strokes: 0, spacing: 0, radius: 0, effects: 0 };
-let effStyled = 0, effAll = 0, bindPrim = 0, bindSem = 0, scanned = 0;
-const ui = [], rawWorst = [], primUsers = {}, effRaw = [];
-const descMissing = [], focusMissing = [], pressMissing = [], inputsNoSlot = [];
-const stateAxis = {}, sizeVocab = {};
-let described = 0, interactive = 0, inputs = 0, inputsOk = 0;
-
-const vocab = (o) => {
-  const s = String(o).trim().toLowerCase();
-  if (/^[sml]$/.test(s)) return 'S / M / L';
-  if (/^(sm|md|lg)$/.test(s)) return 'sm / md / lg';
-  if (/^(x*-?small|small|medium|large|x*-?large|tiny|huge)$/.test(s)) return 'small / medium / large';
-  if (/^\d+$/.test(s)) return 'numbers';
-  return null; // xs, xl, 2xl fit every scale
-};
-
-for (const { n, page } of comps) {
+// instances: main component here, in another library, or deleted
+const foreign = {}, missingMains = [];
+for (const { node, root } of instances) {
   if (Date.now() - T0 > BUDGET) { sampled = true; break; }
-  scanned++;
-  const art = (ARTWORK.test(n.name) || ARTWORK.test(page)) && !NOT_ARTWORK.test(n.name);
-  if (art) continue; // icons, flags and logos are artwork: not part of these checks
-  ui.push(n.name);
-  if ((n.description || '').trim()) described++; else descMissing.push(n.name);
-
-  let defs = {};
-  try { defs = n.componentPropertyDefinitions || {}; } catch (e) {}
-  const variants = Object.entries(defs).filter(([, d]) => d.type === 'VARIANT');
-  const values = variants.flatMap(([, d]) => d.variantOptions || []);
-  const isUI = INTERACTIVE.test(n.name) || values.some((v) => /hover/i.test(v));
-  if (isUI) {
-    interactive++;
-    const f = values.some((v) => /focus/i.test(v)), p = values.some((v) => /press/i.test(v));
-    if (!f) focusMissing.push(n.name);
-    if (!p) pressMissing.push(n.name);
-  }
-  for (const [k, d] of variants) {
-    const name = k.split('#')[0].trim().toLowerCase();
-    if ((d.variantOptions || []).some((v) => STATE_VALUE.test(v))) (stateAxis[name] = stateAxis[name] || []).push(n.name);
-    if (/size/i.test(name)) {
-      const kinds = [...new Set((d.variantOptions || []).map(vocab).filter(Boolean))];
-      for (const kd of kinds) (sizeVocab[kd] = sizeVocab[kd] || []).push(n.name);
-    }
-  }
-  if (INPUT.test(n.name) && isUI) {
-    inputs++;
-    if (Object.values(defs).some((d) => d.type === 'INSTANCE_SWAP' || d.type === 'SLOT')) inputsOk++; else inputsNoSlot.push(n.name);
-  }
-
-  let r = 0;
-  const ids = [];
-  walk(n, (x) => {
-    if (x.type === 'INSTANCE' || x.type === 'COMPONENT_SET') return;
-    const bv = x.boundVariables || {};
-    if (Array.isArray(x.fills) && !(x.fillStyleId && x.fillStyleId !== '')) {
-      for (const p of x.fills.filter(visible)) if (p.type === 'SOLID' && !(p.boundVariables && p.boundVariables.color)) { raw.fills++; r++; }
-    }
-    if (Array.isArray(x.strokes) && !(x.strokeStyleId && x.strokeStyleId !== '')) {
-      for (const p of x.strokes.filter(visible)) if (p.type === 'SOLID' && !(p.boundVariables && p.boundVariables.color)) { raw.strokes++; r++; }
-    }
-    if (x.layoutMode && x.layoutMode !== 'NONE') {
-      for (const k of ['paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom', 'itemSpacing']) if (x[k] > 0 && !bv[k]) { raw.spacing++; r++; }
-    }
-    if ('cornerRadius' in x) {
-      const cr = x.cornerRadius;
-      const bound = bv.cornerRadius || bv.topLeftRadius || bv.topRightRadius || bv.bottomLeftRadius || bv.bottomRightRadius;
-      if (!bound && (cr === figma.mixed || cr > 0)) { raw.radius++; r++; }
-    }
-    if (Array.isArray(x.effects) && x.effects.some(visible)) {
-      effAll++;
-      if (x.effectStyleId) effStyled++;
-      else if (x.effects.filter(visible).every((e) => e.boundVariables && Object.keys(e.boundVariables).length)) effStyled++;
-      else { raw.effects++; r++; effRaw.push(n.name); }
-    }
-    for (const v of Object.values(bv)) (Array.isArray(v) ? v : [v]).forEach((b) => b && b.id && ids.push(b.id));
-    for (const k of ['fills', 'strokes', 'effects']) if (Array.isArray(x[k])) for (const p of x[k]) for (const b of Object.values((p && p.boundVariables) || {})) b && b.id && ids.push(b.id);
-  });
-  for (const id of ids) {
-    const kind = await bindingKind(id);
-    if (kind === 'prim') { bindPrim++; primUsers[n.name] = (primUsers[n.name] || 0) + 1; }
-    else if (kind === 'sem') bindSem++;
-  }
-  rawWorst.push([n.name, r]);
+  let main = null;
+  try { main = await node.getMainComponentAsync(); } catch (e) {}
+  if (!main) { missingMains.push(root); continue; }
+  if (main.remote) bump(foreign, main.parent && main.parent.type === 'COMPONENT_SET' ? main.parent.name : main.name);
+}
+// variables that come from another library
+let bindings = 0, remoteBindings = 0;
+const libraries = {};
+for (const [id, u] of Object.entries(usage)) {
+  const n = Object.values(u).reduce((a, b) => a + b, 0);
+  bindings += n;
+  if (localVar.has(id)) continue;
+  let lib = '(deleted or unavailable)';
+  try { const v = await figma.variables.getVariableByIdAsync(id); if (v) { const c = await figma.variables.getVariableCollectionByIdAsync(v.variableCollectionId); lib = c ? c.name : '(unknown collection)'; } } catch (e) {}
+  remoteBindings += n; bump(libraries, lib, n);
 }
 
-const clean = rawWorst.filter(([, r]) => r === 0).length;
-const top = (o) => Object.entries(o).sort((a, b) => b[1].length - a[1].length);
-const axes = top(stateAxis), sizes = top(sizeVocab);
-const axisTotal = axes.reduce((s, [, a]) => s + a.length, 0), sizeTotal = sizes.reduce((s, [, a]) => s + a.length, 0);
+// ── 3 · The audit's measures ───────────────────────────────
+// Token metadata
+const scopeEligible = vars.filter((v) => v.type !== 'BOOLEAN');
+const unscoped = scopeEligible.filter(unscopedOf);
+const withWeb = vars.filter((v) => v.web);
+const webCount = {};
+for (const v of withWeb) bump(webCount, v.web);
+const dupWeb = Object.entries(webCount).filter(([, n]) => n > 1).map(([w]) => w);
+const narrowedPct = pct(scopeEligible.length - unscoped.length, scopeEligible.length);
+const codeSyntaxPct = pct(withWeb.length, vars.length);
 
-// every measure carries its own result and examples, so the agent can name what drives a pillar's result
-const m = (what, score, examples = []) => ({ what, result: result(score), share: score === null ? null : Math.round(score * 100), examples: ex(examples) });
-const pillar = (n, name, measures) => {
-  const scored = measures.filter((x) => x.result !== 'n/a');
-  const order = ['fail', 'partial', 'pass'];
-  scored.sort((a, b) => order.indexOf(a.result) - order.indexOf(b.result) || a.share - b.share);
-  return { n, name, result: scored.length ? scored[0].result : 'n/a', measures: scored.length ? scored : measures };
+// artwork (flags, logos, cursors…) keeps its own colours: listed, not scored
+const artwork = new Set(roots.filter((r) => { const ic = r.stats.iconColor; return ARTWORK.test(r.name) && ic[1] >= 4 && ic[0] / ic[1] < 0.5; }).map((r) => r.id));
+let iconBound = 0, iconTotal = 0;
+for (const r of roots) {
+  if (artwork.has(r.id) || !r.stats.iconColor[1]) continue;
+  iconBound += r.stats.iconColor[0]; iconTotal += r.stats.iconColor[1];
+}
+
+// Token binding (weighted coverage per kind of property)
+const COVERAGE_WEIGHTS = { text: 1, textColor: 1, fill: 1.5, stroke: 1, radius: 0.75, spacing: 0.75, iconColor: 0.5 };
+const coverage = Object.fromEntries(KEYS.map((k) => [k, { bound: total[k][0], total: total[k][1], pct: pct(total[k][0], total[k][1]) }]));
+coverage.iconColor = { bound: iconBound, total: iconTotal, pct: pct(iconBound, iconTotal) };
+const covKeys = Object.keys(COVERAGE_WEIGHTS).filter((k) => coverage[k].total);
+const covScore = covKeys.length ? covKeys.reduce((a, k) => a + coverage[k].pct * COVERAGE_WEIGHTS[k], 0) / covKeys.reduce((a, k) => a + COVERAGE_WEIGHTS[k], 0) : null;
+// icon colours leave artwork out of the count, so their examples do too; the other kinds count everything
+const worstOf = (kind) => roots.filter((r) => kind !== 'iconColor' || !artwork.has(r.id)).map((r) => [artwork.has(r.id) ? `${r.name}, artwork` : r.name, r.stats.miss.filter((k) => k === kind).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([nm, n]) => `${nm} (${n})`);
+
+// Components: interaction states and API
+const nameCount = {};
+for (const s of sets) bump(nameCount, s.name.trim().toLowerCase());
+const stateAxisNames = new Set(), sizeScales = {};
+const analyzed = sets.map((s) => {
+  const axes = Object.entries(s.axes);
+  const values = axes.flatMap(([, vs]) => vs.map((v) => String(v).trim().toLowerCase()));
+  const has = (re) => values.some((v) => re.test(v));
+  const issues = [];
+  for (const [axis, vs] of axes) {
+    const a = axis.trim();
+    if (/^property \d+$/i.test(a)) issues.push('a variant property still named "Property 1"');
+    if (vs.length <= 2 && vs.every((v) => BOOL_SET.has(String(v).trim().toLowerCase()))) issues.push('a true/false variant that could be a boolean property');
+    if (EMOJI.test(axis) || vs.some((v) => EMOJI.test(v))) issues.push('emoji in property names');
+    if (ws(axis) || vs.some((v) => ws(String(v)))) issues.push('extra spaces in property names');
+    if (vs.filter((v) => STATE_WORD.test(String(v).trim())).length >= 2) {
+      stateAxisNames.add(a);
+      if (!/state/i.test(a) || /states/i.test(a)) issues.push(`the state property is called "${a}"`);
+    }
+    if (/size/i.test(a)) {
+      const voc = sizeVocabulary(vs);
+      (sizeScales[voc] = sizeScales[voc] || []).push(s.name);
+      if (vs.some((v) => /\d/.test(v))) issues.push('pixel values in the size names');
+    }
+  }
+  if (EMOJI.test(s.name)) issues.push('emoji in the name');
+  if (ws(s.name)) issues.push('extra spaces in the name');
+  if (nameCount[s.name.trim().toLowerCase()] > 1) issues.push('two components share this name');
+  if (s.error) issues.push('broken property definitions');
+  const hasFocus = has(/focus/), hasPressed = has(/press/), hasHover = has(/hover/);
+  return { ...s, issues: [...new Set(issues)], hasFocus, hasPressed, interactive: INTERACTIVE_NAME.test(s.name) || hasHover || hasPressed || hasFocus };
+});
+// a container whose items are their own set (Pagination → PaginationNumber) takes focus on the items
+const names = analyzed.map((s) => s.name.trim());
+for (const s of analyzed) {
+  const base = s.name.trim();
+  const item = names.find((n) => n !== base && n.startsWith(base) && /^(item|items|number|option|cell|tab|button)s?$/i.test(n.slice(base.length).replace(/^[\s_-]+/, '')));
+  if (s.interactive && item && !s.hasFocus) s.interactive = false;
+}
+const interactiveSets = analyzed.filter((s) => s.interactive);
+const missingFocus = interactiveSets.filter((s) => !s.hasFocus).map((s) => s.name);
+const missingPressed = interactiveSets.filter((s) => !s.hasPressed).map((s) => s.name);
+const focusPct = pct(interactiveSets.length - missingFocus.length, interactiveSets.length);
+const pressedPct = pct(interactiveSets.length - missingPressed.length, interactiveSets.length);
+const issueSets = analyzed.filter((s) => s.issues.length);
+const sizeEntries = Object.entries(sizeScales).sort((a, b) => b[1].length - a[1].length);
+
+// AI readiness
+const colStats = {};
+for (const v of vars) { const c = (colStats[v.collection] = colStats[v.collection] || { total: 0, raw: 0, alias: 0, aliasedBy: 0 }); c.total++; if (v.value === 'raw') c.raw++; if (v.value === 'alias') c.alias++; c.aliasedBy += v.aliasedBy; }
+const tier = {};
+for (const [name, c] of Object.entries(colStats))
+  tier[name] = c.raw / c.total >= 0.8 && (PRIMITIVE_COLLECTION.test(name) || c.aliasedBy > 0) ? 'primitive' : c.alias / c.total >= 0.5 ? 'semantic' : 'other';
+const semanticCollections = Object.keys(tier).filter((k) => tier[k] === 'semantic');
+const varById = new Map(vars.map((v) => [v.id, v]));
+const COLOR_FIELDS = new Set(['textFill', 'frameFill', 'shapeFill', 'strokes']);
+let colorUses = 0, primitiveColorUses = 0;
+const primitiveBound = [];
+for (const [id, fields] of Object.entries(usage)) {
+  const v = varById.get(id);
+  if (!v || v.type !== 'COLOR') continue;
+  const n = Object.entries(fields).filter(([f]) => COLOR_FIELDS.has(f)).reduce((a, [, c]) => a + c, 0);
+  if (!n) continue;
+  colorUses += n;
+  if (tier[v.collection] === 'primitive') { primitiveColorUses += n; primitiveBound.push([v.name, n]); }
+}
+primitiveBound.sort((a, b) => b[1] - a[1]);
+const noSemanticLayer = vars.some((v) => v.type === 'COLOR') && !semanticCollections.length;
+const descPool = semanticCollections.length ? vars.filter((v) => tier[v.collection] === 'semantic') : vars;
+const fieldSets = analyzed.filter((s) => FIELD_NAME.test(s.name));
+const fieldNoSlot = fieldSets.filter((s) => !s.props.some((p) => p.type === 'INSTANCE_SWAP' || p.type === 'SLOT')).map((s) => s.name);
+const ai = {
+  compDesc: analyzed.length ? pct(analyzed.filter((s) => s.hasDescription).length, analyzed.length) : null,
+  semantic: noSemanticLayer ? 0 : colorUses ? 100 - pct(primitiveColorUses, colorUses) : null,
+  slots: pct(fieldSets.length - fieldNoSlot.length, fieldSets.length),
+  varDesc: vars.length ? pct(descPool.filter((v) => v.hasDescription).length, descPool.length) : null,
 };
-const primTop = Object.entries(primUsers).sort((a, b) => b[1] - a[1]).map(([x, c]) => `${x} (${c})`);
+const AI_WEIGHTS = { compDesc: 35, semantic: 35, slots: 20, varDesc: 10 };
+const aiKeys = Object.keys(AI_WEIGHTS).filter((k) => ai[k] !== null);
+const aiScore = aiKeys.length ? aiKeys.reduce((a, k) => a + ai[k] * AI_WEIGHTS[k], 0) / aiKeys.reduce((a, k) => a + AI_WEIGHTS[k], 0) : null;
+
+// Library health
+const opacityKept = opacity.filter((o) => !artwork.has(o.root));
+const opacityValues = {};
+for (const o of opacityKept) bump(opacityValues, o.value + '%');
+const tokenless = roots.filter((r) => r.tokens === 0 && !artwork.has(r.id)).map((r) => r.name);
+const scale = (kind) => {
+  const out = new Map();
+  const re = kind === 'radius' ? /radius|corner|round/i : /spacing|space|gap|padding|margin/i;
+  for (const v of vars) {
+    if (v.type !== 'FLOAT') continue;
+    if (!(unscopedOf(v) ? re.test(v.name) : v.scopes.includes(kind === 'radius' ? 'CORNER_RADIUS' : 'GAP'))) continue;
+    const val = firstValue(v);
+    if (typeof val !== 'number') continue;
+    const k = String(Math.round(val * 100) / 100);
+    if (!out.has(k)) out.set(k, []);
+    out.get(k)[re.test(v.name) ? 'unshift' : 'push'](v.name);
+  }
+  return out;
+};
+const rawRows = (kind) => {
+  const tokens = scale(kind);
+  const full = kind === 'radius' ? [...tokens.entries()].find(([k]) => Number(k) >= 500) : null;
+  return Object.entries(rawValues[kind]).sort((a, b) => b[1] - a[1]).map(([value, count]) => {
+    const t = tokens.get(value) || (full && Number(value) >= 500 ? full[1] : null);
+    return t ? `${value}px typed in ${count}× (token ${t[0]} has this value)` : `${value}px typed in ${count}× (not on your scale)`;
+  });
+};
+const FIELD_SCOPE = { textFill: 'TEXT_FILL', frameFill: 'FRAME_FILL', shapeFill: 'SHAPE_FILL', strokes: 'STROKE_COLOR', opacity: 'OPACITY' };
+for (const c of CORNERS) FIELD_SCOPE[c] = 'CORNER_RADIUS';
+for (const f of SPACING) FIELD_SCOPE[f] = 'GAP';
+const FILL_SCOPES = new Set(['ALL_FILLS', 'FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL']);
+const wrongKind = [];
+for (const [id, fields] of Object.entries(usage)) {
+  const v = varById.get(id);
+  if (!v) continue;
+  for (const [field, n] of Object.entries(fields)) {
+    const want = FIELD_SCOPE[field];
+    let wrong = false;
+    if (!unscopedOf(v) && want) wrong = !(v.scopes.includes(want) || (FILL_SCOPES.has(want) && v.scopes.includes('ALL_FILLS')));
+    else if (unscopedOf(v)) wrong = (CORNERS.includes(field) && /spacing|gap|padding|margin/i.test(v.name) && !/radius/i.test(v.name)) || (SPACING.includes(field) && /radius|corner/i.test(v.name));
+    if (wrong) wrongKind.push([`${v.name} used for ${field}`, n]);
+  }
+}
+wrongKind.sort((a, b) => b[1] - a[1]);
+const foreignCount = Object.values(foreign).reduce((a, b) => a + b, 0);
+const localShare = bindings ? pct(bindings - remoteBindings, bindings) : null;
+const hygieneScore = bindings || instances.length
+  ? (localShare ?? 100) - Math.min(30, missingMains.length * 5) - Math.min(15, foreignCount / 2) - Math.min(10, opacityKept.length / 5) - Math.min(10, tokenless.length * 2) - Math.min(10, wrongKind.reduce((a, w) => a + w[1], 0) / 5)
+  : null;
+
+// ── 4 · Scores: the same formulas as the full audit ──────────
+const scores = {
+  metadata: vars.length ? (narrowedPct ?? 100) * 0.5 + codeSyntaxPct * 0.5 - Math.min(20, dupWeb.length * 2) : null,
+  binding: covScore,
+  states: interactiveSets.length ? focusPct * 0.75 + pressedPct * 0.25 : null,
+  api: sets.length ? pct(analyzed.length - issueSets.length, analyzed.length) - 5 * Math.max(0, stateAxisNames.size - 1) - 5 * Math.max(0, sizeEntries.length - 1) : null,
+  effects: coverage.effect.total ? coverage.effect.pct : sets.length ? 100 : null,
+  ai: aiScore,
+  health: hygieneScore,
+};
+// a measure: what was counted, its share in percent (null when it is a plain count), whether it is a problem, examples
+const m = (what, share, examples = [], problem = share !== null && share < 100) =>
+  ({ what, share: share === null ? null : problem ? Math.min(99, Math.floor(share)) : Math.round(share), problem, examples: ex(examples) });
+const pillar = (n, name, key, measures) => {
+  const score = clamp(scores[key]);
+  const ms = measures.filter((x) => x.problem || x.share !== null).sort((a, b) => (b.problem - a.problem) || ((a.share ?? 50) - (b.share ?? 50)));
+  return { n, name, score, result: result(score), measures: ms };
+};
+const cov = (k, label) => coverage[k].total ? m(`${label}: ${coverage[k].bound} of ${coverage[k].total} use a token or style`, coverage[k].pct, worstOf(k)) : null;
+const count = (n, one, many, examples) => m(`${n} ${n === 1 ? one : many}`, null, examples, n > 0);
 
 const out = {
-  sampled, // true: the file was too big to scan in time, so the counts cover part of it
-  rules: { pass: '90% or more', partial: '50% to 89%', fail: 'under 50%', pillar: 'the lowest measure decides' },
-  scanned: { components: scanned, ui_components: ui.length, interactive, inputs, variables: vars.length, primitive_collections: cols.filter((c) => primCols.has(c.id)).map((c) => c.name) },
+  sampled, // true: the file was too big to scan in one go; the counts cover part of it
+  elapsed_ms: Date.now() - T0,
+  rules: { score: "0 to 100, the same formulas as Nicey's full audit", pass: '85 or more', partial: '55 to 84', fail: 'under 55' },
+  scanned: { pages_with_components: pagesWithComponents, component_sets: sets.length, components_and_sets: roots.length, artwork_left_out: artwork.size,
+    interactive: interactiveSets.length, inputs: fieldSets.length, variables: vars.length, collections: Object.entries(tier).map(([k, t]) => `${k} (${t})`) },
   pillars: [
-    pillar(1, 'Token metadata', [
-      m(`${scopeOk} of ${vars.length} variables have narrowed scopes or are hidden (not "All scopes")`, pct(scopeOk, vars.length), allScopes),
-      m(`${coded} of ${vars.length} variables have a code name`, pct(coded, vars.length), noCode),
-      m(`${dupCodes.length} code names are used by more than one variable`, dupCodes.length ? 0.89 : null, dupCodes.map((a) => a.join(' = '))),
+    pillar(1, 'Token metadata', 'metadata', [
+      m(`${scopeEligible.length - unscoped.length} of ${scopeEligible.length} variables have narrowed scopes (not "All scopes")`, narrowedPct, unscoped.map((v) => v.name)),
+      m(`${withWeb.length} of ${vars.length} variables have a web code name`, codeSyntaxPct, vars.filter((v) => !v.web).map((v) => v.name)),
+      count(dupWeb.length, 'code name is used by more than one variable', 'code names are used by more than one variable', dupWeb),
     ]),
-    pillar(2, 'Token binding', [
-      m(`${clean} of ${rawWorst.length} components have no typed-in values (typed-in: ${raw.fills} fills, ${raw.strokes} strokes, ${raw.spacing} spacing, ${raw.radius} radius, ${raw.effects} effects)`, pct(clean, rawWorst.length),
-        rawWorst.filter(([, r]) => r > 0).sort((a, b) => b[1] - a[1]).map(([nm, r]) => `${nm} (${r})`)),
+    pillar(2, 'Token binding', 'binding', [
+      cov('fill', 'fills'), cov('textColor', 'text colours'), cov('text', 'text layers with a text style'), cov('stroke', 'strokes'),
+      cov('radius', 'corner radius'), cov('spacing', 'spacing (padding and gaps)'), cov('iconColor', 'icon colours'),
+      count(Object.keys(hex).length, 'colour is typed in by hand', 'different colours are typed in by hand', Object.entries(hex).sort((a, b) => b[1] - a[1]).map(([h, n]) => `${h} (${n}×)`)),
+    ].filter(Boolean)),
+    pillar(3, 'Interaction states', 'states', [
+      m(`${interactiveSets.length - missingFocus.length} of ${interactiveSets.length} interactive components have a Focus state`, focusPct, missingFocus),
+      m(`${interactiveSets.length - missingPressed.length} of ${interactiveSets.length} interactive components have a Pressed state`, pressedPct, missingPressed),
     ]),
-    pillar(3, 'Interaction states', [
-      m(`${interactive - focusMissing.length} of ${interactive} interactive components have a Focus state`, pct(interactive - focusMissing.length, interactive), focusMissing),
-      m(`${interactive - pressMissing.length} of ${interactive} interactive components have a Pressed state`, pct(interactive - pressMissing.length, interactive), pressMissing),
+    pillar(4, 'Component API', 'api', [
+      m(`${analyzed.length - issueSets.length} of ${analyzed.length} components have clean property names`, pct(analyzed.length - issueSets.length, analyzed.length), issueSets.map((s) => `${s.name}: ${s.issues[0]}`)),
+      count(stateAxisNames.size > 1 ? stateAxisNames.size : 0, 'name for the state property', 'different names for the state property', [...stateAxisNames].map((a) => `"${a}"`)),
+      count(sizeEntries.length > 1 ? sizeEntries.length : 0, 'size scale in use', `size scales in use (${sizeEntries.map(([k, a]) => `${k} in ${a.length}`).join(', ')})`, sizeEntries.slice(1).flatMap(([k, a]) => a.map((x) => `${x} uses ${k.includes(' + ') ? 'a mix: ' + k : k}`))),
     ]),
-    pillar(4, 'Component API', [
-      m(`state property names: ${axes.map(([k, a]) => `"${k}" in ${a.length}`).join(', ') || 'none'}`, axes.length ? pct(axes[0][1].length, axisTotal) : null, axes.slice(1).flatMap(([k, a]) => a.map((x) => `${x} ("${k}")`))),
-      m(`size scales: ${sizes.map(([k, a]) => `${k} in ${a.length}`).join(', ') || 'none'}`, sizes.length ? pct(sizes[0][1].length, sizeTotal) : null, sizes.slice(1).flatMap(([k, a]) => a.slice(0, 2).map((x) => `${x} (${k})`))),
+    pillar(5, 'Elevation & effects', 'effects', [
+      coverage.effect.total ? m(`${coverage.effect.bound} of ${coverage.effect.total} effects use an effect style`, coverage.effect.pct, worstOf('effect')) : count(0, 'effect in components', 'effects in components', []),
     ]),
-    pillar(5, 'Elevation & effects', [
-      m(effAll ? `${effStyled} of ${effAll} effects use an effect style or variables` : 'no effects in components', effAll ? pct(effStyled, effAll) : null, effRaw),
+    pillar(6, 'AI readiness', 'ai', [
+      m(`${analyzed.filter((s) => s.hasDescription).length} of ${analyzed.length} components have a description`, ai.compDesc, analyzed.filter((s) => !s.hasDescription).map((s) => s.name)),
+      noSemanticLayer ? m('no semantic colour layer: components use raw colour tokens', 0)
+        : m(`${colorUses - primitiveColorUses} of ${colorUses} colour bindings use semantic tokens (${primitiveColorUses} point straight to primitives)`, ai.semantic, primitiveBound.map(([nm, n]) => `${nm} (${n}×)`)),
+      m(`${fieldSets.length - fieldNoSlot.length} of ${fieldSets.length} inputs have swappable icon or action slots`, ai.slots, fieldNoSlot),
+      m(`${descPool.filter((v) => v.hasDescription).length} of ${descPool.length} ${semanticCollections.length ? 'semantic ' : ''}tokens have a description`, ai.varDesc, descPool.filter((v) => !v.hasDescription).map((v) => v.name)),
     ]),
-    pillar(6, 'AI readiness', [
-      m(`${described} of ${ui.length} components have a description`, pct(described, ui.length), descMissing),
-      m(`${bindSem} of ${bindSem + bindPrim} token bindings in components are semantic; ${bindPrim} point straight to primitives`, pct(bindSem, bindSem + bindPrim), primTop),
-      m(`${inputsOk} of ${inputs} inputs have swappable icon or action slots`, pct(inputsOk, inputs), inputsNoSlot),
-      m(`${semDesc} of ${semTotal} semantic tokens have a description`, pct(semDesc, semTotal), noDesc),
+    { n: 7, name: 'Design ↔ code sync', score: null, result: 'skipped', measures: [m('needs the code of this design system; see step 6 of the instructions', null, [], false)] },
+    pillar(8, 'Library health (extra)', 'health', [
+      m(`${bindings - remoteBindings} of ${bindings} token bindings use this file's own variables`, localShare, Object.entries(libraries).sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l} (${n})`)),
+      count(missingMains.length, 'instance points to a deleted component', 'instances point to a deleted component', missingMains),
+      count(foreignCount, 'instance comes from another library', 'instances come from another library', Object.entries(foreign).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`)),
+      count(opacityKept.length, 'layer has opacity typed by hand', 'layers have opacity typed by hand', Object.entries(opacityValues).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n}×)`)),
+      count(tokenless.length, 'component uses no token or style at all', 'components use no token or style at all', tokenless),
+      count(wrongKind.length, 'token is bound to the wrong kind of property', 'tokens are bound to the wrong kind of property', wrongKind.map(([k, n]) => `${k} (${n}×)`)),
+      count(Object.keys(rawValues.spacing).length, 'spacing value is typed in by hand', 'different spacing values are typed in by hand', rawRows('spacing')),
+      count(Object.keys(rawValues.radius).length, 'radius value is typed in by hand', 'different radius values are typed in by hand', rawRows('radius')),
     ]),
-    { n: 7, name: 'Design ↔ code sync', result: 'skipped', measures: [{ what: 'needs the code of this design system; see step 6 of the instructions', result: 'skipped', examples: [] }] },
   ],
 };
-if (!vars.length && !scanned) out.note = 'No local variables or components: this file uses a library. Ask for the library file itself.';
-if (WITH_CODE_NAMES) out.code_names = vars.map((v) => [v.name, (v.codeSyntax || {}).WEB || null]);
+if (!vars.length && !roots.length) out.note = 'No local variables or components: this file uses a library. Ask for the library file itself.';
+if (WITH_CODE_NAMES) out.code_names = vars.map((v) => [v.name, v.web || null]);
 return out;

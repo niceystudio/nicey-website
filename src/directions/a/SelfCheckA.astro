@@ -19,16 +19,18 @@ import { aiReadyPrompt, PILLARS } from '../../lib/ai-ready';
 import { links } from '../../data/links';
 
 const prompt = aiReadyPrompt((Astro.site ?? SITE));
-const sample: Record<string, 'pass' | 'partial' | 'fail' | 'skipped'> = {
-  'Token metadata': 'partial',
-  'Token binding': 'pass',
-  'Interaction states': 'fail',
-  'Component API': 'partial',
-  'Elevation & effects': 'pass',
-  'AI readiness': 'fail',
-  'Design ↔ code sync': 'skipped',
+// example scores (0-100, same thresholds as the real check: pass 85+, partial 55-84, fail under 55)
+const sample: Record<string, [string, number | null]> = {
+  'Token metadata': ['partial', 72],
+  'Token binding': ['pass', 91],
+  'Interaction states': ['fail', 48],
+  'Component API': ['partial', 78],
+  'Elevation & effects': ['pass', 94],
+  'AI readiness': ['fail', 51],
+  'Design ↔ code sync': ['skipped', null],
 };
-const pillars: [string, string][] = PILLARS.map((p) => [p.name, sample[p.name] ?? 'partial']);
+const rows: [string, [string, number | null]][] = [...PILLARS.map((p) => p.name), 'Library health'].map((n) => [n, sample[n] ?? ['partial', 80]]);
+const pillars: [string, string][] = rows.map(([n, [st, sc]]) => [n, sc === null ? st : `${st} ${sc}`]);
 const why = ' · no repo shared';
 const script = {
   prompt,
@@ -38,7 +40,7 @@ const script = {
   audit: '/#audit',
 };
 const gets = [
-  'A pass, partial or fail for each of our seven checks, with counts and examples',
+  'A score from 0 to 100 for each check, with counts and examples',
   'The three things to fix first',
   'Read only: nothing in your file changes, and nothing is sent to us',
 ];
@@ -69,14 +71,14 @@ const gets = [
         </div>
         <div class="scr-out" data-scr-out tabindex="0" aria-label="Example self-check run" role="log">
           <div class="scr-l is-you"><b>›</b> {prompt}</div>
-          <div class="scr-l"><b>●</b> Read the self-check · 7 checks</div>
+          <div class="scr-l"><b>●</b> Read the self-check · {pillars.length} checks</div>
           <div class="scr-l"><b>●</b> Connected to your Figma file · read-only</div>
           <div class="scr-l"><b>●</b> Ran the check · {pillars.length} results</div>
           {
             pillars.map(([p, s]) => (
               <div class="scr-l scr-row">
                 <span>{p}</span>
-                <span class:list={['scr-st', `is-${s}`]}>{s}{s === 'skipped' && <span class="scr-why">{why}</span>}</span>
+                <span class:list={['scr-st', `is-${s.split(' ')[0]}`]}>{s}{s === 'skipped' && <span class="scr-why">{why}</span>}</span>
               </div>
             ))
           }
@@ -398,7 +400,7 @@ const gets = [
       for (const [name, st] of s.pillars) {
         await sleep(70);
         if (id !== run) return;
-        line(`<span>${esc(name)}</span><span class="scr-st is-${st}">${label(st)}</span>`, 'scr-row');
+        line(`<span>${esc(name)}</span><span class="scr-st is-${st.split(' ')[0]}">${label(st)}</span>`, 'scr-row');
       }
       await sleep(400);
       if (id !== run) return;
