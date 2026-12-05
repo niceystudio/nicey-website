@@ -6,6 +6,8 @@
  * The run shows what a visitor sees after pasting the prompt: the agent reads /ai-ready.md, opens their
  * Figma file read-only, checks the seven pillars one by one, then lists what to fix first and points to a call.
  * Example only: statuses, no invented counts. It plays once when it scrolls in, again on Replay or on Copy prompt.
+ * 3 Dec (Emir): the run follows the real flow of /ai-ready.md: read the instructions, connect to Figma read-only,
+ * run the one check script, list the results, fix first, then the call and the full audit.
  * Reduced motion / no JS: the finished run is already in the markup.
  * 25 Nov (design system merge): the window is the shared terminal (.term / .term-bar, terminal tokens) and it sits
  * on an animated pixel field like the other two windows.
@@ -17,27 +19,30 @@ import { aiReadyPrompt, PILLARS } from '../../lib/ai-ready';
 import { links } from '../../data/links';
 
 const prompt = aiReadyPrompt((Astro.site ?? SITE));
-const sample: Record<string, 'pass' | 'partial' | 'fail' | 'skipped'> = {
-  'Token metadata': 'partial',
-  'Token binding': 'pass',
-  'Interaction states': 'fail',
-  'Component API': 'partial',
-  'Elevation & effects': 'pass',
-  'AI readiness': 'fail',
-  'Design ↔ code sync': 'skipped',
+// example scores (0-100, same thresholds as the real check: pass 85+, partial 55-84, fail under 55)
+const sample: Record<string, [string, number | null]> = {
+  'Token metadata': ['partial', 72],
+  'Token binding': ['pass', 91],
+  'Interaction states': ['fail', 48],
+  'Component API': ['partial', 78],
+  'Elevation & effects': ['pass', 94],
+  'AI readiness': ['fail', 51],
+  'Design ↔ code sync': ['skipped', null],
 };
-const pillars: [string, string][] = PILLARS.map((p) => [p.name, sample[p.name] ?? 'partial']);
-const label = (s: string) => (s === 'skipped' ? 'skipped · no repo shared' : s);
+const rows: [string, [string, number | null]][] = [...PILLARS.map((p) => p.name), 'Library health'].map((n) => [n, sample[n] ?? ['partial', 80]]);
+const pillars: [string, string][] = rows.map(([n, [st, sc]]) => [n, sc === null ? st : `${st} ${sc}`]);
+const why = ' · no repo shared';
 const script = {
   prompt,
   pillars,
-  fixFirst: ['Focus and Pressed states on interactive components', 'Descriptions on components', 'Scopes on variables'],
+  fixFirst: ['Add Focus and Pressed states to interactive components', 'Describe components and semantic tokens', 'Narrow the scopes on variables'],
   book: links.bookCall,
+  audit: '/#audit',
 };
 const gets = [
-  'A pass, partial or fail for each of our seven checks',
+  'A score from 0 to 100 for each check, with counts and examples',
   'The three things to fix first',
-  'Nothing leaves your machine, and nothing in your file changes',
+  'Read only: nothing in your file changes, and nothing is sent to us',
 ];
 ---
 
@@ -66,19 +71,21 @@ const gets = [
         </div>
         <div class="scr-out" data-scr-out tabindex="0" aria-label="Example self-check run" role="log">
           <div class="scr-l is-you"><b>›</b> {prompt}</div>
-          <div class="scr-l"><b>●</b> Read the self-check · 7 checks</div>
-          <div class="scr-l"><b>●</b> Opened your Figma file · read-only</div>
+          <div class="scr-l"><b>●</b> Read the self-check · {pillars.length} checks</div>
+          <div class="scr-l"><b>●</b> Connected to your Figma file · read-only</div>
+          <div class="scr-l"><b>●</b> Ran the check · {pillars.length} results</div>
           {
             pillars.map(([p, s]) => (
               <div class="scr-l scr-row">
                 <span>{p}</span>
-                <span class:list={['scr-st', `is-${s}`]}>{label(s)}</span>
+                <span class:list={['scr-st', `is-${s.split(' ')[0]}`]}>{s}{s === 'skipped' && <span class="scr-why">{why}</span>}</span>
               </div>
             ))
           }
           <div class="scr-l"><b>●</b> Fix first:</div>
           {script.fixFirst.map((f, i) => <div class="scr-l">{`  ${i + 1}. ${f}`}</div>)}
           <div class="scr-l"><b>→</b> Want to go through these? <a href={links.bookCall}>Book a call with Nicey</a></div>
+          <div class="scr-l"><b>→</b> Or <a href="/#audit">get the full audit</a>, free</div>
         </div>
       </div>
     </div>
@@ -240,7 +247,8 @@ const gets = [
     .scr-out {
       height: 300px;
     }
-    .scr-title-who {
+    .scr-title-who,
+    .scr-why {
       display: none;
     }
   }
@@ -322,7 +330,7 @@ const gets = [
 </style>
 
 <script>
-  type Script = { prompt: string; pillars: [string, string][]; fixFirst: string[]; book: string };
+  type Script = { prompt: string; pillars: [string, string][]; fixFirst: string[]; book: string; audit: string };
   const SPIN = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -348,7 +356,8 @@ const gets = [
       return d;
     };
     const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
-    const label = (st: string) => (st === 'skipped' ? 'skipped · no repo shared' : st);
+    // phones show only 'skipped' (the reason pushed the pillar name into one word per line)
+    const label = (st: string) => (st === 'skipped' ? 'skipped<span class="scr-why"> · no repo shared</span>' : st);
     // a line with a spinner that turns into its result (the loop ends after ms, or when a newer run starts)
     const work = async (id: number, text: string, ms: number) => {
       const d = line(`<span class="scr-spin">${SPIN[0]}</span> ${esc(text)}`, 'is-dim');
@@ -379,17 +388,19 @@ const gets = [
       if (!th) return;
       th.className = 'scr-l';
       th.innerHTML = `<b>●</b> Read the self-check · ${s.pillars.length} checks`;
-      const op = await work(id, 'Opening your Figma file…', 1100);
+      const op = await work(id, 'Connecting to Figma…', 1100);
       if (!op) return;
       op.className = 'scr-l';
-      op.innerHTML = '<b>●</b> Opened your Figma file · read-only';
-      // 3 · the checks, one by one
+      op.innerHTML = '<b>●</b> Connected to your Figma file · read-only';
+      // 3 · one read-only script checks everything, then the results come in together
+      const ck = await work(id, 'Running the check…', 2200);
+      if (!ck) return;
+      ck.className = 'scr-l';
+      ck.innerHTML = `<b>●</b> Ran the check · ${s.pillars.length} results`;
       for (const [name, st] of s.pillars) {
-        const d = await work(id, `Checking ${name}…`, 520);
-        if (!d) return;
-        d.className = 'scr-l scr-row';
-        d.innerHTML = `<span>${esc(name)}</span><span class="scr-st is-${st}">${label(st)}</span>`;
-        follow();
+        await sleep(70);
+        if (id !== run) return;
+        line(`<span>${esc(name)}</span><span class="scr-st is-${st.split(' ')[0]}">${label(st)}</span>`, 'scr-row');
       }
       await sleep(400);
       if (id !== run) return;
@@ -402,6 +413,7 @@ const gets = [
       await sleep(500);
       if (id !== run) return;
       line(`<b>→</b> Want to go through these? <a href="${s.book}">Book a call with Nicey</a>`);
+      line(`<b>→</b> Or <a href="${s.audit}">get the full audit</a>, free`);
       line('<b>›</b> <span class="scr-cursor"></span>', 'is-you');
     }
 
