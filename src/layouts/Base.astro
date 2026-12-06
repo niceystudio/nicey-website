@@ -135,6 +135,7 @@ const org = {
         }
       })();
     </script>
+    {import.meta.env.DEV && <script is:inline src="http://localhost:4747/tencil.js" async></script>}
   </head>
   <body>
     <slot />
