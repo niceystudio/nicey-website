@@ -10,6 +10,12 @@ import type { Article, MediaSpec } from './article-types';
 import { designSystemsArticle } from './articles/design-systems';
 import { productDesignArticle } from './articles/product-design';
 import { steps as zeroDriftSteps } from './zero-drift';
+import { getPackage, packageHref, priceLabel } from './packages';
+
+const sprint = getPackage('agent-ready-sprint');
+const partner = getPackage('systems-partner');
+const aiFeature = getPackage('ai-feature');
+const seePackage = (name: string) => `See the ${name} package`;
 
 export interface Offer {
   id: string;
@@ -21,7 +27,18 @@ export interface Offer {
   youGet: string[];
   media: MediaSpec[];
   proof?: { value: string; caption: string; href?: string; source?: string };
-  cta?: { href: string; label: string };
+  /** 'link': a text link (a pointer to a package), not a second button beside the section's main call to action */
+  cta?: { href: string; label: string; kind?: 'button' | 'link' };
+}
+
+/** a package called out on a service page, before the steps (src/data/packages.ts) */
+export interface PackageCallout {
+  caption: string;
+  heading: string;
+  text: string;
+  meta: string;
+  href: string;
+  label: string;
 }
 
 export interface ServicePage {
@@ -39,6 +56,7 @@ export interface ServicePage {
   numbers?: { caption: string; heading: string; items: { value: string; label: string }[]; link: { href: string; label: string } };
   /** case studies to point at (published slugs) */
   work: { caption: string; heading: string; slugs: string[] };
+  callout?: PackageCallout;
   steps: { caption: string; heading: string; items: { num: string; name: string; text: string }[] };
   faq: { heading: string; items: { q: string; a: string }[] };
   article: Article;
@@ -192,6 +210,7 @@ export const designSystemsPage: ServicePage = {
           note: 'A monthly review call: the drift numbers chart on a shared screen, the team on the call in small tiles. Warm, real working light; no posed handshake.',
         },
       ],
+      cta: { href: packageHref(partner.id), label: seePackage(partner.name), kind: 'link' },
     },
     {
       id: 'free-audit-to-start',
@@ -225,6 +244,14 @@ export const designSystemsPage: ServicePage = {
     link: { href: '/work/qbench-design-system', label: 'Read the QBench case study' },
   },
   work: { caption: 'Work', heading: 'Systems in production.', slugs: ['qbench-design-system', 'everbreed'] },
+  callout: {
+    caption: 'Package',
+    heading: sprint.name,
+    text: `${sprint.outcome} Audit, tokens, core components, AI-ready docs and the agent setup, in one fixed scope.`,
+    meta: `${sprint.time} · ${priceLabel(sprint.price)}`,
+    href: packageHref(sprint.id),
+    label: seePackage(sprint.name),
+  },
   steps: {
     caption: 'How we work',
     heading: 'From drift to a system that holds.',
@@ -332,6 +359,7 @@ export const productDesignPage: ServicePage = {
           note: 'Figma and the code editor side by side on one monitor, the same component open in both. Over-the-shoulder, the browser preview visible.',
         },
       ],
+      cta: { href: packageHref(aiFeature.id), label: seePackage(aiFeature.name), kind: 'link' },
     },
     {
       id: 'ai-workflows-in-delivery',
@@ -360,6 +388,7 @@ export const productDesignPage: ServicePage = {
           note: 'An AI feature built on the system: a draft streaming into a side panel, citation chips linking to source records, an Approve / Edit bar. Mock data from a lab workflow.',
         },
       ],
+      cta: { href: packageHref(aiFeature.id), label: seePackage(aiFeature.name), kind: 'link' },
     },
   ],
   work: { caption: 'Work', heading: 'Products designed on the system.', slugs: ['everbreed', 'qbench-status-workflows'] },

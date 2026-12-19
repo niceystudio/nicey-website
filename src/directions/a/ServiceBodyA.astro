@@ -2,7 +2,7 @@
 /**
  * Direction A: a service page's content (/design-systems, /product-design; Goran 26 Nov). Data: src/data/service-pages.ts.
  *   hero → included/ index (the homepage card's tree, each line a link) → one section per included line
- *   → numbers (design systems) → work → steps → FAQ → call band → article (ArticleA)
+ *   → numbers (design systems) → package callout (design systems) → steps → work → FAQ → call band → article (ArticleA)
  * The page shell (Base, header, footer) is ServicePageA; the Markdown twin renders this component alone.
  * Media are MediaSlot placeholders with the suggested asset until the real files exist.
  */
@@ -117,7 +117,11 @@ const other = p.slug === 'design-systems'
               </span>
             </p>
           )}
-          {o.cta && <Button href={o.cta.href} class="sv-offer-cta">{o.cta.label}</Button>}
+          {o.cta && (o.cta.kind === 'link' ? (
+            <a href={o.cta.href} class="sv-more sv-offer-cta">{o.cta.label} →</a>
+          ) : (
+            <Button href={o.cta.href} class="sv-offer-cta">{o.cta.label}</Button>
+          ))}
         </div>
         <div class="sv-offer-media">
           {o.media.map((m) => <MediaSlot {...m} />)}
@@ -140,6 +144,24 @@ const other = p.slug === 'design-systems'
         ))}
       </dl>
       <a href={p.numbers.link.href} class="sv-more">{p.numbers.link.label} →</a>
+    </section>
+  )
+}
+
+{
+  p.callout && (
+    <section aria-labelledby="sv-pk-head" class="container-page sv-sec">
+      <div class="panel sv-pk">
+        <div class="sv-pk-text">
+          <Label variant="section">{p.callout.caption}</Label>
+          <h2 id="sv-pk-head" class="sv-pk-h m-0">{p.callout.heading}</h2>
+          <p class="sv-pk-p m-0">{p.callout.text}</p>
+        </div>
+        <div class="sv-pk-end">
+          <p class="sv-pk-meta m-0">{p.callout.meta}</p>
+          <Button href={p.callout.href}>{p.callout.label}</Button>
+        </div>
+      </div>
     </section>
   )
 }
@@ -496,6 +518,47 @@ const other = p.slug === 'design-systems'
     color: var(--color-ink);
     text-decoration-color: var(--color-accent);
     text-underline-offset: 4px;
+  }
+
+  /* ---------- package callout (src/data/packages.ts) ---------- */
+  .sv-pk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 1024px) {
+    .sv-pk {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+  .sv-pk-text,
+  .sv-pk-end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-cell-lg);
+  }
+  .sv-pk-end {
+    justify-content: flex-end;
+  }
+  .sv-pk-h {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--text-case-h2);
+    line-height: 1.08;
+  }
+  .sv-pk-p {
+    max-width: 52ch;
+    font-size: var(--text-cta);
+    line-height: 1.55;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .sv-pk-meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
   }
 
   /* ---------- steps ---------- */
