@@ -25,8 +25,9 @@ import PixelFieldA from './PixelFieldA.astro';
         edit your file.
       </p>
       <div class="ha-ctas">
-        {/* Goran 24 Nov: one action here — Get a free audit is already in the nav */}
-        <Button href={links.bookCall} target="_blank" rel="noopener">Book a call</Button>
+        {/* Goran 24 Nov: one main action here — Get a free audit is already in the nav. 19 Dec: See packages beside it */}
+        <Button href={links.bookCall} target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
+        <Button href={links.packages} variant="secondary">See packages</Button>
       </div>
     </div>
   </div>
