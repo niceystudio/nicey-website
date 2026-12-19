@@ -23,7 +23,7 @@ interface Props {
   /** 'scroll': the homepage Zero Drift layout, a sticky rail on the left and every step stacked on the right */
   layout?: 'tabs' | 'scroll';
 }
-const { chapters, marker, head, layout: mode = 'tabs' } = Astro.props;
+const { chapters, head, layout: mode = 'tabs' } = Astro.props;
 const scroll = mode === 'scroll';
 
 const slug = (k: string) =>

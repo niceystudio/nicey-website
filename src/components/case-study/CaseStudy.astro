@@ -74,7 +74,7 @@ interface Props {
   heroB?: boolean;
   noindex?: boolean;
 }
-const { study: s, direction, noFacts = false, namesLook, ctaLook, chaptersA = false, layoutA = false, workFirst = false, togetherA = false, railA = false, projectA = false, filmA = false, heroB = false, noindex = false } = Astro.props;
+const { study: s, direction, noFacts = false, namesLook, chaptersA = false, layoutA = false, workFirst = false, togetherA = false, railA = false, projectA = false, filmA = false, heroB = false, noindex = false } = Astro.props;
 const strip = heroB && s.client ? s.client.facts : [];
 const project = projectA && !!s.client;
 const together = layoutA || togetherA;

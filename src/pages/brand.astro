@@ -28,7 +28,6 @@ const shadows = byGroup('shadow');
 const ease = byGroup('ease');
 const file = (name: string) => components.find((c) => c.name === name)?.file;
 const use = Object.fromEntries(components.map((c) => [c.name, usedIn(c)]));
-const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
 ---
 
 <Base

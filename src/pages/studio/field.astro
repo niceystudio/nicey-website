@@ -558,7 +558,7 @@ import Base from '../../layouts/Base.astro';
     };
 
     // Cover typography, scaled off the 1600px reference the covers use.
-    function drawText(ctx: CanvasRenderingContext2D, W: number, H: number, pal: Palette) {
+    function drawText(ctx: CanvasRenderingContext2D, W: number, H: number, _pal: Palette) {
       const k = W / 1600;
       const pad = Math.round(84 * k);
       const dark = bgIsDark();
