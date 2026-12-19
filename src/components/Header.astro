@@ -18,6 +18,8 @@ const base = variant === 'case' ? home : '';
 const nav = [
   { label: 'Design systems', href: links.exploreDesignSystems },
   { label: 'Product design', href: links.exploreProductDesign },
+  // 19 Dec: fixed packages (src/data/packages.ts)
+  { label: 'Packages', href: links.packages },
   ...[
     { id: 'work', label: 'Work' },
     { id: 'how', label: 'How we work' },
@@ -157,7 +159,8 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
   .head-compact {
     display: flex;
   }
-  @media (min-width: 900px) {
+  /* 19 Dec: 900 → 1000px, the Packages link made the row 933px wide */
+  @media (min-width: 1000px) {
     .head-row {
       display: flex;
     }
@@ -273,7 +276,7 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     document.addEventListener('click', (e) => {
       if (!panel.hidden && !head.contains(e.target as Node)) set(false);
     });
-    matchMedia('(min-width: 900px)').addEventListener('change', (m) => m.matches && set(false));
+    matchMedia('(min-width: 1000px)').addEventListener('change', (m) => m.matches && set(false));
   });
 
 </script>

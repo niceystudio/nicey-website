@@ -1,0 +1,106 @@
+---
+/**
+ * Direction A: the compact packages band on the homepage, right after Services (Goran, 19 Dec).
+ * One panel, a cell per package (name, time, price, outcome), each linking to its section on /packages.
+ * Data: src/data/packages.ts, so the band and the page never disagree.
+ */
+import SectionHead from '../../components/SectionHead.astro';
+import { packages, packageHref, priceLabel } from '../../data/packages';
+import { links } from '../../data/links';
+---
+
+<section id="packages" aria-labelledby="pkb-head" class="container-page pkb-sec">
+  <div class="pkb-head">
+    <SectionHead id="pkb-head" caption="Packages" headingClass="max-w-[18ch]">Fixed scope. Fixed price.</SectionHead>
+    <p class="pkb-intro m-0">Four packages, each with a set scope, timeline and price. Most teams start with the free audit.</p>
+  </div>
+  <div class="panel-wrap">
+    <ul class="panel grid-4 pkb-grid">
+      {
+        packages.map((pk) => (
+          <li>
+            <a href={packageHref(pk.id)} class="pkb-cell">
+              <span class="pkb-meta">{pk.time}</span>
+              <span class="pkb-name">{pk.name}</span>
+              <span class="pkb-out">{pk.outcome}</span>
+              <span class="pkb-price">{priceLabel(pk.price)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <a href={links.packages} class="pkb-more">See all packages →</a>
+</section>
+
+<style>
+  .pkb-sec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
+  }
+  .pkb-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+  .pkb-intro {
+    max-width: 52ch;
+    font-size: var(--text-cta);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .pkb-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    height: 100%;
+    padding: var(--spacing-md);
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: background-color 120ms var(--ease-out);
+  }
+  .pkb-cell:focus-visible {
+    outline-offset: -4px;
+  }
+  .pkb-meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .pkb-name {
+    font-family: var(--font-display);
+    font-size: var(--text-h3-card);
+    line-height: 1.2;
+  }
+  .pkb-out {
+    flex: 1;
+    font-size: var(--text-body-sm);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+  .pkb-price {
+    margin-top: var(--spacing-xs);
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .pkb-more {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 4px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pkb-cell:hover {
+      background: var(--color-surface-hover);
+    }
+  }
+</style>

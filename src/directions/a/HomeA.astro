@@ -8,12 +8,14 @@
  * the big animated wordmark (MarkA) and the Human | Machine view (the page's .md link stays in the footer).
  * 23 Nov (interface review): the closing band is gone — the call band is the closer, after the FAQ that leads into it
  * ("Before you book a call"); every CTA was on the page twice.
+ * 19 Dec (Goran): a compact packages band after Services (PackagesBandA), linking to /packages.
  */
 import './a.css';
 import { SITE } from '../../lib/site';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import ServicesA from './ServicesA.astro';
+import PackagesBandA from './PackagesBandA.astro';
 import WorkA from './WorkA.astro';
 import ProcessA from './ProcessA.astro';
 import Faq from '../../components/Faq.astro';
@@ -45,6 +47,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [articleLd(homeArti
       <AsciiBand />
       <SelectedA />
       <ServicesA />
+      <PackagesBandA />
       <WorkA />
       <HowA />
       <ProcessA />
