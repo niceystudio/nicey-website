@@ -1,0 +1,713 @@
+---
+/**
+ * Direction A: the /packages content (Goran, 19 Dec). Data: src/data/packages.ts (prices, scope, timelines, proof)
+ * and src/data/service-pages.ts (the offers each package reuses, so "You get" lines are never rewritten).
+ *   hero → four packages (one section each: answer, meta, included / not included / timeline, proof)
+ *   → compare table → how fixed pricing works → FAQ → call band
+ * Every H2 opens with an answer that stands on its own, as in the articles.
+ * The page shell (Base, header, footer, JSON-LD) is PackagesPageA; the Markdown twin renders this component alone,
+ * so /packages.md always holds the same packages and prices as the page.
+ */
+import { packages, packagesPage as pg, priceLabel, type Package } from '../../data/packages';
+import { servicePages } from '../../data/service-pages';
+import { links } from '../../data/links';
+import Button from '../../components/ui/Button.astro';
+import Label from '../../components/ui/Label.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import MediaSlot from '../../components/MediaSlot.astro';
+import Faq from '../../components/Faq.astro';
+import Gaps from '../../components/case-study/Gaps.astro';
+import PixelFieldA from './PixelFieldA.astro';
+import BookCallA from './BookCallA.astro';
+
+const num = (i: number) => String(i + 1).padStart(2, '0');
+
+/** the offers a package delivers, with their "You get" lines as written on the service page */
+function included(pk: Package) {
+  return pk.includes.map((ref) => {
+    const page = servicePages.find((s) => s.slug === ref.page)!;
+    const offer = page.offers.find((o) => o.id === ref.offer);
+    if (!offer) throw new Error(`packages.ts: ${pk.id} points at a missing offer, ${ref.page}#${ref.offer}`);
+    return {
+      name: offer.name,
+      href: `/${ref.page}#${offer.id}`,
+      lines: ref.pick ? ref.pick.map((k) => offer.youGet[k]) : offer.youGet,
+    };
+  });
+}
+const ctaHref = (pk: Package) => links[pk.cta.href];
+const external = (pk: Package) => /^https?:/.test(ctaHref(pk));
+---
+
+<section class="pk-hero" aria-labelledby="pk-h1">
+  <PixelFieldA mode="drift" fade="left" seed={7} class="pk-field" />
+  <div class="container-page pk-hero-in">
+    <Label variant="section">{pg.caption}</Label>
+    <h1 id="pk-h1" class="pk-h1 m-0">
+      {pg.h1.map((line, i) => <span class:list={['pk-line', i === pg.h1.length - 1 && 'pk-line--accent']}>{line}</span>)}
+    </h1>
+    <p class="pk-lede m-0">{pg.lede}</p>
+    <div class="pk-ctas">
+      <Button href={links.startAudit} target="_blank" rel="noopener">
+        Get a free audit<span class="sr-only"> (opens in a new tab)</span>
+      </Button>
+      <Button href={links.bookCall} variant="secondary" target="_blank" rel="noopener">
+        Book a call<span class="sr-only"> (opens in a new tab)</span>
+      </Button>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="pk-list-head" class="container-page pk-sec">
+  <div class="pk-sec-head">
+    <SectionHead id="pk-list-head" caption={pg.list.caption} headingClass="max-w-[16ch]">{pg.list.heading}</SectionHead>
+    <p class="pk-answer m-0">{pg.list.answer}</p>
+  </div>
+  <nav aria-label="Packages on this page">
+    <ul class="panel pk-index">
+      {
+        packages.map((pk, i) => (
+          <li>
+            <a href={`#${pk.id}`} class="pk-index-link">
+              <span class="pk-index-n" aria-hidden="true">{num(i)}</span>
+              <span class="pk-index-name">{pk.name}<span class="sr-only">:</span></span>
+              <span class="pk-index-meta">
+                {pk.time} · {priceLabel(pk.price)}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</section>
+
+<div class="container-page pk-list">
+  {
+    packages.map((pk, i) => (
+      <section id={pk.id} aria-labelledby={`${pk.id}-h`} class="pk">
+        <div class="pk-head">
+          <div class="pk-head-text">
+            <p class="pk-path m-0" aria-hidden="true">
+              <span class="pk-path-n">{num(i)}</span> packages/{pk.id}
+            </p>
+            <h2 id={`${pk.id}-h`} class="pk-h m-0">{pk.name}</h2>
+            <p class="pk-answer m-0">{pk.answer}</p>
+            <p class="pk-outcome m-0">
+              <span class="pk-outcome-l">At the end<span class="sr-only">:</span></span>
+              <span>{pk.outcome}</span>
+            </p>
+          </div>
+          <div class="pk-head-end">
+            <dl class="pk-meta">
+              <div>
+                <dt>For</dt>
+                <dd>{pk.forWho}</dd>
+              </div>
+              <div>
+                <dt>Time</dt>
+                <dd>{pk.time}</dd>
+              </div>
+              <div>
+                <dt>Price</dt>
+                <dd class="pk-price">{priceLabel(pk.price)}</dd>
+              </div>
+            </dl>
+            <Button href={ctaHref(pk)} target={external(pk) ? '_blank' : undefined} rel={external(pk) ? 'noopener' : undefined}>
+              {pk.cta.label}
+              <span class="sr-only">: {pk.name}{external(pk) && ' (opens in a new tab)'}</span>
+            </Button>
+          </div>
+        </div>
+
+        <div class="panel pk-grid">
+          <div class="pk-cell">
+            <h3 class="pk-cell-h m-0">What’s included</h3>
+            <div class="pk-offers">
+              {included(pk).map((o) => (
+                <div class="pk-offer">
+                  <a href={o.href} class="pk-offer-name">{o.name}</a>
+                  <ul class="pk-ul">
+                    {o.lines.map((line) => (
+                      <li>
+                        <span class="pk-mark" aria-hidden="true">→</span>
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              {pk.extra && (
+                <div class="pk-offer">
+                  <p class="pk-offer-name pk-offer-name--plain m-0">Also in this package</p>
+                  <ul class="pk-ul">
+                    {pk.extra.map((line) => (
+                      <li>
+                        <span class="pk-mark" aria-hidden="true">→</span>
+                        <span>
+                          <Gaps text={line} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+          <div class="panel-sub pk-side">
+            <div class="pk-cell">
+              <h3 class="pk-cell-h m-0">Timeline</h3>
+              <ol class="pk-time">
+                {pk.timeline.map((t) => (
+                  <li>
+                    <span class="pk-when">{t.when}<span class="sr-only">:</span></span>
+                    <span>{t.what}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div class="pk-cell">
+              <h3 class="pk-cell-h m-0">Not included</h3>
+              <ul class="pk-ul">
+                {pk.notIncluded.map((line) => (
+                  <li>
+                    <span class="pk-mark pk-mark--no" aria-hidden="true">×</span>
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {pk.proof.length > 0 && (
+          <div class="pk-proofs">
+            {pk.proof.map((pr) => (
+              <p class="pk-proof m-0">
+                <span class="pk-proof-v">{pr.value}</span>
+                <span class="pk-proof-c">
+                  {pr.caption} <a href={pr.href} class="pk-proof-l">Seen at {pr.source}</a>
+                </span>
+              </p>
+            ))}
+          </div>
+        )}
+        {pk.proofNeeded && <MediaSlot {...pk.proofNeeded} caption={`Proof still to make for ${pk.name}`} class="pk-slot" />}
+      </section>
+    ))
+  }
+</div>
+
+<section aria-labelledby="pk-cmp-head" class="container-page pk-sec">
+  <div class="pk-sec-head">
+    <SectionHead id="pk-cmp-head" caption={pg.compare.caption} headingClass="max-w-[16ch]">{pg.compare.heading}</SectionHead>
+    <p class="pk-answer m-0">{pg.compare.answer}</p>
+  </div>
+  <div class="pk-table-wrap" role="region" aria-labelledby="pk-cmp-head" tabindex="0">
+    <table class="pk-table">
+      <caption class="sr-only">The four packages compared: who each is for, time, price and what you have at the end</caption>
+      <thead>
+        <tr>
+          <td></td>
+          {packages.map((pk) => <th scope="col"><a href={`#${pk.id}`}>{pk.name}</a></th>)}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">For</th>
+          {packages.map((pk) => <td>{pk.forWho}</td>)}
+        </tr>
+        <tr>
+          <th scope="row">Time</th>
+          {packages.map((pk) => <td>{pk.time}</td>)}
+        </tr>
+        <tr>
+          <th scope="row">Price</th>
+          {packages.map((pk) => <td class="pk-table-price">{priceLabel(pk.price)}</td>)}
+        </tr>
+        <tr>
+          <th scope="row">At the end</th>
+          {packages.map((pk) => <td>{pk.outcome}</td>)}
+        </tr>
+        <tr>
+          <th scope="row">Start with</th>
+          {packages.map((pk) => <td>{pk.cta.label}</td>)}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="pk-price-head" class="container-page pk-sec">
+  <div class="pk-sec-head">
+    <SectionHead id="pk-price-head" caption={pg.pricing.caption} headingClass="max-w-[18ch]">{pg.pricing.heading}</SectionHead>
+    <p class="pk-answer m-0">{pg.pricing.answer}</p>
+  </div>
+  <div class="panel-wrap">
+    <ol class="panel grid-3 pk-points">
+      {
+        pg.pricing.points.map((pt, i) => (
+          <li class="pk-point">
+            <span class="pk-point-n" aria-hidden="true">{num(i)}</span>
+            <h3 class="pk-cell-h m-0">{pt.name}</h3>
+            <p class="m-0 pk-point-t">{pt.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<Faq items={pg.faq.items} heading={pg.faq.heading} intro={pg.faq.answer} />
+<BookCallA />
+
+<style>
+  /* ---------- hero (same shape as the service pages) ---------- */
+  .pk-hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: var(--spacing-3xl);
+    padding-bottom: var(--spacing-3xl);
+  }
+  @media (max-width: 767px) {
+    .pk-hero :global(.pk-field) {
+      opacity: 0.5;
+    }
+  }
+  .pk-hero-in {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+  }
+  .pk-h1 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(28px, 6.2vw, 92px);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .pk-line {
+    padding: 0.06em 0.14em 0.02em;
+    margin-left: -0.14em;
+  }
+  .pk-line--accent {
+    color: var(--color-accent);
+  }
+  .pk-lede {
+    max-width: 56ch;
+    font-size: var(--text-body-lg);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .pk-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-2xs);
+  }
+
+  /* ---------- sections ---------- */
+  .pk-sec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
+  }
+  .pk-sec-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+  .pk-answer {
+    max-width: 60ch;
+    font-size: var(--text-cta);
+    line-height: 1.55;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+
+  /* ---------- index: the four packages at a glance ---------- */
+  .pk-index {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 640px) {
+    .pk-index {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .pk-index {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .pk-index-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    height: 100%;
+    min-height: var(--hit-min);
+    padding: var(--spacing-md);
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: background-color 120ms var(--ease-out);
+  }
+  .pk-index-link:focus-visible {
+    outline-offset: -4px;
+  }
+  .pk-index-n {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--color-accent);
+  }
+  .pk-index-name {
+    font-family: var(--font-display);
+    font-size: var(--text-h3-card);
+    line-height: 1.2;
+  }
+  .pk-index-meta {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    color: var(--color-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pk-index-link:hover {
+      background: var(--color-surface-hover);
+    }
+  }
+
+  /* ---------- one section per package ---------- */
+  .pk-list {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--spacing-section);
+  }
+  .pk {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    padding-block: var(--spacing-2xl);
+    border-top: 1px solid var(--color-rule);
+    scroll-margin-top: 80px;
+  }
+  .pk:last-child {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .pk-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-lg);
+  }
+  @media (min-width: 1024px) {
+    .pk-head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--spacing-2xl);
+      align-items: end;
+    }
+  }
+  .pk-head-text,
+  .pk-head-end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+  .pk-path {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--color-muted);
+  }
+  .pk-path-n {
+    color: var(--color-accent);
+  }
+  .pk-h {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--text-case-h1);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .pk-outcome {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3xs);
+    max-width: 52ch;
+    padding-left: var(--spacing-sm);
+    border-left: 2px solid var(--color-accent);
+    font-size: var(--text-cta);
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+  .pk-outcome-l {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .pk-meta {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+    border-top: 1px dashed var(--color-dashed);
+  }
+  .pk-meta > div {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: var(--spacing-sm);
+    padding-block: var(--spacing-xs);
+    border-bottom: 1px dashed var(--color-dashed);
+  }
+  .pk-meta dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.9;
+    color: var(--color-ink-2);
+  }
+  .pk-meta dd {
+    margin: 0;
+    font-size: var(--text-body-sm);
+    line-height: 1.5;
+  }
+  .pk-price {
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .pk-head-end :global(.pill) {
+    margin-top: var(--spacing-2xs);
+  }
+
+  .pk-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 1024px) {
+    .pk-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+  .pk-side {
+    display: flex;
+    flex-direction: column;
+  }
+  .pk-side > :last-child {
+    flex: 1;
+  }
+  .pk-offers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-md) var(--spacing-lg);
+  }
+  @media (min-width: 640px) {
+    .pk-offers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pk-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-cell);
+  }
+  .pk-cell-h {
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .pk-offer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+  }
+  .pk-offer-name {
+    text-decoration-line: underline;
+    align-self: flex-start;
+    font-size: var(--text-body-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 3px;
+  }
+  .pk-offer-name--plain {
+    text-decoration-line: none;
+  }
+  .pk-ul,
+  .pk-time {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pk-ul li {
+    display: flex;
+    gap: var(--spacing-xs);
+    font-size: var(--text-body-sm);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+  .pk-mark {
+    flex: none;
+    font-family: var(--font-mono);
+    color: var(--color-accent);
+  }
+  .pk-mark--no {
+    color: var(--color-muted);
+  }
+  .pk-time {
+    gap: var(--spacing-sm);
+  }
+  .pk-time li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-left: var(--spacing-sm);
+    border-left: 1px solid var(--color-line-strong);
+    font-size: var(--text-body-sm);
+    line-height: 1.5;
+  }
+  .pk-when {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+
+  .pk-proofs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-sm);
+  }
+  @media (min-width: 1024px) {
+    .pk-proofs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .pk-proof {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-rule);
+  }
+  .pk-proof-v {
+    font-family: var(--font-display);
+    font-size: 32px;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .pk-proof-c {
+    font-size: var(--text-label);
+    line-height: 1.45;
+    color: var(--color-ink-2);
+  }
+  .pk-proof-l {
+    text-decoration-line: underline;
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 3px;
+  }
+
+  .pk-list :global(.pk-slot) {
+    max-width: 640px;
+  }
+
+  /* ---------- compare ---------- */
+  .pk-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+  .pk-table-wrap:focus-visible {
+    outline-offset: 2px;
+  }
+  .pk-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: var(--text-body-sm);
+    line-height: 1.5;
+  }
+  .pk-table th,
+  .pk-table td {
+    padding: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .pk-table tr:last-child > * {
+    border-bottom: 0;
+  }
+  .pk-table td {
+    color: var(--color-ink-2);
+  }
+  .pk-table thead th {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--text-cta);
+    line-height: 1.25;
+  }
+  .pk-table thead a {
+    text-decoration-line: underline;
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 3px;
+  }
+  .pk-table tbody th {
+    width: 120px;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .pk-table .pk-table-price {
+    color: var(--color-ink);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- how fixed pricing works ---------- */
+  .pk-point {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    padding: var(--spacing-cell);
+  }
+  .pk-point-n {
+    font-family: var(--font-display);
+    font-size: 40px;
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .pk-point .pk-cell-h {
+    margin-top: var(--spacing-xs);
+  }
+  .pk-point-t {
+    font-size: var(--text-body-sm);
+    line-height: 1.55;
+    color: var(--color-ink-2);
+  }
+</style>

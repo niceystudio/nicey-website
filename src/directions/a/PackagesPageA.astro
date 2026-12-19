@@ -1,0 +1,69 @@
+---
+/**
+ * Direction A: the /packages shell (Base, header, footer, JSON-LD). The content is PackagesBodyA.
+ * JSON-LD: a Product with an Offer per package, so search engines and AI search can read each price; plus the FAQ and
+ * a breadcrumb. "From" prices are a minimum (priceSpecification.minPrice); Systems partner is priced per month.
+ */
+import './a.css';
+import { SITE } from '../../lib/site';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import PackagesBodyA from './PackagesBodyA.astro';
+import { packages, packagesPage as pg } from '../../data/packages';
+
+const site = Astro.site ?? SITE;
+const pageUrl = new URL('/packages', site).href;
+const home = new URL('/', site).href;
+const brand = { '@type': 'Brand', name: 'Nicey Studio' };
+const seller = { '@type': 'Organization', name: 'Nicey Studio', url: home };
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    ...packages.map((pk) => ({
+      '@type': 'Product',
+      '@id': `${pageUrl}#${pk.id}`,
+      name: pk.name,
+      description: `${pk.outcome} ${pk.answer}`,
+      url: `${pageUrl}#${pk.id}`,
+      brand,
+      category: 'Design services',
+      offers: {
+        '@type': 'Offer',
+        url: `${pageUrl}#${pk.id}`,
+        price: pk.price.amount,
+        priceCurrency: pk.price.currency,
+        availability: 'https://schema.org/InStock',
+        seller,
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          priceCurrency: pk.price.currency,
+          ...(pk.price.from ? { minPrice: pk.price.amount } : { price: pk.price.amount }),
+          ...(pk.price.per === 'month' ? { unitCode: 'MON', unitText: 'month', billingDuration: 'P1M' } : {}),
+        },
+      },
+    })),
+    {
+      '@type': 'FAQPage',
+      mainEntity: pg.faq.items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Nicey', item: home },
+        { '@type': 'ListItem', position: 2, name: pg.caption, item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Base title={pg.metaTitle} description={pg.metaDescription} markdownHref="/packages.md" jsonLd={jsonLd}>
+  <div class="dir-a">
+    <Header variant="case" />
+    <main id="main" tabindex="-1" data-human>
+      <PackagesBodyA />
+    </main>
+    <SiteFooter mdHref="/packages.md" directionA />
+  </div>
+</Base>

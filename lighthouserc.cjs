@@ -12,6 +12,7 @@ module.exports = {
         'http://localhost/',
         'http://localhost/design-systems/',
         'http://localhost/product-design/',
+        'http://localhost/packages/',
         'http://localhost/work/everbreed/',
       ],
       numberOfRuns: 3,
