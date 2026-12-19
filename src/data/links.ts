@@ -16,6 +16,8 @@ export const links = {
   /** the service pages (src/pages/design-systems.astro, product-design.astro) */
   exploreDesignSystems: '/design-systems',
   exploreProductDesign: '/product-design',
+  /** the fixed packages (src/pages/packages.astro, data in src/data/packages.ts) */
+  packages: '/packages',
   /** site footer: contact and profiles (placeholders until we have them) */
   email: '#',
   linkedin: 'https://www.linkedin.com/company/nicey-studio',
