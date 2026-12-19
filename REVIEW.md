@@ -134,3 +134,27 @@ Six pages at `/work/<slug>`, built from the canvas's "Case studies v2" page (fra
 - Zero Drift: `src/data/zero-drift.ts` holds the copy, and `src/components/zero-drift/` holds the shared `ZeroDriftStep` plus the `Static` and `Story` variants.
 - Both pages render `src/components/HomePage.astro` and differ only in `zeroDrift`.
 - Case studies: copy in `src/data/case-studies.ts`, the template in `src/components/case-study/CaseStudy.astro`, the route in `src/pages/work/[slug].astro`.
+
+## Packages (added 19 Dec)
+
+New `/packages` page with four fixed packages, a compare table, "How fixed pricing works" and an FAQ. Prices and scope live only in `src/data/packages.ts`. Also: "Packages" in the header and footer, a packages band on the homepage after Services, an Agent ready sprint callout on `/design-systems`, and package links on three service-page offers.
+
+**Verified:**
+
+| Check | Result | How |
+|---|---|---|
+| `npm run build` | 0 errors, 0 warnings, 0 hints. SEO check passes | `astro check` + `astro build`. The 6 hints were old unused variables in files outside this work. I removed them in their own commit |
+| Lighthouse `/packages` (production build, mobile) | Performance 100, Accessibility 100, Best practices 100, SEO 100. CLS 0, LCP 1.7 s | `astro preview` + Lighthouse 12, two runs. The Google tag is blocked in my sandbox, so I ran with it blocked (otherwise best practices drops to 96 for a console error, on every page, master included) |
+| Lighthouse `/` | 97 / 100 / 100 / 100 | Same setup. Master scores the same 97 here (LCP 2.3 to 2.4 s), so the band doesn't change it |
+| No horizontal scroll | 1440, 768, 320 on `/packages`, `/`, `/design-systems`, `/product-design`, day and night | `scrollWidth === clientWidth` plus a scan for elements past the viewport |
+| Header | No overflow from 320 to 1440 | Measured at 900, 999, 1000, 1024. The new link made the desktop row 933px wide, so the switch to the compact menu moved from 900 to 1000px |
+| Keyboard on `/packages` | Logical order: skip link → header → hero CTAs → package index → each package (CTA, included links, proof links) → compare table (scrollable region, focusable) → FAQ → call → footer. All 58 stops show a ring, in both themes | Tab ×58 with a log of each element's outline |
+| Contrast on `/packages` | No text below 4.5:1 (3:1 for large) in either theme | Script over every text node in `<main>` |
+| Markdown twin | `/packages.md` holds the same four packages, prices, scope, timelines and the compare table | It renders `PackagesBodyA` itself, same as the service pages. Read the output |
+| JSON-LD | One `Product` with an `Offer` per package (price, USD, `minPrice` for "from" prices, per month for Systems partner), plus `FAQPage` and `BreadcrumbList` | Read the built HTML |
+
+**Not verified:** Google's Rich Results test (no network access to it here), a real screen reader, Safari and Firefox, real touch devices.
+
+**Changed outside the brief, your call:**
+- Offer links on the service pages ("See the … package →") are text links, not buttons. As pills they didn't fit at 320 (the house pill doesn't wrap), and a second primary button would compete with the main CTA.
+- `/packages` added to `lighthouserc.cjs`, so CI checks it too.
