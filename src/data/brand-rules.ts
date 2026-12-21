@@ -1,0 +1,37 @@
+/** The brand rules, once. /brand shows them to people, /brand.md gives them to agents. */
+export const RULES: { title: string; items: string[] }[] = [
+  {
+    title: 'Type',
+    items: [
+      'Headlines in Stack Sans Headline Regular, sentence case, tracking 0. Never bold, never all capitals.',
+      'Text in Stack Sans Text. Light for the sentence under a headline, Regular for the rest, Medium for buttons.',
+      'PT Serif italic for one word, once per page at most. It is the brand line’s voice, not a decoration.',
+      'Mono is for code. Not for labels, numbers, navigation or buttons.',
+      'A small label above a heading only when it adds something the heading does not say.',
+    ],
+  },
+  {
+    title: 'Colour',
+    items: [
+      'White pages, navy text. Ice and pink are grounds and marks: on white they are too light for text or controls.',
+      'Navy text on ice, pink and pale light. White text on navy and dark light.',
+      'Pink is the smaller voice: an edge, a corner, one panel. It never leads a page.',
+    ],
+  },
+  {
+    title: 'Light and backgrounds',
+    items: [
+      'The moving light is for the hero and the closing section. Everything else uses a still background or none.',
+      'One background per view, and never under a paragraph.',
+      'Headlines on the light sit in its dark part in white, or in its pale part in navy. Never across the edge.',
+    ],
+  },
+  {
+    title: 'Layout and motion',
+    items: [
+      'Corners come from the logo: 24 for panels, 16 for windows and media, 10 for buttons.',
+      'Text does not animate in. The light moves; the words hold still.',
+      'No pixel patterns, no blocks behind headings, no terminal styling outside real code.',
+    ],
+  },
+];

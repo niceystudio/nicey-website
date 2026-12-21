@@ -40,6 +40,7 @@ import Button from '../../components/ui/Button.astro';
     width: 136px;
     height: 136px;
     object-fit: cover;
+    border-radius: var(--radius-code);
   }
   .bc-btn {
     display: inline-flex;
@@ -66,15 +67,14 @@ import Button from '../../components/ui/Button.astro';
     color: var(--color-ink);
   }
   .bc-role {
-    font-family: var(--font-mono);
     font-size: var(--text-caption);
     color: var(--color-muted);
   }
   .bc-head {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(26px, 2.4vw, 34px);
-    line-height: 1.1;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
   }
   .bc-line {
     font-size: var(--text-body-sm);

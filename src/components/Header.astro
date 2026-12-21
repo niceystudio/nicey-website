@@ -2,6 +2,7 @@
 import { links } from '../data/links';
 import ThemeToggle from './ThemeToggle.astro';
 import Button from './ui/Button.astro';
+import Logo from './ui/Logo.astro';
 
 interface Props {
   /** 'case': pages other than the homepage, so section links point back to it */
@@ -29,14 +30,10 @@ const current = (href: string) => (href.startsWith('/') && path === href ? 'page
 const audit = variant === 'case' ? `${home}#audit` : '#audit';
 ---
 
-<a href="#main" class="skip-link pill pill-ink px-[18px] text-label">Skip to content</a>
+<a href="#main" class="skip-link pill pill-ink pill-sm">Skip to content</a>
 <header class="site-head border-b border-line" data-site-head>
   <nav aria-label="Main" class="head-nav container-page py-4">
-    <a
-      href={home === '/' ? links.home : home}
-      class="hit text-[22px] leading-none font-semibold tracking-[-0.04em] text-ink no-underline"
-      >nicey<span class="text-accent">.</span></a
-    >
+    <a href={home === '/' ? links.home : home} class="hit head-logo"><Logo name size={32} label="Nicey, home" /></a>
     <!-- desktop: everything on one row -->
     <!-- desktop: links in the middle, Free audit + theme on the right (Emir, 12 Nov) -->
     <div class="head-row head-links text-body-sm">
@@ -82,7 +79,7 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
       </ul>
     </div>
     <div class="container-page flex items-center justify-between py-4">
-      <span class="font-mono text-caption text-ink-2">Theme</span>
+      <span class="text-body-sm text-ink-2">Theme</span>
       <ThemeToggle />
     </div>
   </div>
@@ -112,6 +109,9 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     align-items: center;
     gap: var(--spacing-md);
   }
+  .head-logo {
+    justify-self: start;
+  }
   .head-end {
     justify-self: end;
   }
@@ -119,7 +119,7 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     align-items: center;
     gap: 2px;
   }
-  /* nav links: a soft pill on hover, ink when pressed */
+  /* nav links: plain text, ink on hover and on the current page */
   .head-link {
     position: relative;
     display: inline-flex;
@@ -128,10 +128,7 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     min-height: 40px;
     padding: 0 var(--spacing-xs);
     color: var(--color-ink-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--text-body-sm);
     white-space: nowrap;
     text-decoration: none;
     transition: color 160ms var(--ease-out), transform 160ms var(--ease-out);
@@ -244,8 +241,7 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     gap: var(--spacing-xs);
     padding-block: var(--spacing-sm);
     font-size: 22px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
   }
 </style>
 

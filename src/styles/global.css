@@ -88,125 +88,78 @@
   /* code, and only code */
   --font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, monospace;
 
-  --text-display-figure: clamp(104px, 13vw, 196px);
-  --text-display-figure--line-height: 0.84;
-  --text-display-figure--letter-spacing: 0em;
-  --text-display-figure--font-weight: 400;
+  /* One scale, ten roles. Headlines: Stack Sans Headline, Regular, tracking 0. Text: Stack Sans Text, slightly tight.
+     A headline sits about three times larger than the text under it, as on the posts in Figma (200 over 60). */
+  /* the one headline of a page */
+  --text-display: clamp(42px, 7.4vw, 104px);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: 0em;
+  --text-display--font-weight: 400;
 
-  --text-h1: clamp(48px, 7.4vw, 108px);
-  --text-h1--line-height: 1.1;
+  /* page titles where the page has a lot below them; big figures */
+  --text-h1: clamp(38px, 5.4vw, 76px);
+  --text-h1--line-height: 1.05;
   --text-h1--letter-spacing: 0em;
   --text-h1--font-weight: 400;
 
-  --text-h2: clamp(36px, 4.2vw, 60px);
+  /* section headings, client names */
+  --text-h2: clamp(32px, 4vw, 56px);
   --text-h2--line-height: 1.1;
   --text-h2--letter-spacing: 0em;
   --text-h2--font-weight: 400;
 
-  --text-h3-practice: clamp(40px, 4.4vw, 64px);
-  --text-h3-practice--line-height: 1.1;
-  --text-h3-practice--letter-spacing: 0em;
-  --text-h3-practice--font-weight: 400;
+  /* card and step headings */
+  --text-h3: clamp(24px, 2.2vw, 30px);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: 0em;
+  --text-h3--font-weight: 400;
 
-  --text-h3-alongside: clamp(28px, 2.8vw, 38px);
-  --text-h3-alongside--line-height: 1.1;
-  --text-h3-alongside--letter-spacing: 0em;
-  --text-h3-alongside--font-weight: 400;
+  /* small headings, questions, row titles */
+  --text-h4: 20px;
+  --text-h4--line-height: 1.35;
+  --text-h4--letter-spacing: 0em;
+  --text-h4--font-weight: 400;
 
-  --text-h3-step: clamp(26px, 2.6vw, 36px);
-  --text-h3-step--line-height: 1.1;
-  --text-h3-step--letter-spacing: 0em;
-  --text-h3-step--font-weight: 400;
+  /* the sentence under a headline. Light, as in Figma */
+  --text-lead: clamp(20px, 1.8vw, 24px);
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: -0.02em;
+  --text-lead--font-weight: 300;
 
-  --text-h3-card: 22px;
-  --text-h3-card--line-height: 1.2;
-  --text-h3-card--letter-spacing: 0em;
-  --text-h3-card--font-weight: 400;
-
-  --text-figure-step: clamp(56px, 6vw, 88px);
-  --text-figure-step--line-height: 0.86;
-  --text-figure-step--letter-spacing: 0em;
-  --text-figure-step--font-weight: 400;
-
-  --text-stat: clamp(48px, 5vw, 72px);
-  --text-stat--line-height: 0.9;
-  --text-stat--letter-spacing: 0em;
-  --text-stat--font-weight: 400;
-
-  --text-work: clamp(32px, 3.6vw, 48px);
-  --text-work--line-height: 1.1;
-  --text-work--letter-spacing: 0em;
-  --text-work--font-weight: 400;
-
-  /* case study pages (canvas 08.x sizes, v3 weights) */
-  --text-case-name: clamp(56px, 9vw, 128px);
-  --text-case-name--line-height: 1.1;
-  --text-case-name--letter-spacing: 0em;
-  --text-case-name--font-weight: 400;
-
-  --text-case-h1: clamp(28px, 3.4vw, 46px);
-  --text-case-h1--line-height: 1.1;
-  --text-case-h1--letter-spacing: 0em;
-  --text-case-h1--font-weight: 400;
-
-  --text-case-h2: clamp(28px, 3vw, 40px);
-  --text-case-h2--line-height: 1.1;
-  --text-case-h2--letter-spacing: 0em;
-  --text-case-h2--font-weight: 400;
-
-  --text-case-cta: clamp(24px, 2.6vw, 34px);
-  --text-case-cta--line-height: 1.1;
-  --text-case-cta--letter-spacing: 0em;
-  --text-case-cta--font-weight: 400;
-
-  --text-case-figure: 52px;
-  --text-case-figure--line-height: 1;
-  --text-case-figure--letter-spacing: 0em;
-  --text-case-figure--font-weight: 400;
-
-  --text-title: clamp(22px, 2.1vw, 30px);
-  --text-title--line-height: 1.15;
-  --text-title--letter-spacing: 0em;
-  --text-title--font-weight: 400;
-
-  --text-quote: clamp(20px, 2vw, 28px);
-  --text-quote--line-height: 1.3;
-  --text-quote--letter-spacing: -0.02em;
-
-  --text-sub: clamp(18px, 2vw, 26px);
-  --text-sub--line-height: 1.35;
-  --text-sub--letter-spacing: -0.02em;
-
-  --text-faq: 19px;
-  --text-faq--line-height: 1.55;
-  --text-faq--letter-spacing: 0em;
-  --text-faq--font-weight: 400;
-
-  --text-body-lg: clamp(17px, 1.5vw, 20px);
+  /* short paragraphs */
+  --text-body-lg: 18px;
   --text-body-lg--line-height: 1.5;
-  --text-lede: 18px;
-  --text-lede--line-height: 1.5;
-  --text-cta: 17px;
-  --text-cta--line-height: 1.5;
+  --text-body-lg--letter-spacing: -0.01em;
+  --text-body-lg--font-weight: 400;
+
+  /* everything else */
   --text-body: 16px;
   --text-body--line-height: 1.55;
+  --text-body--letter-spacing: -0.01em;
+  --text-body--font-weight: 400;
+
+  /* labels, navigation, captions */
   --text-body-sm: 15px;
-  --text-body-sm--line-height: 1.55;
-  --text-label: 14px;
-  --text-label--line-height: 1.45;
+  --text-body-sm--line-height: 1.5;
+  --text-body-sm--letter-spacing: -0.01em;
+  --text-body-sm--font-weight: 400;
+
+  /* the smallest text on a page */
+  --text-caption: 13px;
+  --text-caption--line-height: 1.45;
+  --text-caption--letter-spacing: 0em;
+  --text-caption--font-weight: 400;
+
+  /* code, in mono */
   --text-code: 13px;
   --text-code--line-height: 1.6;
-  --text-caption: 12px;
-  --text-caption--line-height: 1.4;
-  --text-caption-sm: 11px;
-  --text-caption-sm--line-height: 1.4;
-  --text-arrow: 24px;
-  --text-arrow--line-height: 1;
+  --text-code--letter-spacing: 0em;
+  --text-code--font-weight: 400;
 
   /* shape: the logo's rounded square, about 18% of the height */
   --radius-panel: 24px;
   --radius-code: 16px;
-  --radius-pill: 12px;
+  --radius-pill: 10px;
   --radius-chip: 8px;
   --radius-swatch: 4px;
 
@@ -454,39 +407,28 @@
     }
   }
 
-  .caption {
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .caption-sm {
-    font-family: var(--font-mono);
-    font-size: var(--text-caption-sm);
-    line-height: var(--text-caption-sm--line-height);
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  /* the headline face goes with the headline sizes */
+  .text-display,
+  .text-h1,
+  .text-h2,
+  .text-h3,
+  .text-h4 {
+    font-family: var(--font-display);
   }
 
-  /* Sentence-case mono label: column heads, control names, small "what this is" notes.
-     Rendered by src/components/ui/Label.astro (variant="mono"). */
-  .label-mono {
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    line-height: var(--text-code--line-height);
-    color: var(--color-muted);
+  /* Small text that names things: sentence case, the text face. Rendered by src/components/ui/Label.astro. */
+  .caption {
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+    letter-spacing: var(--text-body-sm--letter-spacing);
   }
-  /* a section caption reads like a path: // prefix in the accent (Label variant="section", SectionHead) */
-  .a-path::before {
-    content: '//\00a0';
-    color: var(--color-accent);
+  .caption-sm {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
   }
 
   /* ---------- File tabs ----------
-     Rendered by src/components/ui/Tabs.astro; behaviour in src/lib/tabs.ts. A row of file-like tabs: mono, one rule
+     Rendered by src/components/ui/Tabs.astro; behaviour in src/lib/tabs.ts. A row of tabs: one rule
      between them, the open tab on the surface with an accent line on top. (Dark windows use .term-tab instead.) */
   .tabs {
     display: flex;
@@ -513,9 +455,7 @@
     border-right: 1px solid var(--color-rule);
     background: transparent;
     color: var(--color-ink-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    letter-spacing: 0.02em;
+    font-size: var(--text-body-sm);
     text-align: left;
     white-space: nowrap;
     cursor: pointer;
@@ -710,8 +650,8 @@
     height: 8px;
   }
 
-  /* The button. Rendered by src/components/ui/Button.astro — use that, not these classes, in new markup.
-     Square, mono, uppercase (Direction A). Primary = accent, secondary = outline. */
+  /* The button. Rendered by src/components/ui/Button.astro: use that, not these classes, in new markup.
+     Sentence case, Medium, corners like the logo. Primary is solid ink, secondary an outline, quiet is text. */
   .pill {
     display: inline-flex;
     align-items: center;
@@ -719,20 +659,23 @@
     gap: var(--spacing-2xs);
     min-height: 44px;
     border-radius: var(--radius-pill);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
     font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
     text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
     transition:
       transform 160ms var(--ease-out),
+      color 160ms var(--ease-out),
       background-color 160ms var(--ease-out),
       border-color 160ms var(--ease-out);
   }
   .pill-sm {
-    padding: var(--spacing-xs) 18px;
+    padding: 0 16px;
+    font-size: var(--text-body-sm);
   }
   /* press feedback: the button confirms it heard the click */
   .pill:active,
@@ -765,44 +708,50 @@
     transform: translateX(4px);
   }
   .pill-ink {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: var(--color-ink);
+    color: var(--color-on-ink);
   }
   .pill-outline {
     border: 1px solid var(--color-line-strong);
     color: var(--color-ink);
   }
   .pill-lg {
-    padding: 15px 20px;
-    line-height: 1.5;
+    min-height: 52px;
+    padding: 0 24px;
   }
-  /* the border is inside the size: an outline button is exactly as tall as a solid one */
-  .pill-lg.pill-outline {
-    padding: 14px 19px;
+  /* quiet: no box, so it lines up with the text above it; the underline says it is a link */
+  .pill-quiet {
+    padding: 0;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
   }
 
-  /* button states (Emir, 11 Nov). Primary = solid, secondary = outline, on the page and on the dark band.
-     Hover only where a pointer can hover; pressed goes one step further than hover, plus the scale above. */
+  /* states: hover only where a pointer can hover; pressed goes one step further than hover, plus the scale above */
   @media (hover: hover) and (pointer: fine) {
     .pill-ink:hover {
-      background: color-mix(in srgb, var(--color-accent) 86%, var(--color-ink));
+      background: color-mix(in srgb, var(--color-ink) 84%, var(--color-ice));
     }
     .pill-outline:hover {
       border-color: var(--color-ink);
-      background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    }
+    .pill-quiet:hover {
+      text-decoration-color: currentColor;
     }
     .pill.border-on-band:hover {
-      background: color-mix(in srgb, var(--color-on-band) 10%, transparent);
+      background: color-mix(in srgb, var(--color-on-band) 12%, transparent);
     }
   }
   .pill-ink:active {
-    background: color-mix(in srgb, var(--color-accent) 74%, var(--color-ink));
+    background: color-mix(in srgb, var(--color-ink) 74%, var(--color-ice));
   }
   .pill-outline:active {
-    background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
   }
   .pill.border-on-band:active {
-    background: color-mix(in srgb, var(--color-on-band) 18%, transparent);
+    background: color-mix(in srgb, var(--color-on-band) 20%, transparent);
   }
 
   .chip {
@@ -847,17 +796,6 @@
     background: var(--color-accent);
   }
 
-  /* A heading printed on blocks, line by line, like the hero headline: wrap the heading's text in
-     <span class="h-print"> (SectionHead does it). The block takes the window radius, which rounds it. */
-  .h-print {
-    padding: 0.04em 0.16em;
-    border-radius: var(--radius-code);
-    background: var(--color-ink);
-    color: var(--color-page);
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-
   /* the one word a headline leans on: PT Serif italic, a touch larger and tighter so it sits level with the sans
      (Figma: 89.69 on 83.69, -3%) */
   .accent-word {
@@ -893,7 +831,7 @@
   }
 }
 
-/* the cream button on the dark band takes its colour from a utility class (bg-on-band),
+/* the white button on the dark band takes its colour from a utility class (bg-on-band),
    so its states live here, outside the layers, to win over it */
 @media (hover: hover) and (pointer: fine) {
   .pill.bg-on-band:hover {

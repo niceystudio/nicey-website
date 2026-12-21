@@ -8,11 +8,11 @@
  * Example only: statuses, no invented counts. It plays once when it scrolls in, again on Replay or on Copy prompt.
  * Reduced motion / no JS: the finished run is already in the markup.
  * 25 Nov (design system merge): the window is the shared terminal (.term / .term-bar, terminal tokens) and it sits
- * on an animated pixel field like the other two windows.
+ * on a brand ground like the other two windows.
  */
+import Ground from '../../components/ui/Ground.astro';
 import CopyPrompt from '../../components/CopyPrompt.astro';
 import { SITE } from '../../lib/site';
-import PixelFieldA from './PixelFieldA.astro';
 import { aiReadyPrompt, PILLARS } from '../../lib/ai-ready';
 import { links } from '../../data/links';
 
@@ -58,7 +58,7 @@ const gets = [
     </div>
 
     <div class="sc-stage">
-      <PixelFieldA mode="drift" seed={17} />
+      <Ground kind="sky" />
       <div class="scr term" data-scr={JSON.stringify(script)} data-md-skip>
         <div class="scr-bar term-bar">
           <span class="scr-title"><span class="scr-title-who">your agent · </span>example run</span>
@@ -127,8 +127,7 @@ const gets = [
   /* same small label as the audit row (.pa-k) */
   .sc-k {
     margin-bottom: var(--spacing-xs);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
+    font-size: var(--text-body-sm);
     color: var(--color-muted);
   }
   .sc-gets ul {
@@ -155,6 +154,8 @@ const gets = [
     gap: var(--spacing-xs);
   }
   .sc-stage {
+    overflow: hidden;
+    border-radius: var(--radius-code);
     min-width: 0;
     display: flex;
     align-items: center;
@@ -293,7 +294,7 @@ const gets = [
     border-radius: 4px;
     background: rgba(217, 210, 239, 0.18);
     color: var(--color-term-accent);
-    font-size: var(--text-caption-sm);
+    font-size: 11px;
   }
   .scr-spin {
     display: inline-block;

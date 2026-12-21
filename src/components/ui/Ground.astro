@@ -1,0 +1,115 @@
+---
+/**
+ * The still backgrounds from the Branding file. Fills its nearest positioned parent (give that `isolation: isolate`,
+ * `overflow: hidden` and a radius) and sits behind the content. The moving one is Light.astro.
+ *
+ *   kind   sky      pale blue to near white. The quiet one: behind a window or a screenshot
+ *          ribbon   sky with the two pink-edged diagonals (Figma 79:157). Behind product shots
+ *          bands    soft vertical colour (Figma 79:248, 79:173, 79:227). Wide panels and covers
+ *          tiles    the logo's rounded squares, turning away from what sits in the middle (Figma 79:324)
+ *   tone   bands only: light (default) for ink text, dark for white text
+ *
+ * One ground per view, and never under a paragraph.
+ */
+interface Props {
+  kind?: 'sky' | 'ribbon' | 'bands' | 'tiles';
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+const { kind = 'sky', tone = 'light', class: cls } = Astro.props;
+
+// width in Figma px, top colour, bottom colour
+const BANDS: Record<'light' | 'dark', [number, string, string][]> = {
+  light: [
+    [313, '#b9def8', '#eef7fd'], [141, '#e0f2ff', '#eef7fd'], [313, '#b9def8', '#eef7fd'], [313, '#e0f2ff', '#eef7fd'],
+    [626, '#b9def8', '#eef7fd'], [313, '#ce56a1', '#eef7fd'], [112, '#ffdef3', '#fdb5e2'], [313, '#ddf1ff', '#8dbbdc'],
+    [313, '#efefef', '#9cc9e9'], [626, '#b9def8', '#eef7fd'], [100, '#e3f3ff', '#eef7fd'], [313, '#b9def8', '#eef7fd'],
+  ],
+  dark: [
+    [626, '#010305', '#081b30'], [313, '#430b2e', '#081b30'], [112, '#430b2e', '#fdb5e2'], [313, '#0e3551', '#8dbbdc'],
+    [470, '#275271', '#081b30'], [763, '#081b30', '#010911'],
+  ],
+};
+// tiles: a clear middle, the ring around it turned 15 degrees, the next one 7
+const COLS = 15, ROWS = 7, STEP = 296;
+const tiles = Array.from({ length: COLS * ROWS }, (_, i) => {
+  const x = i % COLS, y = Math.floor(i / COLS);
+  const ring = Math.max(Math.abs(x - 7) - 1, Math.abs(y - 3) - 1);
+  return { x: x * STEP + 156, y: y * STEP + 156, ring };
+}).filter((t) => t.ring > 0);
+const turn = (ring: number) => (ring === 1 ? 15 : ring === 2 ? 7 : 0);
+const id = `g${kind}`;
+---
+
+<div class:list={['ground', `ground--${kind}`, cls]} aria-hidden="true">
+  {
+    kind === 'bands' && (
+      <div class="ground-bands">
+        {BANDS[tone].map(([w, a, b]) => <i style={`flex:${w};background:linear-gradient(${a},${b})`} />)}
+      </div>
+    )
+  }
+  {
+    kind === 'ribbon' && (
+      <svg viewBox="0 0 2696 1642" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#f9b6e0" stop-opacity="0.3" />
+            <stop offset="0.22" stop-color="#d3eafa" />
+            <stop offset="0.7" stop-color="#d3eafa" />
+            <stop offset="1" stop-color="#f9b6e0" />
+          </linearGradient>
+          <filter id={`${id}-b`} x="-5%" y="-40%" width="110%" height="180%"><feGaussianBlur stdDeviation="10" /></filter>
+        </defs>
+        <g fill={`url(#${id})`}>
+          <rect x="-1700" y="-115" width="3400" height="230" transform="translate(1975 737) rotate(45)" />
+          <rect x="-1700" y="-55" width="3400" height="109" transform="translate(2514 737) rotate(45)" filter={`url(#${id}-b)`} />
+        </g>
+      </svg>
+    )
+  }
+  {
+    kind === 'tiles' && (
+      <svg viewBox="0 0 4456 2088" preserveAspectRatio="xMidYMid slice" fill="#b0d6ff">
+        {tiles.map((t) => (
+          <rect x="-140" y="-140" width="280" height="280" rx="60" transform={`translate(${t.x} ${t.y}) rotate(${turn(t.ring)})`} />
+        ))}
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .ground {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(#b9def8, #eef7fd);
+  }
+  .ground svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ground--bands {
+    container-type: size;
+    background: #b9def8;
+  }
+  .ground-bands {
+    position: absolute;
+    inset: -8cqw;
+    display: flex;
+    filter: blur(1.9cqmax);
+  }
+  /* the fine grain of the Figma frames */
+  .ground--bands::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.14;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+</style>

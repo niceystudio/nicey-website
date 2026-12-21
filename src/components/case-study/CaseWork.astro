@@ -22,7 +22,7 @@ const { study: s, direction } = Astro.props;
   {s.heads?.work ? (
     <SectionHead id="work-head" caption={s.heads.work.caption} class="mb-7" headingClass="max-w-[18ch]">{s.heads.work.heading}</SectionHead>
   ) : (
-    <h2 id="work-head" class="m-0 text-case-h2">{s.workHeading ?? 'From the work'}</h2>
+    <h2 id="work-head" class="m-0 text-h2">{s.workHeading ?? 'From the work'}</h2>
   )}
   {s.workVisual === 'qbench' ? (
     <QBenchWork />

@@ -5,12 +5,13 @@
  * example"). The two services side by side, no tabs: Design systems wider (primary), Product design beside it
  * (alongside). Each card: kicker, title, lede, included/ tree, then its visual on a stage at the bottom.
  * Product design shows Everbreed's weekly care summary (one clear Continue button) instead of the weight log.
- * 25 Nov (design system merge): the opener is SectionHead, and each visual sits on an animated pixel field (rings
- * behind design systems, a drop behind product design) instead of a flat pastel stage.
+ * 25 Nov (design system merge): the opener is SectionHead, and each visual sits on a brand ground (bands
+ * behind design systems, the ribbon behind product design).
  */
 import QBenchWork from '../../components/case-study/QBenchWork.astro';
 import SectionHead from '../../components/SectionHead.astro';
-import PixelFieldA from './PixelFieldA.astro';
+import Ground from '../../components/ui/Ground.astro';
+import Button from '../../components/ui/Button.astro';
 import Label from '../../components/ui/Label.astro';
 import { links } from '../../data/links';
 import { designSystemsPage, productDesignPage } from '../../data/service-pages';
@@ -26,8 +27,7 @@ const services = [
     href: links.exploreDesignSystems,
     items: designSystemsPage.offers.map((o) => ({ name: o.name, id: o.id })),
     visual: 'qbench',
-    field: 'rings' as const,
-    seed: 5,
+    ground: 'bands' as const,
   },
   {
     id: 'product-design',
@@ -37,8 +37,7 @@ const services = [
     href: links.exploreProductDesign,
     items: productDesignPage.offers.map((o) => ({ name: o.name, id: o.id })),
     visual: 'phone',
-    field: 'drop' as const,
-    seed: 9,
+    ground: 'ribbon' as const,
   },
 ];
 ---
@@ -67,10 +66,10 @@ const services = [
                 ))}
               </ul>
             </div>
-            <a href={s.href} class="sc2-more">Explore {s.label.toLowerCase()} →</a>
+            <Button href={s.href} variant="quiet" class="sc2-more">Explore {s.label.toLowerCase()}</Button>
           </div>
           <figure class="sc2-stage m-0">
-            <PixelFieldA mode={s.field} seed={s.seed} cx={0.72} cy={0.5} />
+            <Ground kind={s.ground} />
             {s.visual === 'qbench' ? (
               <QBenchWork terminal bare />
             ) : (
@@ -110,7 +109,8 @@ const services = [
   .sc2-card {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--a-rule);
+    overflow: hidden;
+    border-radius: var(--radius-panel);
     background: var(--color-surface);
   }
   .sc2-text {
@@ -129,12 +129,12 @@ const services = [
   .sc2-h {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: 40px;
-    line-height: 1.05;
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
   }
   .sc2-lede {
     max-width: 44ch;
-    font-size: var(--text-cta);
+    font-size: var(--text-body-lg);
     line-height: 1.5;
     color: var(--color-ink-2);
     text-wrap: pretty;
@@ -143,7 +143,7 @@ const services = [
     width: 100%;
     margin-top: 4px;
     font-family: var(--font-mono);
-    font-size: var(--text-label);
+    font-size: var(--text-body-sm);
     line-height: 2;
   }
   .sc2-tree-root {
@@ -166,15 +166,8 @@ const services = [
     text-decoration: none;
   }
   /* pinned to the bottom of the text block so both cards' CTAs sit on one line */
-  .sc2-more {
+  .sc2-text > :global(.sc2-more) {
     margin-top: auto;
-    padding-top: var(--spacing-xs);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    color: var(--color-ink);
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-accent);
-    text-underline-offset: 4px;
   }
   @media (hover: hover) and (pointer: fine) {
     .sc2-item:hover {
@@ -190,7 +183,6 @@ const services = [
     justify-content: center;
     height: 440px;
     padding: var(--spacing-lg);
-    border-top: 1px solid var(--a-rule);
     position: relative;
     isolation: isolate;
     overflow: hidden;

@@ -54,7 +54,7 @@ const data = Array.from({ length: ROWS }, (_, i) => {
 <section class="ab" aria-hidden="true" data-ab>
   <div class="ab-stage a-grain">
     <div class="ab-labels">
-      <span>drift</span><span>system</span><span>agents</span>
+      <span>Drift</span><span>System</span><span>Agents</span>
     </div>
     <div class="ab-grid">
       <div class="ab-rows">
@@ -103,9 +103,7 @@ const data = Array.from({ length: ROWS }, (_, i) => {
   }
   .ab-labels {
     margin-bottom: var(--spacing-xs);
-    font-size: var(--text-caption-sm);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: var(--text-caption);
     color: var(--color-muted);
   }
   .ab-labels span:first-child {
@@ -114,7 +112,7 @@ const data = Array.from({ length: ROWS }, (_, i) => {
   }
   /* the middle label sits over the block: same 38ch box as the block, in the band's own mono size */
   .ab-labels span:nth-child(2) {
-    width: calc(38ch * 15 / 11);
+    width: calc(38ch * 15 / 13);
     padding-left: 0.5ch;
   }
   .ab-labels span:nth-child(3) {
@@ -165,7 +163,7 @@ const data = Array.from({ length: ROWS }, (_, i) => {
       font-size: var(--text-caption);
     }
     .ab-labels span:nth-child(2) {
-      width: calc(38ch * 12 / 11);
+      width: 38ch;
     }
   }
 </style>

@@ -5,6 +5,7 @@
 import type { APIRoute } from 'astro';
 import { tokens, type Group } from '../lib/design-tokens';
 import { components, usedIn } from '../lib/design-components';
+import { RULES } from '../data/brand-rules';
 
 const titles: Record<Group, string> = {
   color: 'Colour',
@@ -27,9 +28,7 @@ export const GET: APIRoute = () => {
     '',
     '- Use a token for every colour, size, space, radius and shadow: `var(--token)` in CSS, or the Tailwind utility of the same name (`text-ink-2`, `bg-surface`, `p-md`). Never write a raw hex or px value the scale already has.',
     '- Use the components below instead of re-styling their classes. A call to action is always `<Button>`; a small label is always `<Label>`; a section always opens with `<SectionHead>`.',
-    '- Headlines in Stack Sans Headline, Regular, with at most one word in `.accent-word` (PT Serif italic). Text in Stack Sans Text. Mono for code.',
-    '- Ice and pink are grounds and marks. On white they are too light for text or controls: use ink or the accent.',
-    '- Rounded corners from the radius tokens. The light (`<Light>`) is for the hero and closing section, not for every block.',
+    ...RULES.flatMap((r) => r.items.map((t) => `- ${t}`)),
     '- Changing a component or token changes every file listed under "Used in".',
     '',
     '## Components',

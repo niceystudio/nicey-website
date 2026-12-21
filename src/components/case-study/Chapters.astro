@@ -38,7 +38,7 @@ const slug = (k: string) =>
   {scroll ? (
     <div class="ch-rail">
       <span class="caption text-ink-2">{head?.caption ?? 'What we did'}</span>
-      <h2 id="chapters-head" class="m-0 text-h2 text-balance"><span class="h-print">{head?.heading ?? 'What we did, step by step'}</span></h2>
+      <h2 id="chapters-head" class="m-0 text-h2 text-balance">{head?.heading ?? 'What we did, step by step'}</h2>
       <ol class="ch-rail-list">
         {chapters.map((c) => {
           const [num, ...rest] = c.kicker.split(' · ');
@@ -97,10 +97,10 @@ const slug = (k: string) =>
             <span class="caption flex items-center gap-2 text-ink-2">
                             {c.kicker}
             </span>
-            <h3 id={id} class="m-0 max-w-[30ch] text-case-h2 text-balance">
+            <h3 id={id} class="m-0 max-w-[30ch] text-h2 text-balance">
               {c.heading}
             </h3>
-            <p class="m-0 max-w-[64ch] text-lede text-pretty text-ink-2">{c.lede}</p>
+            <p class="m-0 max-w-[64ch] text-body-lg text-pretty text-ink-2">{c.lede}</p>
           </header>
 
           <div class:list={['ch-body', twoCol && 'ch-body--two']}>

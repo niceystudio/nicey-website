@@ -1,17 +1,18 @@
 ---
 /**
  * The button. Every call to action on the site renders through here, so its look lives in one place:
- * the `.pill` rules in src/styles/global.css (square, mono, uppercase; tokens only).
+ * the `.pill` rules in src/styles/global.css.
  *
- *   variant  primary (accent fill) · secondary (outline) · on-band (cream on the dark band) · on-band-outline
- *   size     sm (header) · lg (page CTAs)
+ *   variant  primary (solid ink, one per view) · secondary (outline, beside a primary) · quiet (underlined text, for the
+ *            third action or inside cards) · on-band (white) and on-band-outline, on navy and on dark light
+ *   size     sm 44px (header, cards) · lg 52px (page actions)
  *   href     renders a link; without it, a <button>
  *
  * Change the button here or in `.pill` and it changes on every page, on /brand, and in /brand.md.
  */
 import type { HTMLAttributes } from 'astro/types';
 
-type Variant = 'primary' | 'secondary' | 'on-band' | 'on-band-outline';
+type Variant = 'primary' | 'secondary' | 'quiet' | 'on-band' | 'on-band-outline';
 type Size = 'sm' | 'lg';
 interface Props extends Omit<HTMLAttributes<'a'>, 'class'> {
   variant?: Variant;
@@ -25,10 +26,11 @@ const { variant = 'primary', size = 'lg', href, type = 'button', class: cls, ...
 const variantClass: Record<Variant, string> = {
   primary: 'pill-ink',
   secondary: 'pill-outline',
+  quiet: 'pill-quiet',
   'on-band': 'bg-on-band text-band',
   'on-band-outline': 'border border-on-band text-on-band',
 };
-const classes = ['pill', variantClass[variant], size === 'lg' ? 'pill-lg' : 'pill-sm', cls];
+const classes = ['pill', variantClass[variant], variant !== 'quiet' && (size === 'lg' ? 'pill-lg' : 'pill-sm'), cls];
 ---
 
 {

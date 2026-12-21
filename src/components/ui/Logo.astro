@@ -1,54 +1,81 @@
 ---
 /**
- * The Nicey logo: the N mark, drawn from Figma (Branding, 44:466 and 44:390).
+ * The Nicey logo, drawn from Figma (Branding, 44:466, 44:390 and 79:138).
  *
- *   tone   color     navy and pink, for light grounds (default)
- *          white     one colour, for dark grounds and photos
- *   size   height and width in px
- *   label  accessible name; without it the mark is decorative
- *
- * On a dark part of the light, use white: the navy bar disappears there.
+ *   tone   auto      colour in the light theme, white in the dark one (default)
+ *          color     navy and pink, for light grounds
+ *          white     one colour, for navy, dark light and photos
+ *   name   adds "Nicey" beside the mark, spaced as in Figma
+ *   size   height of the mark in px
+ *   label  accessible name; without it the logo is decorative
  */
 import { LOGO, LOGO_BOX } from '../../lib/light-field';
 interface Props {
-  tone?: 'color' | 'white';
+  tone?: 'auto' | 'color' | 'white';
+  name?: boolean;
   size?: number;
   label?: string;
   class?: string;
 }
-const { tone = 'color', size = 40, label, class: cls } = Astro.props;
+const { tone = 'auto', name = false, size = 40, label, class: cls } = Astro.props;
 // the one-colour bar is cut where the corners tuck under it, so the fold still shows without a second colour
 const CUT_BAR =
   'M735.597 540.961C745.131 540.967 754.275 544.756 761.018 551.497L860.056 650.536C861.205 651.741 862.692 652.571 864.321 652.915C865.95 653.26 867.646 653.103 869.185 652.466C870.723 651.829 872.033 650.742 872.942 649.347C873.207 648.941 873.433 648.513 873.621 648.071L877.58 652.433C890.808 667.361 898.399 686.446 899.038 706.381V694.892C899.038 694.935 899.039 694.979 899.039 695.022V706.576C899.05 710.835 898.22 715.055 896.598 718.992C894.975 722.93 892.592 726.51 889.584 729.526C886.576 732.541 883.003 734.933 879.069 736.566C875.135 738.198 870.917 739.038 866.658 739.038H864.402C854.868 739.033 845.725 735.243 838.982 728.502L739.944 629.463C738.795 628.258 737.308 627.43 735.679 627.085C734.05 626.741 732.354 626.898 730.815 627.534C729.277 628.171 727.967 629.259 727.058 630.654C726.467 631.559 726.064 632.567 725.864 633.618L723.27 630.76C709.714 615.462 701.843 595.973 700.961 575.573V573.424C700.95 569.165 701.78 564.945 703.402 561.007C705.025 557.069 707.408 553.489 710.416 550.474C713.424 547.459 716.997 545.066 720.931 543.434C724.864 541.801 729.082 540.961 733.341 540.961H735.597Z';
+// the name, and its place beside the mark, in units of a 134.27 mark (Figma 79:138)
+const NAME = "M45.0972 83.122L12.0183 18.4521V83.122H0V3H17.8558L51.0492 67.6699V3H63.0675V83.122H45.0972ZM75.7904 0H88.1521V11.3556H75.7904V0ZM75.7904 19.0244H88.1521V83.122H75.7904V19.0244ZM160.348 56.2239C160.119 61.718 158.745 66.6398 156.227 70.9892C153.785 75.3387 150.352 78.7725 145.926 81.2906C141.5 83.7325 136.273 84.9534 130.245 84.9534C123.606 84.9534 117.807 83.5417 112.847 80.7183C107.963 77.8187 104.186 73.8126 101.515 68.7C98.8446 63.5875 97.5092 57.75 97.5092 51.1877C97.5092 44.549 98.8446 38.6734 101.515 33.5608C104.186 28.4483 107.963 24.4422 112.847 21.5425C117.807 18.6429 123.606 17.193 130.245 17.193C136.044 17.193 141.118 18.4903 145.468 21.0847C149.894 23.6028 153.366 26.9221 155.884 31.0427C158.478 35.087 159.89 39.4746 160.119 44.2056H147.07C146.918 41.6112 146.193 39.1312 144.896 36.7657C143.675 34.3239 141.843 32.3399 139.402 30.8138C137.036 29.2876 133.984 28.5246 130.245 28.5246C125.743 28.5246 122.004 29.5166 119.028 31.5005C116.052 33.4082 113.839 36.0789 112.389 39.5127C110.939 42.9465 110.214 46.8382 110.214 51.1877C110.214 57.6737 111.855 63.0533 115.136 67.3265C118.417 71.5234 123.453 73.6218 130.245 73.6218C134.213 73.6218 137.418 72.8206 139.859 71.2182C142.378 69.5394 144.247 67.3647 145.468 64.6939C146.689 62.0232 147.376 59.1999 147.528 56.2239H160.348ZM199.1 84.9534C192.461 84.9534 186.662 83.5417 181.702 80.7183C176.818 77.8187 173.041 73.8126 170.37 68.7C167.699 63.5875 166.364 57.75 166.364 51.1877C166.364 44.549 167.699 38.6734 170.37 33.5608C173.041 28.4483 176.818 24.4422 181.702 21.5425C186.662 18.6429 192.461 17.193 199.1 17.193C204.899 17.193 210.164 18.681 214.895 21.657C219.626 24.6329 223.251 28.9824 225.769 34.7054C228.287 40.3521 229.126 47.1816 228.287 55.1938H179.298C179.908 60.6878 181.854 65.1518 185.135 68.5856C188.417 72.0194 193.071 73.7363 199.1 73.7363C203.525 73.7363 207.035 72.7061 209.63 70.6459C212.301 68.5093 214.17 65.8767 215.238 62.7481H228.287C226.761 69.3868 223.441 74.7664 218.329 78.887C213.293 82.9312 206.883 84.9534 199.1 84.9534ZM199.1 28.4101C193.453 28.4101 189.027 29.9363 185.822 32.9885C182.617 36.0408 180.557 39.9706 179.641 44.7779H216.154C215.696 40.1995 214.018 36.346 211.118 33.2174C208.295 30.0126 204.288 28.4101 199.1 28.4101ZM251.779 83.122L231.176 19.0244H244.453L260.134 71.676L276.273 19.0244H289.551L268.948 83.122C267.269 88.3872 265.514 92.6985 263.683 96.056C261.928 99.4135 259.562 101.893 256.586 103.496C253.687 105.175 249.68 106.014 244.568 106.014H237.014V95.4837H244.453C247.201 95.4837 249.299 94.9114 250.749 93.7668C252.199 92.6985 253.343 91.2105 254.183 89.3028C255.022 87.4715 255.823 85.4112 256.586 83.122H251.779Z";
+const K = 134.271 / LOGO_BOX;
+const tones = tone === 'auto' ? (['color', 'white'] as const) : ([tone] as const);
+const w = name ? 484 : 134.271;
 ---
 
 <svg
-  class={cls}
-  width={size}
+  class:list={['logo', tone === 'auto' && 'logo--auto', cls]}
+  width={(size * w) / 134.271}
   height={size}
-  viewBox={`0 0 ${LOGO_BOX} ${LOGO_BOX}`}
+  viewBox={`0 0 ${w} 134.271`}
   fill="none"
   role={label ? 'img' : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
 >
   {
-    tone === 'white' ? (
-      <g fill="#ffffff">
-        <path d={CUT_BAR} transform="translate(-700.961 -540.961)" />
-        <path d={LOGO.blue} />
-        <path d={LOGO.pink} />
-      </g>
-    ) : (
-      <>
-        <path d={LOGO.bar} fill="#081b30" />
-        <g fill="#231f20" opacity="0.29" style="mix-blend-mode:multiply">
-          <path d={LOGO.shadeRight} />
-          <path d={LOGO.shadeLeft} />
+    tones.map((t) => (
+      <g data-tone={t}>
+        <g transform={`scale(${K})`}>
+          {t === 'white' ? (
+            <g fill="#ffffff">
+              <path d={CUT_BAR} transform="translate(-700.961 -540.961)" />
+              <path d={LOGO.blue} />
+              <path d={LOGO.pink} />
+            </g>
+          ) : (
+            <>
+              <path d={LOGO.bar} fill="#081b30" />
+              <g fill="#231f20" opacity="0.29" style="mix-blend-mode:multiply">
+                <path d={LOGO.shadeRight} />
+                <path d={LOGO.shadeLeft} />
+              </g>
+              <path d={LOGO.blue} fill="#172f4a" />
+              <path d={LOGO.pink} fill="#f9b6e0" />
+            </>
+          )}
         </g>
-        <path d={LOGO.blue} fill="#172f4a" />
-        <path d={LOGO.pink} fill="#f9b6e0" />
-      </>
-    )
+        {name && <path d={NAME} transform="translate(194.27 25.86)" fill={t === 'white' ? '#ffffff' : '#081b30'} />}
+      </g>
+    ))
   }
 </svg>
+
+<style>
+  .logo {
+    display: block;
+    flex: none;
+  }
+  .logo--auto [data-tone='white'],
+  :global([data-theme='dark']) .logo--auto [data-tone='color'] {
+    display: none;
+  }
+  :global([data-theme='dark']) .logo--auto [data-tone='white'] {
+    display: inline;
+  }
+</style>
