@@ -14,6 +14,8 @@ import Button from '../components/ui/Button.astro';
 import Label from '../components/ui/Label.astro';
 import Terminal from '../components/ui/Terminal.astro';
 import Tabs from '../components/ui/Tabs.astro';
+import Logo from '../components/ui/Logo.astro';
+import Light from '../components/ui/Light.astro';
 import PixelFieldA from '../directions/a/PixelFieldA.astro';
 import { byGroup, colorFamilies, tokens } from '../lib/design-tokens';
 import { components, usedIn } from '../lib/design-components';
@@ -40,24 +42,44 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
   <div class="dir-a">
     <Header variant="case" />
     <main id="main" tabindex="-1" class="br">
-      <div class="br-hero">
-      {/* the full-width pixel field, as on the other heroes (Goran 27 Nov) */}
-      <PixelFieldA mode="drift" fade="left" seed={19} class="br-hero-field" />
+      <div class="container-page">
+        <div class="br-hero">
+          <Light slide={-0.12} />
+          <h1 class="m-0 br-h1">The system, <span class="accent-word">all of it.</span></h1>
+          <Logo tone="color" size={96} class="br-hero-logo" />
+        </div>
+      </div>
       <section class="container-page br-intro">
-        <Label variant="section">Brand</Label>
-        <h1 class="m-0 br-h1">The system, all of it.</h1>
         <p class="m-0 br-lede">
           Every value here is read from <code>src/styles/global.css</code> and every component is the real one. Change
           a token or a component and it changes here, on every page that uses it, and in what agents read.
         </p>
-        <p class="m-0 label-mono">Try it: “Change the style”, bottom right, repaints this page and every other.</p>
         <div class="br-links">
           <Button href="/brand.md" variant="secondary" size="sm">brand.md</Button>
           <Button href="/tokens.json" variant="secondary" size="sm">tokens.json</Button>
           <span class="label-mono">{tokens.length} tokens · {components.length} components</span>
         </div>
       </section>
-      </div>
+
+      {/* ---------- logo ---------- */}
+      <section class="container-page br-sec" aria-labelledby="br-logo">
+        <SectionHead id="br-logo" caption="Logo">Logo</SectionHead>
+        <ul class="br-logos">
+          <li><div class="br-logo"><Logo size={96} label="Nicey logo in colour" /></div><span class="br-val">color, on white and light grey</span></li>
+          <li><div class="br-logo br-logo--ice"><Logo size={96} label="Nicey logo in colour on ice blue" /></div><span class="br-val">color, on ice</span></li>
+          <li><div class="br-logo br-logo--navy"><Logo tone="white" size={96} label="Nicey logo in white on navy" /></div><span class="br-val">white, on navy and on dark light</span></li>
+        </ul>
+      </section>
+
+      {/* ---------- light ---------- */}
+      <section class="container-page br-sec" aria-labelledby="br-light">
+        <SectionHead id="br-light" caption="Light">The light</SectionHead>
+        <ul class="br-lights">
+          <li><div class="br-light"><Light /></div><span class="br-val">blue, the default</span></li>
+          <li><div class="br-light"><Light tint="pink" slide={0.163} at={{ x: 0.77, y: 1 }} /></div><span class="br-val">pink</span></li>
+        </ul>
+        <div class="br-links"><Button href="/studio/light" variant="secondary" size="sm">Open the light tool</Button></div>
+      </section>
 
       {/* ---------- colour ---------- */}
       <section class="container-page br-sec" aria-labelledby="br-color">
@@ -179,7 +201,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
             ))
           }
         </div>
-        <p class="m-0 label-mono br-foot">Square everywhere (Direction A). Only windows cast a shadow.</p>
+        <p class="m-0 label-mono br-foot">Corners follow the logo, about 18% of the height. Only windows cast a shadow.</p>
       </section>
 
       {/* ---------- components ---------- */}
@@ -303,12 +325,58 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
   }
   .br-hero {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
+    aspect-ratio: 1200 / 560;
+    min-height: 360px;
+    width: 100%;
+    margin-top: var(--spacing-md);
+    padding: clamp(24px, 4vw, 56px);
+    border-radius: var(--radius-panel);
   }
-  @media (max-width: 767px) {
-    .br-hero :global(.br-hero-field) {
-      opacity: 0.5;
-    }
+  .br-hero > :not(:first-child) {
+    position: relative;
+    z-index: 1;
+  }
+  .br-hero :global(.br-hero-logo) {
+    position: absolute;
+    right: clamp(24px, 4vw, 56px);
+    bottom: clamp(24px, 4vw, 56px);
+  }
+  .br-logos,
+  .br-lights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: var(--spacing-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .br-logos > li,
+  .br-lights > li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+  /* grounds are fixed, not themed: this shows which logo goes on which */
+  .br-logo {
+    display: grid;
+    place-items: center;
+    height: 240px;
+    border-radius: var(--radius-panel);
+    background: #f3f3f3;
+  }
+  .br-logo--ice {
+    background: var(--color-ice);
+  }
+  .br-logo--navy {
+    background: var(--color-navy);
+  }
+  .br-light {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1200 / 640;
+    border-radius: var(--radius-panel);
   }
   .br-intro {
     position: relative;
@@ -317,13 +385,14 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-md);
-    padding-block: var(--spacing-3xl) var(--spacing-2xl);
+    padding-block: var(--spacing-xl) var(--spacing-2xl);
   }
   .br-h1 {
     font-family: var(--font-display);
     font-weight: 400;
     font-size: var(--text-h1);
-    line-height: 1;
+    line-height: var(--text-h1--line-height);
+    color: #ffffff;
   }
   .br-lede {
     max-width: 60ch;
@@ -401,6 +470,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     height: 72px;
     margin-bottom: var(--spacing-2xs);
     border: 1px solid var(--color-rule);
+    border-radius: var(--radius-code);
   }
 
   /* type */
@@ -417,7 +487,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     flex-direction: column;
     gap: var(--spacing-3xs);
     padding: var(--spacing-md);
-    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-code);
     background: var(--color-surface);
   }
   .br-font-sample {
@@ -444,6 +514,8 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     gap: var(--spacing-3xs);
   }
   .br-type-sample {
+    /* room for descenders: the figure sizes have a line height under 1 */
+    padding-bottom: 0.25em;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -521,7 +593,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     flex-direction: column;
     gap: var(--spacing-md);
     padding: var(--spacing-lg);
-    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-panel);
     background: var(--color-surface);
   }
   .br-comp-head {
@@ -543,6 +615,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
   }
   .br-demo--band {
     padding: var(--spacing-md);
+    border-radius: var(--radius-code);
     background: var(--color-band);
   }
   .br-demo--stage {
@@ -601,6 +674,8 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     }
   }
   .br-tabs {
+    overflow: hidden;
+    border-radius: var(--radius-code);
     border: 1px solid var(--color-rule);
   }
 </style>

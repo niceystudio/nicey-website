@@ -2,8 +2,9 @@
 
 /* ------------------------------------------------------------------ *
  * Tokens. Every value lives here once; components use only these.
- * Day values come from the v3 canvas. Night values are overridden
- * below under [data-theme='dark'].
+ * Values come from the Branding file in Figma (page "Branding Collaterals"). Where the brand has no value for a job
+ * (quiet text, rules, an accent that can hold text), it is a step of the brand's own light, src/lib/light-field.ts.
+ * Night values are overridden below under [data-theme='dark'].
  *
  * This file is the single source of truth for the design system. The /brand page renders every token and
  * component straight from it, /brand.md and /tokens.json serve it to agents, so a change here (or in a
@@ -14,147 +15,159 @@
   --font-*: initial;
   --text-*: initial;
 
+  /* the brand's own colours, the same day and night. The pale ones are grounds and marks on navy: on white they are
+     far too light for text or controls (1.5:1) */
+  --color-navy: #081b30;
+  --color-navy-2: #172f4a;
+  --color-ice: #abdcff;
+  --color-ice-soft: #d3eafa;
+  --color-pink: #ffabe0;
+  --color-pink-soft: #ffc9eb;
+  --color-pink-mist: #ffebf7;
+
   /* colour, day */
-  --color-page: #f3f0e9;
-  --color-surface: #fbfaf6;
-  --color-surface-hover: #f6f3ec;
-  --color-ink: #26251f;
-  --color-ink-2: #4d4a40;
-  --color-muted: #6f6c61; /* 4.6:1 on the page (was #716e63, 4.49:1 — 20 Nov review) */
+  --color-page: #ffffff;
+  --color-surface: #f3f3f3;
+  --color-surface-hover: #e9ecef;
+  --color-ink: #081b30;
+  --color-ink-2: #3d4d5e;
+  --color-muted: #56687a;
   --color-on-ink: #ffffff;
-  --color-line: rgba(38, 37, 31, 0.1);
-  --color-line-strong: rgba(38, 37, 31, 0.2);
-  --color-dashed: rgba(38, 37, 31, 0.3);
-  --color-cell-quiet: rgba(38, 37, 31, 0.18);
-  --color-accent: #6b5fbe;
-  /* canvas #C4471F nudged to #BF441E so 11px captions clear 4.5:1 on page and surface-hover */
-  --color-hot: #bf441e;
+  --color-line: rgb(8 27 48 / 0.1);
+  --color-line-strong: rgb(8 27 48 / 0.2);
+  --color-dashed: rgb(8 27 48 / 0.3);
+  --color-cell-quiet: rgb(8 27 48 / 0.18);
+  /* the blue light at the depth where it can hold text (7.5:1 on white) */
+  --color-accent: #2d5979;
+  /* what is wrong or off: the pink light at the same kind of depth (6.4:1 on white) */
+  --color-hot: #914374;
   --color-focus: var(--color-accent);
 
-  /* pastel markers */
-  --color-sage: #cbdac4;
-  --color-lavender: #d9d2ef;
-  --color-peach: #f6d9c4;
-  --color-butter: #f2e6bc;
-  --color-mauve: #d8c6e0;
-  /* FLYR's case study band */
-  --color-stone: #ece7db;
+  /* markers. The names are from the first palette and stay, because case study data uses them; the values are the
+     brand's tints */
+  --color-sage: var(--color-ice-soft);
+  --color-lavender: var(--color-ice);
+  --color-peach: var(--color-pink);
+  --color-butter: var(--color-pink-mist);
+  --color-mauve: var(--color-pink-soft);
+  --color-stone: #f3f3f3;
 
-  /* closing band */
-  --color-band: #26251f;
-  --color-on-band: #f3f0e9;
-  --color-on-band-2: #b6b1a3;
-  /* labels on the band (case study agentic layer): canvas lavender, both themes */
-  --color-on-band-accent: #d9d2ef;
-  /* code values on the band: the light sage/peach, both themes (the fill tokens go dark in dark mode — 20 Nov review) */
-  --color-on-band-sage: #cbdac4;
-  --color-on-band-peach: #f6d9c4;
+  /* closing band: navy, day and night */
+  --color-band: #081b30;
+  --color-on-band: #ffffff;
+  --color-on-band-2: #b5c9d8;
+  --color-on-band-accent: var(--color-ice);
+  --color-on-band-sage: var(--color-ice-soft);
+  --color-on-band-peach: var(--color-pink-soft);
 
-  /* Direction A roles (24 Nov: A is the site, so these are the defaults now) */
+  /* roles */
   --color-rule: var(--color-line);
   --color-dim: color-mix(in srgb, var(--color-ink) 34%, transparent);
   --color-on-accent: var(--color-page);
-  /* the accent that stays the same in both themes, for white text on purple (nav hover) */
-  --color-accent-solid: #6b5fbe;
+  /* the accent that stays the same in both themes, for white text on blue (nav hover) */
+  --color-accent-solid: #2d5979;
   --color-on-accent-solid: #ffffff;
 
-  /* terminal windows: the same dark window in both themes */
-  --color-term: #26251f;
-  --color-term-ink: #f3f0e9;
-  --color-term-muted: #b6b1a3;
-  --color-term-accent: #d9d2ef;
-  --color-term-ok: #cbdac4;
-  --color-term-warn: #f2e6bc;
-  --color-term-fail: #e8805c;
-  --color-term-rule: rgb(243 240 233 / 0.12);
-  --color-term-light: rgb(243 240 233 / 0.22);
+  /* the code window, the same in both themes */
+  --color-term: #081b30;
+  --color-term-ink: #ffffff;
+  --color-term-muted: #9db4c6;
+  --color-term-accent: var(--color-ice);
+  --color-term-ok: var(--color-ice);
+  --color-term-warn: var(--color-pink-soft);
+  --color-term-fail: var(--color-pink);
+  --color-term-rule: rgb(255 255 255 / 0.12);
+  --color-term-light: rgb(255 255 255 / 0.22);
 
   /* type */
-  --font-sans: 'Geist Variable', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Stack Sans Text Variable', 'Stack Sans Text Fallback', ui-sans-serif, system-ui, sans-serif;
+  /* headlines, names, figures. One weight, Regular: size does the work */
+  --font-display: 'Stack Sans Headline', 'Stack Sans Headline Fallback', ui-sans-serif, system-ui, sans-serif;
+  /* one word in a headline, in italic (.accent-word) */
+  --font-accent: 'PT Serif', Georgia, serif;
+  /* code, and only code */
   --font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, monospace;
-  /* display face: headlines, names, figures. Named for its role: "Change the style" swaps it for a sans or a serif */
-  --font-display: 'Geist Pixel', 'Geist Mono Variable', ui-monospace, monospace;
 
   --text-display-figure: clamp(104px, 13vw, 196px);
   --text-display-figure--line-height: 0.84;
-  --text-display-figure--letter-spacing: -0.06em;
-  --text-display-figure--font-weight: 500;
+  --text-display-figure--letter-spacing: 0em;
+  --text-display-figure--font-weight: 400;
 
   --text-h1: clamp(48px, 7.4vw, 108px);
-  --text-h1--line-height: 0.95;
-  --text-h1--letter-spacing: -0.05em;
-  --text-h1--font-weight: 500;
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: 0em;
+  --text-h1--font-weight: 400;
 
   --text-h2: clamp(36px, 4.2vw, 60px);
-  --text-h2--line-height: 1.02;
-  --text-h2--letter-spacing: -0.04em;
-  --text-h2--font-weight: 500;
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: 0em;
+  --text-h2--font-weight: 400;
 
   --text-h3-practice: clamp(40px, 4.4vw, 64px);
-  --text-h3-practice--line-height: 0.98;
-  --text-h3-practice--letter-spacing: -0.05em;
-  --text-h3-practice--font-weight: 500;
+  --text-h3-practice--line-height: 1.1;
+  --text-h3-practice--letter-spacing: 0em;
+  --text-h3-practice--font-weight: 400;
 
   --text-h3-alongside: clamp(28px, 2.8vw, 38px);
-  --text-h3-alongside--line-height: 1.04;
-  --text-h3-alongside--letter-spacing: -0.035em;
-  --text-h3-alongside--font-weight: 500;
+  --text-h3-alongside--line-height: 1.1;
+  --text-h3-alongside--letter-spacing: 0em;
+  --text-h3-alongside--font-weight: 400;
 
   --text-h3-step: clamp(26px, 2.6vw, 36px);
   --text-h3-step--line-height: 1.1;
-  --text-h3-step--letter-spacing: -0.03em;
-  --text-h3-step--font-weight: 500;
+  --text-h3-step--letter-spacing: 0em;
+  --text-h3-step--font-weight: 400;
 
   --text-h3-card: 22px;
   --text-h3-card--line-height: 1.2;
-  --text-h3-card--letter-spacing: -0.02em;
-  --text-h3-card--font-weight: 500;
+  --text-h3-card--letter-spacing: 0em;
+  --text-h3-card--font-weight: 400;
 
   --text-figure-step: clamp(56px, 6vw, 88px);
   --text-figure-step--line-height: 0.86;
-  --text-figure-step--letter-spacing: -0.055em;
-  --text-figure-step--font-weight: 500;
+  --text-figure-step--letter-spacing: 0em;
+  --text-figure-step--font-weight: 400;
 
   --text-stat: clamp(48px, 5vw, 72px);
   --text-stat--line-height: 0.9;
-  --text-stat--letter-spacing: -0.05em;
-  --text-stat--font-weight: 500;
+  --text-stat--letter-spacing: 0em;
+  --text-stat--font-weight: 400;
 
   --text-work: clamp(32px, 3.6vw, 48px);
-  --text-work--line-height: 1;
-  --text-work--letter-spacing: -0.045em;
-  --text-work--font-weight: 500;
+  --text-work--line-height: 1.1;
+  --text-work--letter-spacing: 0em;
+  --text-work--font-weight: 400;
 
   /* case study pages (canvas 08.x sizes, v3 weights) */
   --text-case-name: clamp(56px, 9vw, 128px);
-  --text-case-name--line-height: 0.9;
-  --text-case-name--letter-spacing: -0.05em;
-  --text-case-name--font-weight: 500;
+  --text-case-name--line-height: 1.1;
+  --text-case-name--letter-spacing: 0em;
+  --text-case-name--font-weight: 400;
 
   --text-case-h1: clamp(28px, 3.4vw, 46px);
-  --text-case-h1--line-height: 1.08;
-  --text-case-h1--letter-spacing: -0.03em;
-  --text-case-h1--font-weight: 500;
+  --text-case-h1--line-height: 1.1;
+  --text-case-h1--letter-spacing: 0em;
+  --text-case-h1--font-weight: 400;
 
   --text-case-h2: clamp(28px, 3vw, 40px);
-  --text-case-h2--line-height: 1.05;
-  --text-case-h2--letter-spacing: -0.03em;
-  --text-case-h2--font-weight: 500;
+  --text-case-h2--line-height: 1.1;
+  --text-case-h2--letter-spacing: 0em;
+  --text-case-h2--font-weight: 400;
 
   --text-case-cta: clamp(24px, 2.6vw, 34px);
   --text-case-cta--line-height: 1.1;
-  --text-case-cta--letter-spacing: -0.03em;
-  --text-case-cta--font-weight: 500;
+  --text-case-cta--letter-spacing: 0em;
+  --text-case-cta--font-weight: 400;
 
   --text-case-figure: 52px;
   --text-case-figure--line-height: 1;
-  --text-case-figure--letter-spacing: -0.04em;
-  --text-case-figure--font-weight: 500;
+  --text-case-figure--letter-spacing: 0em;
+  --text-case-figure--font-weight: 400;
 
   --text-title: clamp(22px, 2.1vw, 30px);
   --text-title--line-height: 1.15;
-  --text-title--letter-spacing: -0.02em;
-  --text-title--font-weight: 500;
+  --text-title--letter-spacing: 0em;
+  --text-title--font-weight: 400;
 
   --text-quote: clamp(20px, 2vw, 28px);
   --text-quote--line-height: 1.3;
@@ -166,8 +179,8 @@
 
   --text-faq: 19px;
   --text-faq--line-height: 1.55;
-  --text-faq--letter-spacing: -0.015em;
-  --text-faq--font-weight: 500;
+  --text-faq--letter-spacing: 0em;
+  --text-faq--font-weight: 400;
 
   --text-body-lg: clamp(17px, 1.5vw, 20px);
   --text-body-lg--line-height: 1.5;
@@ -190,12 +203,12 @@
   --text-arrow: 24px;
   --text-arrow--line-height: 1;
 
-  /* shape: square everywhere (Direction A) */
-  --radius-panel: 0px;
-  --radius-code: 0px;
-  --radius-chip: 0px;
-  --radius-swatch: 0px;
-  --radius-pill: 0px;
+  /* shape: the logo's rounded square, about 18% of the height */
+  --radius-panel: 24px;
+  --radius-code: 16px;
+  --radius-pill: 12px;
+  --radius-chip: 8px;
+  --radius-swatch: 4px;
 
   /* interaction (make-interfaces-feel-better): every control is at least this tall to hit, presses scale to this,
      images get this hairline so they keep their edge on any surface */
@@ -204,8 +217,8 @@
   --color-image-outline: oklch(0 0 0 / 0.1);
 
   /* elevation: windows lift off the page; nothing else casts a shadow */
-  --shadow-sm: 0 1px 2px rgb(38 37 31 / 0.08);
-  --shadow-window: 0 2px 4px rgb(38 37 31 / 0.12), 0 28px 56px -28px rgb(38 37 31 / 0.55);
+  --shadow-sm: 0 1px 2px rgb(8 27 48 / 0.08);
+  --shadow-window: 0 2px 4px rgb(8 27 48 / 0.12), 0 28px 56px -28px rgb(8 27 48 / 0.55);
 
   /* space: one scale on the 4/8px grid, plus the layout roles below it */
   --spacing-3xs: 4px;
@@ -238,40 +251,44 @@
   }
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --color-page: #141410;
-    --color-surface: #1d1c16;
-    --color-surface-hover: #24231c;
-    --color-ink: #ece7db;
-    --color-ink-2: #b6b1a3;
-    --color-muted: #8f8c81;
-    --color-on-ink: #141410;
-    --color-line: rgba(236, 231, 219, 0.13);
-    --color-line-strong: rgba(236, 231, 219, 0.26);
-    --color-dashed: rgba(236, 231, 219, 0.34);
-    --color-cell-quiet: rgba(236, 231, 219, 0.16);
-    --color-accent: #a79bea;
-    --color-hot: #ff8a66;
-    --color-sage: #3a4634;
-    --color-lavender: #3a3556;
-    --color-peach: #4a3a2c;
-    --color-butter: #4a4229;
-    --color-mauve: #463a4c;
-    --color-stone: #33312a;
-    /* a step darker than the page, so the closing band still reads */
-    --color-band: #0c0c09;
+    --color-page: #00070c;
+    --color-surface: #081b30;
+    --color-surface-hover: #10263d;
+    --color-ink: #f3fafe;
+    --color-ink-2: #b5c9d8;
+    --color-muted: #8ba3b5;
+    --color-on-ink: #081b30;
+    --color-line: rgb(211 234 250 / 0.13);
+    --color-line-strong: rgb(211 234 250 / 0.26);
+    --color-dashed: rgb(211 234 250 / 0.34);
+    --color-cell-quiet: rgb(211 234 250 / 0.16);
+    --color-accent: #abdcff;
+    --color-hot: #ffabe0;
+    --color-sage: #0f3956;
+    --color-lavender: #1e4968;
+    --color-peach: #6e2453;
+    --color-butter: #480730;
+    --color-mauve: #5c1542;
+    --color-stone: #172f4a;
     --color-image-outline: oklch(1 0 0 / 0.1);
-    --color-on-band: #ece7db;
-    --color-on-band-2: #b6b1a3;
   }
 
-  /* metric-matched fallbacks so the swap to Geist doesn't shift layout */
+  /* metric-matched fallbacks so the swap to the web fonts doesn't shift layout */
   @font-face {
-    font-family: 'Geist Fallback';
+    font-family: 'Stack Sans Text Fallback';
     src: local('Arial');
-    ascent-override: 95.94%;
-    descent-override: 28.16%;
+    ascent-override: 92.05%;
+    descent-override: 27.61%;
     line-gap-override: 0%;
-    size-adjust: 104.76%;
+    size-adjust: 108.64%;
+  }
+  @font-face {
+    font-family: 'Stack Sans Headline Fallback';
+    src: local('Arial');
+    ascent-override: 97.85%;
+    descent-override: 29.36%;
+    line-gap-override: 0%;
+    size-adjust: 102.19%;
   }
   @font-face {
     font-family: 'Geist Mono Fallback';
@@ -547,7 +564,7 @@
     background: var(--color-term);
     color: var(--color-term-ink);
     border-radius: var(--radius-code);
-    outline: 1px solid rgb(243 240 233 / 0.08);
+    outline: 1px solid rgb(255 255 255 / 0.08);
     outline-offset: -1px;
     box-shadow: var(--shadow-window);
   }
@@ -831,7 +848,7 @@
   }
 
   /* A heading printed on blocks, line by line, like the hero headline: wrap the heading's text in
-     <span class="h-print"> (SectionHead does it). The block takes the window radius, so "Change the style" rounds it. */
+     <span class="h-print"> (SectionHead does it). The block takes the window radius, which rounds it. */
   .h-print {
     padding: 0.04em 0.16em;
     border-radius: var(--radius-code);
@@ -839,6 +856,15 @@
     color: var(--color-page);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
+  }
+
+  /* the one word a headline leans on: PT Serif italic, a touch larger and tighter so it sits level with the sans
+     (Figma: 89.69 on 83.69, -3%) */
+  .accent-word {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-size: 1.072em;
+    letter-spacing: -0.03em;
   }
 
   /* a link or control that is smaller than a finger: grow its box to the minimum hit height, text unchanged */

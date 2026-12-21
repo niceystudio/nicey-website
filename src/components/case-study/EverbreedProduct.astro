@@ -332,7 +332,7 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
     const inline = Array.from(root.querySelectorAll<HTMLVideoElement>('[data-ep-inline]'));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const wide = matchMedia('(min-width: 861px)');
-    // reduced motion: posters only (the Pause motion button was removed 26 Nov — it overlapped "Change the style")
+    // reduced motion: posters only
     const paused = reduced;
 
     const playFromStart = (v: HTMLVideoElement) => {

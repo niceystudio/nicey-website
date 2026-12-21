@@ -1,0 +1,54 @@
+---
+/**
+ * The Nicey logo: the N mark, drawn from Figma (Branding, 44:466 and 44:390).
+ *
+ *   tone   color     navy and pink, for light grounds (default)
+ *          white     one colour, for dark grounds and photos
+ *   size   height and width in px
+ *   label  accessible name; without it the mark is decorative
+ *
+ * On a dark part of the light, use white: the navy bar disappears there.
+ */
+import { LOGO, LOGO_BOX } from '../../lib/light-field';
+interface Props {
+  tone?: 'color' | 'white';
+  size?: number;
+  label?: string;
+  class?: string;
+}
+const { tone = 'color', size = 40, label, class: cls } = Astro.props;
+// the one-colour bar is cut where the corners tuck under it, so the fold still shows without a second colour
+const CUT_BAR =
+  'M735.597 540.961C745.131 540.967 754.275 544.756 761.018 551.497L860.056 650.536C861.205 651.741 862.692 652.571 864.321 652.915C865.95 653.26 867.646 653.103 869.185 652.466C870.723 651.829 872.033 650.742 872.942 649.347C873.207 648.941 873.433 648.513 873.621 648.071L877.58 652.433C890.808 667.361 898.399 686.446 899.038 706.381V694.892C899.038 694.935 899.039 694.979 899.039 695.022V706.576C899.05 710.835 898.22 715.055 896.598 718.992C894.975 722.93 892.592 726.51 889.584 729.526C886.576 732.541 883.003 734.933 879.069 736.566C875.135 738.198 870.917 739.038 866.658 739.038H864.402C854.868 739.033 845.725 735.243 838.982 728.502L739.944 629.463C738.795 628.258 737.308 627.43 735.679 627.085C734.05 626.741 732.354 626.898 730.815 627.534C729.277 628.171 727.967 629.259 727.058 630.654C726.467 631.559 726.064 632.567 725.864 633.618L723.27 630.76C709.714 615.462 701.843 595.973 700.961 575.573V573.424C700.95 569.165 701.78 564.945 703.402 561.007C705.025 557.069 707.408 553.489 710.416 550.474C713.424 547.459 716.997 545.066 720.931 543.434C724.864 541.801 729.082 540.961 733.341 540.961H735.597Z';
+---
+
+<svg
+  class={cls}
+  width={size}
+  height={size}
+  viewBox={`0 0 ${LOGO_BOX} ${LOGO_BOX}`}
+  fill="none"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  {
+    tone === 'white' ? (
+      <g fill="#ffffff">
+        <path d={CUT_BAR} transform="translate(-700.961 -540.961)" />
+        <path d={LOGO.blue} />
+        <path d={LOGO.pink} />
+      </g>
+    ) : (
+      <>
+        <path d={LOGO.bar} fill="#081b30" />
+        <g fill="#231f20" opacity="0.29" style="mix-blend-mode:multiply">
+          <path d={LOGO.shadeRight} />
+          <path d={LOGO.shadeLeft} />
+        </g>
+        <path d={LOGO.blue} fill="#172f4a" />
+        <path d={LOGO.pink} fill="#f9b6e0" />
+      </>
+    )
+  }
+</svg>

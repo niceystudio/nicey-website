@@ -22,7 +22,7 @@ export const components: Component[] = [
   {
     name: 'Button',
     file: 'src/components/ui/Button.astro',
-    what: 'Every call to action. Square, mono, uppercase. Primary is the accent, secondary an outline.',
+    what: 'Every call to action. Mono, uppercase. Primary is the accent, secondary an outline.',
     api: [
       "variant: 'primary' | 'secondary' | 'on-band' | 'on-band-outline' (default primary)",
       "size: 'sm' | 'lg' (default lg)",
@@ -58,10 +58,16 @@ export const components: Component[] = [
     classes: ['tabs', 'tabs--fill', 'tab', 'tab-k'],
   },
   {
-    name: 'TokenSwitcher',
-    file: 'src/components/ui/TokenSwitcher.astro',
-    what: 'The floating "Change the style" button, bottom right on every page. Pick one of three styles (Terminal, Product, Editorial) and the whole site follows: each overrides --font-display, --color-accent and the --radius-* tokens on :root, and the panel logs the token edits like an agent would. Styles live in src/data/token-presets.ts; the pick is remembered in the browser and applied before first paint.',
-    api: ['no props: Base.astro renders it once per page', "fires 'nicey:tokens' on window after a change ({ style })"],
+    name: 'Logo',
+    file: 'src/components/ui/Logo.astro',
+    what: 'The N mark. Colour on light grounds, white on dark ones.',
+    api: ["tone: 'color' | 'white' (default color)", 'size: px (default 40)', 'label: accessible name; leave it out when text next to it already says Nicey'],
+  },
+  {
+    name: 'Light',
+    file: 'src/components/ui/Light.astro',
+    what: 'The brand light as a moving background. Fills its positioned parent, draws only on screen, holds still under reduced motion. Shape it in /studio/light.',
+    api: ["tint: 'blue' | 'pink'", 'seed, slide, angle, softness, glow, loop: as in the tool', 'at: { x, y } centre of the white glow', 'still: one frame'],
   },
   {
     name: 'PixelFieldA',
