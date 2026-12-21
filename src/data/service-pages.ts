@@ -62,7 +62,7 @@ export const designSystemsPage: ServicePage = {
   index: {
     caption: 'What’s included',
     heading: 'Six parts, one system.',
-    intro: 'Pick the parts you need. Most teams start with the free audit and take the rest in order.',
+    intro: 'Pick the parts you need, or get them all in the six week AI-ready sprint. Most teams start with the free audit.',
   },
   offers: [
     {
@@ -71,6 +71,7 @@ export const designSystemsPage: ServicePage = {
       headline: 'Find the drift, then fold it into one system.',
       lede: 'We list every value and component your product really uses, then merge them into one library.',
       youGet: ['A map of where design and code disagree', 'A score per pillar, with examples', 'One library instead of several'],
+      cta: { href: '/packages#ai-ready-sprint', label: 'See the package' },
       media: [
         {
           kind: 'screen',
@@ -141,6 +142,7 @@ export const designSystemsPage: ServicePage = {
       headline: 'A systems team, without hiring one yet.',
       lede: 'We stay on monthly to keep the system current.',
       youGet: ['A monthly drift review with the numbers', 'New components as the roadmap needs them', 'Office hours for your team'],
+      cta: { href: '/packages#systems-partner', label: 'See the package' },
       media: [
         {
           kind: 'photo',
@@ -239,6 +241,7 @@ export const productDesignPage: ServicePage = {
       headline: 'Designed in the medium it ships in.',
       lede: 'We prototype and build in your stack, so users get what was designed.',
       youGet: ['Components in your stack, every state tested', 'Interaction and motion, built not described', 'Pairing with your engineers'],
+      cta: { href: '/packages#ai-feature', label: 'See the package' },
       media: [
         {
           kind: 'screen',
@@ -258,6 +261,7 @@ export const productDesignPage: ServicePage = {
       headline: 'Your agents, building on the system.',
       lede: 'Agents connected to Figma and your repo, with a review gate that keeps their work on-system.',
       youGet: ['Agents set up with MCP and context', 'Brief templates and a review gate', 'AI feature patterns as components'],
+      cta: { href: '/packages#ai-feature', label: 'See the package' },
       media: [
         {
           kind: 'diagram',

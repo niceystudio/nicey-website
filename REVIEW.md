@@ -153,3 +153,15 @@ Goran asked for less text. Same facts, shorter blocks: one line, three bullets a
 
 Verified: `astro check` 0 errors, 0 warnings (the 6 hints are on main too). Build passes. No horizontal scroll on `/design-systems` at 1440 and 320. Word counts from the built HTML, ASCII band and terminal blocks left out.
 Not changed yet: the audit pillar count (5 on the homepage, 7 elsewhere) waits on Goran.
+
+## Packages (21 Dec)
+
+`/packages`, its Markdown twin, a homepage band after services, and Packages in the nav. All prices and scope come from `src/data/packages.ts`.
+
+- Prices are Goran's drafts ($24,000, $15,000, $6,000 a month), shown as fixed prices. Still to confirm: a component cap for the sprint, the Systems partner monthly output, the payment split.
+- Product and Offer JSON-LD per package, FAQ JSON-LD, llms.txt and sitemap entries.
+- Service pages: "See the package" buttons on the audit, systems partner, design engineering and AI workflows offers.
+- Proof only from case-studies.ts. The AI feature and Systems partner show a MediaSlot that names the asset we need.
+
+Verified: build passes with 0 errors and 0 warnings. No horizontal scroll on `/` and `/packages` at 1440 and 320.
+Not checked: Lighthouse on `/packages`.
