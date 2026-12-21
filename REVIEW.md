@@ -134,3 +134,22 @@ Six pages at `/work/<slug>`, built from the canvas's "Case studies v2" page (fra
 - Zero Drift: `src/data/zero-drift.ts` holds the copy, and `src/components/zero-drift/` holds the shared `ZeroDriftStep` plus the `Static` and `Story` variants.
 - Both pages render `src/components/HomePage.astro` and differ only in `zeroDrift`.
 - Case studies: copy in `src/data/case-studies.ts`, the template in `src/components/case-study/CaseStudy.astro`, the route in `src/pages/work/[slug].astro`.
+
+## Copy cut (21 Dec)
+
+Goran asked for less text. Same facts, shorter blocks: one line, three bullets and one number per offer.
+
+| Page | Words before the call band, before | After |
+|---|---|---|
+| `/` | 819 | 655 |
+| `/design-systems` | 1,462 | 794 |
+| `/product-design` | 938 | 523 |
+
+- Offers: the `body` paragraphs are gone (the field is now optional), ledes are one line, `youGet` is three short bullets.
+- Heroes: one sentence on `/`, `/design-systems` and `/product-design`.
+- Homepage FAQ: 7 questions down to 4. "Rename" and "AI-ready" moved into the design systems FAQ. The price question comes with `/packages`.
+- Service FAQs: every answer under 25 words.
+- Work rows: one line each for QBench, Everbreed and Clerky.
+
+Verified: `astro check` 0 errors, 0 warnings (the 6 hints are on main too). Build passes. No horizontal scroll on `/design-systems` at 1440 and 320. Word counts from the built HTML, ASCII band and terminal blocks left out.
+Not changed yet: the audit pillar count (5 on the homepage, 7 elsewhere) waits on Goran.

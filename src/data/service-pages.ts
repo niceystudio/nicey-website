@@ -17,7 +17,8 @@ export interface Offer {
   name: string;
   headline: string;
   lede: string;
-  body: string[];
+  /** removed 21 Dec (Goran): one line per offer, the depth lives in the article */
+  body?: string[];
   youGet: string[];
   media: MediaSpec[];
   proof?: { value: string; caption: string; href?: string; source?: string };
@@ -52,7 +53,7 @@ export const designSystemsPage: ServicePage = {
     'Design systems people and coding agents read the same way: audit, tokens, components from Figma to code and AI-ready docs. Start with a free audit.',
   caption: 'Design systems',
   h1: ['Design systems', 'people and agents', 'read the same way.'],
-  lede: 'For products with years of drift, and teams that want their coding agents to build on-system. We audit, consolidate and rebuild your system in Figma and in code, then write it down so nobody has to guess.',
+  lede: 'For products with years of drift. We rebuild your system in Figma and code, and write it down so nobody guesses.',
   heroMedia: {
     kind: 'video',
     ratio: '21 / 9',
@@ -68,17 +69,8 @@ export const designSystemsPage: ServicePage = {
       id: 'audit-and-consolidation',
       name: 'Audit and consolidation',
       headline: 'Find the drift, then fold it into one system.',
-      lede: 'We read your Figma files, the compiled CSS and the source, and list every value and component the product really uses. Then we consolidate: duplicate libraries merged, detached values bound, outside references repointed.',
-      body: [
-        'The audit scores seven pillars with counts, not opinions: token metadata, token binding, interaction states, component API, elevation and effects, AI readiness, and design-to-code sync when we can read the repo.',
-        'Consolidation follows the findings in the order that removes the most drift first, so the system gets better from week one, and nothing is renamed until it is safe.',
-      ],
-      youGet: [
-        'A drift map: what exists, what it should be, where design and code disagree',
-        'A score per pillar, with named examples of what fails',
-        'A consolidation plan in priority order',
-        'One library instead of several, with outside references repointed',
-      ],
+      lede: 'We list every value and component your product really uses, then merge them into one library.',
+      youGet: ['A map of where design and code disagree', 'A score per pillar, with examples', 'One library instead of several'],
       media: [
         {
           kind: 'screen',
@@ -92,17 +84,8 @@ export const designSystemsPage: ServicePage = {
       id: 'token-architecture-and-theming',
       name: 'Token architecture and theming',
       headline: 'Three layers of tokens. Every theme from one model.',
-      lede: 'Primitives hold the palette and scales, semantic tokens say what each value is for, component tokens map those meanings onto parts. Light, dark and brand modes swap the semantic layer; components never change.',
-      body: [
-        'Every variable gets a narrowed scope, a unique code name and an ID that survives renames, so you can clean up names later without breaking what depends on them.',
-        'Tokens are exported as W3C design-token JSON and built into CSS variables, a Tailwind theme or native files, generated rather than retyped.',
-      ],
-      youGet: [
-        'A token model: primitives, semantic and component layers',
-        'Light, dark and brand modes from one source',
-        'Scopes, code names, stable IDs and descriptions on every token',
-        'A tokens.json export and the build step that turns it into code',
-      ],
+      lede: 'Light, dark and brand modes come from one source. Components never change.',
+      youGet: ['Primitive, semantic and component tokens', 'Light, dark and brand modes', 'A tokens.json export, built into code'],
       media: [
         {
           kind: 'video',
@@ -121,17 +104,8 @@ export const designSystemsPage: ServicePage = {
       id: 'component-library-figma-to-code',
       name: 'Component library, Figma to code',
       headline: 'Every component built once, in Figma and in code.',
-      lede: 'We rebuild your components against the tokens, with every interactive state drawn and one consistent API across the library, then build the same components in your stack and map the two together.',
-      body: [
-        'Every interactive component gets default, hover, focus, pressed, disabled and error states. Properties use the same names everywhere, and slots for icons and actions are declared, not hidden in layers.',
-        'Code Connect or a component map tells Figma Dev Mode, and your coding agents, which code component each Figma component is.',
-      ],
-      youGet: [
-        'A Figma library with every state and a consistent property API',
-        'Matching code components in your stack',
-        'A Figma-to-code map (Code Connect or equivalent)',
-        'A documentation page per component: use for, not for, every state',
-      ],
+      lede: 'Every state drawn, one API across the library, and a map between Figma and code.',
+      youGet: ['A Figma library with every state', 'Matching components in your stack', 'A doc page per component'],
       media: [
         {
           kind: 'screen',
@@ -150,17 +124,8 @@ export const designSystemsPage: ServicePage = {
       id: 'ai-ready-documentation',
       name: 'AI-ready documentation',
       headline: 'Written for the reader that never asks.',
-      lede: 'A context file for every token and component: what it is, when to use it, what it must never do. Your designers read it in Figma, your engineers in the repo, and your coding agents read the same words.',
-      body: [
-        'We add descriptions to components and tokens in Figma, write the rules file your agents load (AGENTS.md, CLAUDE.md or Cursor rules), and set up the checks that fail a build when an agent reaches outside the library.',
-        'The test is practical: an agent builds a real screen from the system, and it has to pass the same defect gate as a person.',
-      ],
-      youGet: [
-        'Descriptions on every component and token, in Figma and in code',
-        'A context file per component: use for, not for, states, slots',
-        'An agent rules file and an allowed-components list',
-        'Checks for raw values and off-system components in CI',
-      ],
+      lede: 'Your designers, engineers and coding agents read the same words.',
+      youGet: ['A description on every token and component', 'An agent rules file and allowed components', 'CI checks that catch off-system code'],
       media: [
         {
           kind: 'video',
@@ -174,17 +139,8 @@ export const designSystemsPage: ServicePage = {
       id: 'systems-partner-monthly',
       name: 'Systems partner, monthly',
       headline: 'A systems team, without hiring one yet.',
-      lede: 'After the build, we stay on as your systems partner on a monthly retainer: new components when the product needs them, a drift review every month, and context kept current for your agents.',
-      body: [
-        'Each month starts with the same audit that started the project, so you see drift as a number, not a feeling. Requests from your team go through one contribution path, and changes ship with release notes everyone reads.',
-        'When you are ready to own it in-house, we hand over the routine and train whoever takes it on.',
-      ],
-      youGet: [
-        'A monthly drift review with the audit numbers',
-        'New components and patterns as the roadmap needs them',
-        'Release notes and updated context files with every change',
-        'Office hours for your designers and engineers',
-      ],
+      lede: 'We stay on monthly to keep the system current.',
+      youGet: ['A monthly drift review with the numbers', 'New components as the roadmap needs them', 'Office hours for your team'],
       media: [
         {
           kind: 'photo',
@@ -197,12 +153,8 @@ export const designSystemsPage: ServicePage = {
       id: 'free-audit-to-start',
       name: 'Free audit to start',
       headline: 'Start with the free audit.',
-      lede: 'Send us your Figma file and you get a score per pillar, the top findings and what to fix first. Free and read-only: we never edit your file. Or let your own coding agent run the same checks first.',
-      body: [
-        'Read access to the repo is optional. With it, we also compare your Figma tokens against the compiled CSS and the source code.',
-        'Prefer to look on your own first? Paste the self-check prompt into Claude Code, Cursor or any agent with Figma access. It reads your file locally and nothing is sent to us.',
-      ],
-      youGet: ['A score per pillar', 'The top findings, with examples', 'What to fix first, in order', 'A call to walk through it'],
+      lede: 'Send your Figma file. Free and read-only, we never edit it.',
+      youGet: ['A score per pillar', 'Top findings, with examples', 'What to fix first, plus a call'],
       media: [
         {
           kind: 'screen',
@@ -233,26 +185,11 @@ export const designSystemsPage: ServicePage = {
   faq: {
     heading: 'Questions about design systems',
     items: [
-      {
-        q: 'Can you work with the library we already have?',
-        a: 'Yes, and we usually do. We audit what exists, keep what holds up, and consolidate the rest. Each token gets an ID that survives renames, so nothing has to be renamed before it is safe.',
-      },
-      {
-        q: 'Do you build in code, or only in Figma?',
-        a: 'Both. Figma stays the source of truth for tokens, and we build the matching components in your stack, with a map between the two so designers, engineers and agents point at the same component.',
-      },
-      {
-        q: 'Can the system handle dark mode and several brands?',
-        a: 'Yes. Themes and brands are modes on the semantic token layer, so light, dark and each brand come from one model and components never change between them.',
-      },
-      {
-        q: 'How do our coding agents use the system?',
-        a: 'Every token and component gets a description and a context file, and your agents get a rules file with the allowed components. A check in CI fails a build that uses raw values or components outside the library.',
-      },
-      {
-        q: 'What does the monthly partnership include?',
-        a: 'A drift review each month with the audit numbers, new components and patterns as the roadmap needs them, release notes and updated context files with every change, and office hours for your team.',
-      },
+      { q: 'Can you work with the library we already have?', a: 'Yes, and we usually do. We keep what holds up and fold in the rest. Nothing gets renamed before it is safe.' },
+      { q: 'Do you build in code, or only in Figma?', a: 'Both. Figma stays the source of truth, and we build matching components in your stack, mapped together.' },
+      { q: 'Can the system handle dark mode and several brands?', a: 'Yes. Light, dark and each brand are modes of one token model. Components never change between them.' },
+      { q: 'What does “AI-ready” actually mean?', a: 'Components and tokens have descriptions, components use semantic tokens, and inputs declare their slots. Your agents get a rules file too.' },
+      { q: 'What does the monthly partnership include?', a: 'A monthly drift review with the numbers, new components as you need them, updated agent context and office hours.' },
     ],
   },
   article: designSystemsArticle,
@@ -265,7 +202,7 @@ export const productDesignPage: ServicePage = {
     'Product and UX design for complex workflows, built on your design system with AI in the loop: design engineering in your stack and on-system screens from day one.',
   caption: 'Product design',
   h1: ['Product design', 'on the system,', 'with AI in the loop.'],
-  lede: 'Complex workflows designed on the system we build, so new screens ship consistent from day one. We prototype in real code, design AI features people trust, and set up your coding agents to build what we design.',
+  lede: 'Complex workflows, designed on your system and prototyped in real code. New screens ship consistent from day one.',
   heroMedia: {
     kind: 'video',
     ratio: '21 / 9',
@@ -281,17 +218,8 @@ export const productDesignPage: ServicePage = {
       id: 'product-and-ux-design',
       name: 'Product and UX design',
       headline: 'Complex workflows, designed on the system.',
-      lede: 'Dense data, multi-step tasks, roles and approvals: the parts of a product people use every day and notice only when they go wrong. We frame the problem, shape the flow and design every state on your design system.',
-      body: [
-        'We start with the job the user is doing, not the screen. Flows are mapped first, explored in several directions with real components, then tested as working prototypes with real data, so long names, empty states and errors show up before launch.',
-        'Every screen is built from tokens and components. New patterns we find go back into the system, so the next feature can reuse them.',
-      ],
-      youGet: [
-        'Flows and journey maps for the workflow',
-        'Screens on your design system, every state included',
-        'Working prototypes tested with real users',
-        'Specs your engineers and their agents can build from directly',
-      ],
+      lede: 'Dense data, roles and approvals. Every state designed on your system.',
+      youGet: ['Flows and journey maps', 'Screens with every state', 'Prototypes tested with real users'],
       media: [
         {
           kind: 'video',
@@ -309,17 +237,8 @@ export const productDesignPage: ServicePage = {
       id: 'design-engineering',
       name: 'Design engineering',
       headline: 'Designed in the medium it ships in.',
-      lede: 'We prototype and build in real code, in your stack, so what users get is what was designed. Interaction, motion and edge cases are decided in the browser, not lost in a handoff.',
-      body: [
-        'Design engineering covers the details a static file cannot: how a table behaves at 2,000 rows, how a focus ring reads on every background, how a panel opens and what happens when the network is slow.',
-        'We build and test the components of the design system, pair with your engineers during the pilot build, and leave the code in your repository, not in a demo.',
-      ],
-      youGet: [
-        'Components in your stack, with every state tested',
-        'Interaction and motion specs, built not described',
-        'High-fidelity prototypes on real data',
-        'Pairing with your engineers on the pilot surface',
-      ],
+      lede: 'We prototype and build in your stack, so users get what was designed.',
+      youGet: ['Components in your stack, every state tested', 'Interaction and motion, built not described', 'Pairing with your engineers'],
       media: [
         {
           kind: 'screen',
@@ -337,17 +256,8 @@ export const productDesignPage: ServicePage = {
       id: 'ai-workflows-in-delivery',
       name: 'AI workflows in delivery',
       headline: 'Your agents, building on the system.',
-      lede: 'We set up the way your team designs and ships with AI: agents connected to Figma and the repo, briefs and context they can follow, and review gates that keep their output on-system. And when your product has AI features, we design them to be trusted.',
-      body: [
-        'Agents get the design system’s context files, a rules file and an allowed-components list. Work goes through short briefs, small tasks and the same defect gate people pass: T1 blocking, T2 architectural, T3 minor.',
-        'For AI features in your product, we design for uncertainty: visible progress, sources you can check, edits instead of regenerating, undo, and a human sign-off wherever a mistake is costly. Those patterns become components in the system.',
-      ],
-      youGet: [
-        'Agents connected to Figma (MCP) and your repository, with context',
-        'Brief templates and a review gate for agent-built screens',
-        'AI feature patterns as components: streaming, citations, approvals',
-        'A working session to train your team on the workflow',
-      ],
+      lede: 'Agents connected to Figma and your repo, with a review gate that keeps their work on-system.',
+      youGet: ['Agents set up with MCP and context', 'Brief templates and a review gate', 'AI feature patterns as components'],
       media: [
         {
           kind: 'diagram',
@@ -377,26 +287,11 @@ export const productDesignPage: ServicePage = {
   faq: {
     heading: 'Questions about product design',
     items: [
-      {
-        q: 'Do you only design, or also build?',
-        a: 'Both. Design engineering is part of the practice: we prototype in your stack, build the components of the system, and pair with your engineers on the pilot. The code stays in your repository.',
-      },
-      {
-        q: 'Do we need a design system before you start?',
-        a: 'No. If you have one, we design on it. If you do not, we build the parts the workflow needs as we go, and the free audit shows what the new screens can stand on.',
-      },
-      {
-        q: 'How do you use AI in the design process?',
-        a: 'For synthesis, exploration, prototyping and first builds, always with a person accountable for each result. The time it saves goes into testing more options with real users.',
-      },
-      {
-        q: 'Can you design the AI features in our product?',
-        a: 'Yes. We design for uncertainty: visible progress, sources people can check, edits instead of regenerating, undo, and a human sign-off where a mistake is costly. Those patterns go into your design system as components.',
-      },
-      {
-        q: 'Who on our team do you work with?',
-        a: 'Usually a product manager, a lead engineer and whoever owns design. We work in your tools and your repository, and your agents can build the pilot under the same review gate as people.',
-      },
+      { q: 'Do you only design, or also build?', a: 'Both. We prototype in your stack, build the system’s components and pair with your engineers. The code stays in your repo.' },
+      { q: 'Do we need a design system before you start?', a: 'No. If you have one, we design on it. If not, we build the parts the workflow needs as we go.' },
+      { q: 'How do you use AI in the design process?', a: 'For research, exploring options, prototypes and first builds. A person is accountable for every result.' },
+      { q: 'Can you design the AI features in our product?', a: 'Yes. Visible progress, sources people can check, undo, and a human sign-off where mistakes are costly. They become system components.' },
+      { q: 'Who on our team do you work with?', a: 'Usually a product manager, a lead engineer and whoever owns design. We work in your tools and your repo.' },
     ],
   },
   article: productDesignArticle,

@@ -10,31 +10,19 @@ interface Props {
 const homeFaqs = [
   {
     q: 'What does the free audit need from us?',
-    a: 'Your Figma file. Read access to the repo is optional; with it, we also compare your Figma tokens against the compiled CSS and source code.',
-  },
-  {
-    q: 'Do we need to rename everything first?',
-    a: 'No. Renaming is risky and IDs are cheap. Each token gets an ID that survives renames, a scope and a code name, and Figma stays the source of truth.',
-  },
-  {
-    q: 'What does “AI-ready” actually mean?',
-    a: 'Four checks you can run today: components have descriptions, components bind to semantic tokens rather than primitives, inputs declare their icon and action slots, and tokens have descriptions.',
+    a: 'Your Figma file. Repo access is optional. With it, we also check your tokens against the code.',
   },
   {
     q: 'We have a live product with legacy code. Can you still help?',
-    a: 'That is most of our work. We migrate in slices, so the product keeps shipping while the system replaces what was there.',
-  },
-  {
-    q: 'Won’t this slow our team down?',
-    a: 'We start with one real surface from your roadmap as the pilot, so the first thing the system produces is something you were going to ship anyway.',
+    a: 'That is most of our work. We migrate in slices, so your team keeps shipping.',
   },
   {
     q: 'How does this work with our coding agents?',
-    a: 'Every token and component gets a context file your agents read. The pilot can be built by your team’s agent, and it has to pass the same defect gate.',
+    a: 'Every token and component gets a context file your agents read. Their screens pass the same review as your team’s.',
   },
   {
     q: 'Who maintains the system after you leave?',
-    a: 'Your team, with the documentation and review cadence we set up. Or we stay on as your systems partner on a monthly retainer.',
+    a: 'Your team, with the docs and routine we set up. Or we stay on as your systems partner, monthly.',
   },
 ];
 const { items = homeFaqs, caption = 'Questions', heading = 'Before you book a call', id = 'faq' } = Astro.props;
