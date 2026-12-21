@@ -1,0 +1,487 @@
+---
+/**
+ * Light: the Nicey curtain of light, live. The logo is the light source: drag it and the glow goes with it, so the
+ * mark always sits in light. Drag anywhere else to pull the curtain.
+ *
+ * The engine is src/lib/light-field.ts. The page has no palette of its own: ground, type and tracks are steps of the
+ * light's own colour ramp, so switching blue to pink changes the room too.
+ *
+ * Unlisted: not in the nav, noindex. A studio tool, like /studio/field.
+ */
+import '@fontsource/stack-sans-headline/latin-400.css';
+import '@fontsource/pt-serif/latin-400-italic.css';
+import Base from '../../layouts/Base.astro';
+import { RAMPS, type Tint } from '../../lib/light-field';
+
+const room = (t: Tint) => {
+  const r = RAMPS[t];
+  return `--ground:${r[0]};--raised:${r[1]};--rule:${r[4]};--quiet:${r[11]};--text:${r[16]};--track:linear-gradient(90deg,${r.join(',')})`;
+};
+const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
+const formats = [
+  ['2400x1280', 'Brand frame · 2400×1280'],
+  ['1920x1080', 'Screen · 1920×1080'],
+  ['1600x1200', 'Contra cover · 1600×1200'],
+  ['1280x720', 'YouTube · 1280×720'],
+  ['1200x630', 'OG / link · 1200×630'],
+  ['1080x1080', 'Square · 1080×1080'],
+  ['1080x1350', 'Portrait · 1080×1350'],
+  ['1500x500', 'X header · 1500×500'],
+  ['1584x396', 'LinkedIn cover · 1584×396'],
+  ['1200x1200', 'LinkedIn post · 1200×1200'],
+];
+---
+
+<Base title="Light · Nicey Studio" description="Studio tool: shape, animate and export the Nicey light." noindex>
+  <style is:inline set:html={css} />
+  <main class="light" id="light" data-tint="blue">
+    <header>
+      <h1>Light</h1>
+      <p>Drag the logo to move the light. Drag anywhere else to pull the curtain.</p>
+    </header>
+
+    <div class="stage">
+      <canvas id="stage" width="2400" height="1280" role="img" aria-label="Preview: folds of soft light behind the Nicey logo"></canvas>
+    </div>
+
+    <form id="controls" autocomplete="off">
+      <div class="bar">
+        <button type="button" id="play">Pause</button>
+        <button type="button" id="blue-frame">Blue frame</button>
+        <button type="button" id="pink-frame">Pink frame</button>
+        <button type="button" id="new">New folds</button>
+        <button type="button" id="unpull">Undo pull</button>
+        <p id="note" role="status"></p>
+      </div>
+
+      <fieldset>
+        <legend>Light</legend>
+        <div class="tints" role="radiogroup" aria-label="Colour">
+          <label><input type="radio" name="tint" value="blue" checked /> Blue</label>
+          <label><input type="radio" name="tint" value="pink" /> Pink</label>
+        </div>
+        <label>Glow behind the logo <output></output><input type="range" name="glow" min="0" max="1" step="0.01" /></label>
+        <label>Grain <output></output><input type="range" name="grain" min="0" max="4" step="0.1" /></label>
+        <label>Loop, in seconds <output></output><input type="range" name="loop" min="6" max="60" step="1" /></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Curtain</legend>
+        <label>Angle <output></output><input type="range" name="angle" min="-45" max="45" step="1" /></label>
+        <label>Softness <output></output><input type="range" name="softness" min="0.5" max="2" step="0.01" /></label>
+        <label>Slide <output></output><input type="range" name="slide" min="-0.4" max="0.5" step="0.001" /></label>
+        <label>Seed (0 is the Figma pose)<input type="number" name="seed" min="0" max="99999" step="1" /></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Logo and tagline</legend>
+        <label class="check"><input type="checkbox" name="logoOn" /> Show logo</label>
+        <label class="check"><input type="checkbox" name="taglineOn" /> Show tagline</label>
+        <label>Logo across <output></output><input type="range" name="logoX" min="0" max="1" step="0.001" /></label>
+        <label>Logo down <output></output><input type="range" name="logoY" min="0" max="1" step="0.001" /></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Export</legend>
+        <label>Format
+          <select name="format">{formats.map(([v, t]) => <option value={v}>{t}</option>)}</select>
+        </label>
+        <div class="row">
+          <button type="button" id="png1">PNG 1×</button>
+          <button type="button" id="png2">PNG 2×</button>
+        </div>
+        <button type="button" id="video">Video, one loop</button>
+        <div class="row">
+          <button type="button" id="copy">Copy settings</button>
+          <button type="button" id="load">Load settings</button>
+        </div>
+      </fieldset>
+    </form>
+  </main>
+</Base>
+
+<style>
+  .light {
+    min-height: 100svh;
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.4;
+    padding-bottom: 96px;
+    --edge: clamp(16px, 3vw, 40px);
+  }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 20px var(--edge); }
+  h1 { margin: 0; font: 400 28px/1.1 'Stack Sans Headline', var(--font-sans); }
+  header p { margin: 0; color: var(--quiet); }
+
+  /* the art runs edge to edge; tall formats stop at the height of the window */
+  .stage { display: flex; justify-content: center; }
+  .stage canvas {
+    display: block;
+    width: 100%;
+    max-width: calc((100svh - 150px) * var(--ratio, 1.875));
+    aspect-ratio: var(--ratio, 1.875);
+    touch-action: none;
+    cursor: move;
+  }
+  .stage canvas.on-logo { cursor: grab; }
+  .stage canvas.dragging { cursor: grabbing; }
+
+  form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); padding: 16px var(--edge) 0; }
+  .bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #note { margin: 0 0 0 8px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 14px; align-content: start; }
+  legend { padding: 0; margin-bottom: 14px; font-size: 16px; }
+  label { display: block; color: var(--quiet); }
+  .check, .tints label { display: flex; align-items: center; gap: 8px; color: var(--text); min-height: 24px; cursor: pointer; }
+  .tints { display: flex; gap: 20px; }
+  output { float: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type='radio'], input[type='checkbox'] { accent-color: var(--quiet); width: 16px; height: 16px; margin: 0; }
+
+  button, select, input[type='number'] {
+    font: inherit;
+    color: var(--text);
+    background: var(--raised);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    min-height: 36px;
+    padding: 0 14px;
+  }
+  select, input[type='number'] { display: block; width: 100%; margin-top: 6px; padding: 0 10px; }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--quiet); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row button { padding: 0 6px; }
+  :is(button, select, input):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  /* every slider runs through the light itself, dark to bright */
+  input[type='range'] { appearance: none; display: block; width: 100%; height: 24px; margin: 4px 0 0; background: none; cursor: pointer; }
+  input[type='range']::-webkit-slider-runnable-track { height: 4px; background: var(--track); }
+  input[type='range']::-moz-range-track { height: 4px; background: var(--track); }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 20px; margin-top: -8px; background: var(--text); border: 2px solid var(--ground); box-sizing: content-box; margin-top: -10px; }
+  input[type='range']::-moz-range-thumb { width: 10px; height: 20px; background: var(--text); border: 2px solid var(--ground); border-radius: 0; }
+
+  @media (max-width: 960px) { form { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { form { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import {
+    BLUE_FRAME,
+    MAX_PULL,
+    MAX_PULLS,
+    PINK_FRAME,
+    TAGLINE_FONTS,
+    compose,
+    createLight,
+    logoSize,
+    loopVideo,
+    taglineLost,
+    toCurtain,
+    type Light,
+    type LightParams,
+  } from '../../lib/light-field';
+
+  const KEY = 'nicey-light:last';
+  const root = document.getElementById('light')!;
+  const canvas = document.getElementById('stage') as HTMLCanvasElement;
+  const form = document.getElementById('controls') as HTMLFormElement;
+  const note = document.getElementById('note')!;
+  const byId = (id: string) => document.getElementById(id) as HTMLButtonElement;
+  const f = form.elements as any;
+  const ctx = canvas.getContext('2d', { alpha: false })!;
+  const say = (text: string) => (note.textContent = text);
+  const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+
+  // ---- settings: anything pasted or stored is checked against the controls' own limits ----
+  const SLIDERS = ['glow', 'grain', 'loop', 'angle', 'softness', 'slide'] as const;
+  const num = (v: unknown, lo: number, hi: number, or: number) =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or;
+  function clean(raw: any): LightParams {
+    const d = clone(raw?.tint === 'pink' ? PINK_FRAME : BLUE_FRAME);
+    if (!raw || typeof raw !== 'object') return d;
+    for (const k of SLIDERS) d[k] = num(raw[k], Number(f[k].min), Number(f[k].max), d[k]);
+    d.seed = Math.round(num(raw.seed, 0, 99999, d.seed));
+    d.phase = num(raw.phase, 0, 1, 0);
+    if ([...f.format.options].some((o: HTMLOptionElement) => o.value === `${raw.w}x${raw.h}`)) [d.w, d.h] = [raw.w, raw.h];
+    for (const k of ['logo', 'glowOffset'] as const)
+      d[k] = { x: num(raw[k]?.x, -1, 1, d[k].x), y: num(raw[k]?.y, -1, 1, d[k].y) };
+    for (const k of ['logoOn', 'taglineOn'] as const) if (typeof raw[k] === 'boolean') d[k] = raw[k];
+    if (Array.isArray(raw.pulls))
+      d.pulls = raw.pulls.slice(-MAX_PULLS).map((u: any) => ({
+        x: num(u?.x, -1, 3, 0),
+        y: num(u?.y, -1, 2, 0),
+        dx: num(u?.dx, -MAX_PULL, MAX_PULL, 0),
+        dy: num(u?.dy, -MAX_PULL, MAX_PULL, 0),
+      }));
+    return d;
+  }
+
+  let p = clone(BLUE_FRAME);
+  try {
+    const last = localStorage.getItem(KEY);
+    if (last) p = clean(JSON.parse(last));
+  } catch {}
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(p));
+    } catch {}
+  };
+
+  // ---- drawing ----
+  let light: Light | undefined;
+  try {
+    light = createLight();
+  } catch (e) {
+    say((e as Error).message);
+  }
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let recording = false;
+  let clock = 0;
+  let queued = false;
+
+  function resize() {
+    root.style.setProperty('--ratio', String(p.w / p.h));
+    const w = Math.max(2, Math.round(Math.min(canvas.clientWidth * devicePixelRatio, 1800, p.w)));
+    const h = Math.round((w * p.h) / p.w);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+  }
+  function draw() {
+    if (!light || recording) return;
+    try {
+      compose(light, ctx, p, playing ? Math.floor(clock / 83) % 97 : 0);
+    } catch (e) {
+      playing = false;
+      say((e as Error).message);
+    }
+  }
+  function tick(now: number) {
+    queued = false;
+    if (playing && !recording) {
+      // a tab coming back from the background carries on, it doesn't jump
+      p.phase = (p.phase + Math.min(now - clock, 100) / 1000 / p.loop) % 1;
+    }
+    clock = now;
+    draw();
+    if (playing && !recording) queue();
+  }
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(tick);
+  }
+
+  // ---- controls ----
+  function sync() {
+    f.tint.value = p.tint;
+    for (const k of SLIDERS) f[k].value = String(p[k]);
+    f.seed.value = String(p.seed);
+    f.logoX.value = String(p.logo.x);
+    f.logoY.value = String(p.logo.y);
+    f.logoOn.checked = p.logoOn;
+    f.taglineOn.checked = p.taglineOn;
+    f.format.value = `${p.w}x${p.h}`;
+    changed();
+  }
+  function changed() {
+    form.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((r) => {
+      r.closest('label')!.querySelector('output')!.textContent = String(Math.round(Number(r.value) * 100) / 100);
+    });
+    root.dataset.tint = p.tint;
+    byId('play').textContent = playing ? 'Pause' : 'Play';
+    byId('unpull').disabled = recording || !p.pulls.length;
+    resize();
+    save();
+    queue();
+  }
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', () => {
+    p.tint = f.tint.value;
+    for (const k of SLIDERS) p[k] = Number(f[k].value);
+    p.seed = Math.round(num(f.seed.valueAsNumber, 0, 99999, p.seed));
+    p.logo = { x: Number(f.logoX.value), y: Number(f.logoY.value) };
+    p.logoOn = f.logoOn.checked;
+    p.taglineOn = f.taglineOn.checked;
+    [p.w, p.h] = f.format.value.split('x').map(Number);
+    changed();
+  });
+
+  const startFrom = (frame: LightParams) => {
+    p = { ...clone(frame), w: p.w, h: p.h, loop: p.loop };
+    playing = false;
+    sync();
+    say('This is the Figma frame. Press Play to set it moving.');
+  };
+  byId('blue-frame').onclick = () => startFrom(BLUE_FRAME);
+  byId('pink-frame').onclick = () => startFrom(PINK_FRAME);
+  byId('play').onclick = () => {
+    playing = !playing;
+    say('');
+    changed();
+  };
+  byId('new').onclick = () => {
+    p.pulls = [];
+    // skip arrangements that would wash out the tagline
+    for (let tries = 0; tries < 20; tries++) {
+      p.seed = 1 + Math.floor(Math.random() * 99998);
+      if (!light || !p.taglineOn || !taglineLost(light, p)) break;
+    }
+    say('');
+    sync();
+  };
+  byId('unpull').onclick = () => {
+    p.pulls.pop();
+    changed();
+  };
+
+  // ---- dragging ----
+  type Drag = { kind: 'logo'; dx: number; dy: number } | { kind: 'curtain'; x: number; y: number; started: boolean };
+  let drag: Drag | null = null;
+  const point = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  };
+  const overLogo = (at: { x: number; y: number }) => {
+    const half = Math.max(logoSize(p.w, p.h) / 2, (22 * p.w) / canvas.clientWidth); // at least 44px to grab
+    return p.logoOn && Math.abs(at.x - p.logo.x) * p.w < half && Math.abs(at.y - p.logo.y) * p.h < half;
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button || recording || drag) return;
+    const at = point(e);
+    drag = overLogo(at)
+      ? { kind: 'logo', dx: p.logo.x - at.x, dy: p.logo.y - at.y }
+      : { kind: 'curtain', ...toCurtain(at.x, at.y), started: false };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const at = point(e);
+    if (!drag) {
+      canvas.classList.toggle('on-logo', overLogo(at));
+      return;
+    }
+    if (drag.kind === 'logo') {
+      p.logo = { x: num(at.x + drag.dx, 0, 1, p.logo.x), y: num(at.y + drag.dy, 0, 1, p.logo.y) };
+      f.logoX.value = String(p.logo.x);
+      f.logoY.value = String(p.logo.y);
+    } else {
+      const to = toCurtain(at.x, at.y);
+      let dx = to.x - drag.x;
+      let dy = to.y - drag.y;
+      const length = Math.hypot(dx, dy);
+      if (!drag.started) {
+        if (length < 0.01) return; // a click isn't a pull
+        drag.started = true;
+        if (p.pulls.length === MAX_PULLS) p.pulls.shift();
+        p.pulls.push({ x: 0, y: 0, dx: 0, dy: 0 });
+      }
+      // the cloth tightens: the further you pull, the less it gives
+      const give = (MAX_PULL * Math.tanh(length / MAX_PULL)) / length;
+      dx *= give;
+      dy *= give;
+      p.pulls[p.pulls.length - 1] = { x: drag.x + dx, y: drag.y + dy, dx, dy };
+    }
+    changed();
+  });
+  const drop = () => {
+    drag = null;
+    canvas.classList.remove('dragging');
+  };
+  canvas.addEventListener('pointerup', drop);
+  canvas.addEventListener('pointercancel', drop);
+
+  // ---- export ----
+  const fileName = (w: number, h: number, ext: string) => `nicey-light-${p.tint}-${w}x${h}-s${p.seed}.${ext}`;
+  function download(blob: Blob, name: string) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  }
+  const fontsReady = Promise.all(TAGLINE_FONTS.map((t) => document.fonts.load(t))).catch(() => {});
+
+  async function png(scale: number) {
+    if (!light) return;
+    const out = document.createElement('canvas');
+    out.width = p.w * scale;
+    out.height = p.h * scale;
+    const shot = clone(p);
+    say('Drawing the PNG…');
+    await fontsReady;
+    try {
+      compose(light, out.getContext('2d', { alpha: false })!, shot, 0);
+      const blob = await new Promise<Blob | null>((done) => out.toBlob(done, 'image/png'));
+      if (!blob) throw new Error('The browser could not make a PNG this big. Try 1×.');
+      download(blob, fileName(out.width, out.height, 'png'));
+      say(`Saved a ${out.width}×${out.height} PNG.`);
+    } catch (e) {
+      say((e as Error).message);
+    }
+    queue();
+  }
+  byId('png1').onclick = () => png(1);
+  byId('png2').onclick = () => png(2);
+
+  let job: AbortController | null = null;
+  async function video() {
+    if (job) return job.abort();
+    if (!light) return;
+    job = new AbortController();
+    const shot = clone(p);
+    const controls = [...form.querySelectorAll<HTMLInputElement>('input, select, button')].filter((el) => el.id !== 'video');
+    recording = true;
+    controls.forEach((el) => (el.disabled = true));
+    byId('video').textContent = 'Cancel video';
+    try {
+      await fontsReady;
+      const blob = await loopVideo(light, shot, job.signal, (done) => say(`Making the video, ${Math.floor(done * 100)}%`));
+      if (blob) {
+        download(blob, fileName(shot.w, shot.h, 'mp4'));
+        say(`Saved a ${shot.loop} second loop as MP4.`);
+      } else say('Video cancelled.');
+    } catch (e) {
+      say((e as Error).message);
+    }
+    job = null;
+    recording = false;
+    controls.forEach((el) => (el.disabled = false));
+    byId('video').textContent = 'Video, one loop';
+    changed();
+  }
+  byId('video').onclick = () => void video();
+
+  byId('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(p, null, 2));
+      say('Settings copied.');
+    } catch {
+      say('The browser blocked the clipboard.');
+    }
+  };
+  byId('load').onclick = () => {
+    const raw = prompt('Paste settings:');
+    if (!raw) return;
+    try {
+      p = clean(JSON.parse(raw));
+      playing = false;
+      sync();
+      say('Settings loaded.');
+    } catch {
+      say('Those are not settings from this tool.');
+    }
+  };
+
+  new ResizeObserver(() => {
+    resize();
+    queue();
+  }).observe(canvas);
+  addEventListener('pagehide', save);
+  sync();
+  void fontsReady.then(queue);
+</script>
