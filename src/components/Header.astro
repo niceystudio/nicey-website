@@ -19,11 +19,9 @@ const base = variant === 'case' ? home : '';
 const nav = [
   { label: 'Design systems', href: links.exploreDesignSystems },
   { label: 'Product design', href: links.exploreProductDesign },
-  ...[
-    { id: 'work', label: 'Work' },
-    { id: 'how', label: 'How we work' },
-    { id: 'faq', label: 'FAQ' },
-  ].map((n) => ({ label: n.label, href: `${base}#${n.id}` })),
+  // Goran 21 Dec: Packages joins the menu; How we work and FAQ anchors dropped to keep it short
+  { label: 'Packages', href: '/packages' },
+  ...[{ id: 'work', label: 'Work' }].map((n) => ({ label: n.label, href: `${base}#${n.id}` })),
 ];
 const path = Astro.url.pathname.replace(/\/$/, '');
 const current = (href: string) => (href.startsWith('/') && path === href ? 'page' : undefined);

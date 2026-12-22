@@ -1,0 +1,36 @@
+---
+/** Homepage packages band (Goran, 21 Dec): after services, one panel, price and time on every cell. Data: packages.ts. */
+import { packages, packageHref } from '../../data/packages';
+import SectionHead from '../../components/SectionHead.astro';
+---
+
+<section id="packages" aria-labelledby="pb-head" class="container-page pb">
+  <SectionHead id="pb-head" caption="Packages">Fixed scope. Fixed price. Fixed date.</SectionHead>
+  <ul class="panel pb-cells">
+    {packages.map((p) => (
+      <li class="pb-cell">
+        <a href={packageHref(p.id)} class="pb-link">
+          <span class="pb-name">{p.name}</span>
+          <span class="pb-out">{p.outcome}</span>
+          <span class="pb-meta">{p.time} · {p.priceLabel}{p.per && ` / ${p.per}`}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <a href="/packages" class="pb-more">Compare packages →</a>
+</section>
+
+<style>
+  .pb { display: flex; flex-direction: column; gap: var(--spacing-xl); padding-bottom: var(--spacing-section); }
+  .pb-cells { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .pb-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .pb-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .pb-cell { background: var(--color-surface); }
+  .pb-link { display: flex; flex-direction: column; gap: var(--spacing-xs); height: 100%; box-sizing: border-box; padding: var(--spacing-lg); color: var(--color-ink); text-decoration: none; }
+  .pb-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+  @media (hover: hover) { .pb-link:hover { background: var(--color-surface-hover); } }
+  .pb-name { font-weight: 500; font-size: var(--text-cta); }
+  .pb-out { color: var(--color-ink-2); line-height: 1.5; }
+  .pb-meta { margin-top: auto; padding-top: var(--spacing-sm); font-family: var(--font-mono); font-size: var(--text-caption); text-transform: uppercase; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+  .pb-more { align-self: flex-start; color: var(--color-ink); }
+</style>

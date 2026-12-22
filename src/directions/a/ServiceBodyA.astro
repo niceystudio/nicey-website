@@ -91,7 +91,7 @@ const other = p.slug === 'design-systems'
           <Label variant="caption" as="p">{o.name}</Label>
           <h2 id={`${o.id}-h`} class="sv-offer-h m-0">{o.headline}</h2>
           <p class="sv-offer-lede m-0">{o.lede}</p>
-          {o.body.map((t) => <p class="sv-offer-p m-0">{t}</p>)}
+          {o.body?.map((t) => <p class="sv-offer-p m-0">{t}</p>)}
           <div class="sv-get">
             <Label variant="caption" as="p">You get</Label>
             <ul>
