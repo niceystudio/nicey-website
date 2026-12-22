@@ -1,9 +1,11 @@
 ---
 /**
- * Homepage hero: the headline, one sentence and one action on the page itself. The headline does not animate.
+ * Homepage hero: the headline, one sentence, one action, then a screen we designed on the still light.
  */
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
+import Stage from '../../components/ui/Stage.astro';
+import Media from '../../components/ui/Media.astro';
 ---
 
 <section class="ha">
@@ -18,6 +20,16 @@ import Button from '../../components/ui/Button.astro';
         <Button href={links.bookCall} target="_blank" rel="noopener">Book a call</Button>
       </div>
     </div>
+    <Stage align="bottom" width={1040} class="ha-stage">
+      <Media
+        src="/work/qbench/status/01-draw.webp"
+        alt="QBench, lab software: a status workflow drawn on a canvas, with the rules for one step in a side panel"
+        width={2160}
+        height={1350}
+        ratio="16 / 9"
+        eager
+      />
+    </Stage>
   </div>
 </section>
 
@@ -26,7 +38,7 @@ import Button from '../../components/ui/Button.astro';
     position: relative;
     overflow: hidden;
     padding-top: var(--spacing-3xl);
-    padding-bottom: var(--spacing-2xl);
+    padding-bottom: var(--spacing-lg);
   }
   .ha-in {
     position: relative;
@@ -65,5 +77,17 @@ import Button from '../../components/ui/Button.astro';
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-xs);
+  }
+  /* on a phone the screen keeps a readable size and runs off the right edge */
+  @media (max-width: 639px) {
+    .ha :global(.ha-stage .stage) {
+      padding-right: 0;
+    }
+    .ha :global(.ha-stage .stage-in) {
+      border-top-right-radius: 0;
+    }
+    .ha :global(.ha-stage .media) {
+      width: 600px;
+    }
   }
 </style>

@@ -8,7 +8,6 @@ import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
 import Label from '../../components/ui/Label.astro';
 import SectionHead from '../../components/SectionHead.astro';
-import MediaSlot from '../../components/MediaSlot.astro';
 import Faq from '../../components/Faq.astro';
 import BookCallA from './BookCallA.astro';
 const rows: { label: string; get: (p: (typeof packages)[number]) => string }[] = [
@@ -21,7 +20,7 @@ const rows: { label: string; get: (p: (typeof packages)[number]) => string }[] =
 ---
 
 <section class="container-page pk-hero" aria-labelledby="pk-h1">
-  <Label variant="section">Packages</Label>
+  <Label variant="caption">Packages</Label>
   <h1 id="pk-h1" class="pk-h1 m-0">
     <span>Fixed scope.</span><span>Fixed price.</span><span class="pk-accent">Fixed date.</span>
   </h1>
@@ -72,11 +71,11 @@ const rows: { label: string; get: (p: (typeof packages)[number]) => string }[] =
       <h2 id={`${p.id}-h`} class="pk-dh m-0">{p.outcome}</h2>
       <div class="pk-cols">
         <div>
-          <Label variant="mono" as="p">Included</Label>
+          <Label variant="caption" as="p">Included</Label>
           <ul class="pk-list">{p.includes.map((t) => <li>{t}</li>)}</ul>
         </div>
         <div>
-          <Label variant="mono" as="p">Not included</Label>
+          <Label variant="caption" as="p">Not included</Label>
           <ul class="pk-list pk-list--no">{p.notIncluded.map((t) => <li>{t}</li>)}</ul>
         </div>
       </div>
@@ -88,8 +87,6 @@ const rows: { label: string; get: (p: (typeof packages)[number]) => string }[] =
     <div class="pk-detail-side">
       {p.proof ? (
         <p class="pk-proof m-0"><span class="pk-proof-v">{p.proof.value}</span><span class="pk-proof-c">{p.proof.caption} <a href={p.proof.href}>Seen at {p.proof.source}</a></span></p>
-      ) : p.proofNeeded ? (
-        <MediaSlot kind="screen" ratio="4 / 3" note={p.proofNeeded} />
       ) : null}
     </div>
   </section>
@@ -116,7 +113,7 @@ const rows: { label: string; get: (p: (typeof packages)[number]) => string }[] =
   @media (min-width: 1100px) { .pk-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .pk-card { display: flex; flex-direction: column; gap: var(--spacing-sm); padding: var(--spacing-lg); background: var(--color-surface); }
   .pk-card--main { background: color-mix(in srgb, var(--color-lavender) 35%, var(--color-surface)); }
-  .pk-out { font-size: var(--text-cta); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
+  .pk-out { font-size: var(--text-h4); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
   .pk-out-link { color: var(--color-ink); text-decoration: none; }
   .pk-out-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   @media (hover: hover) { .pk-out-link:hover { text-decoration: underline; } }
@@ -133,7 +130,7 @@ const rows: { label: string; get: (p: (typeof packages)[number]) => string }[] =
   @media (min-width: 1024px) { .pk-detail { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
   .pk-detail-text { display: flex; flex-direction: column; gap: var(--spacing-md); }
   .pk-n { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--color-muted); }
-  .pk-dh { font-size: var(--text-h3-step); line-height: 1.1; letter-spacing: -0.03em; font-weight: 500; max-width: 24ch; text-wrap: balance; }
+  .pk-dh { font-size: var(--text-h3); line-height: 1.1; letter-spacing: -0.03em; font-weight: 500; max-width: 24ch; text-wrap: balance; }
   .pk-cols { display: grid; gap: var(--spacing-lg); grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 640px) { .pk-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .pk-list { margin: var(--spacing-2xs) 0 0; padding-left: 1.1em; line-height: 1.7; }
