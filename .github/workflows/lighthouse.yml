@@ -1,10 +1,10 @@
-# Lighthouse CI (SEO plan, Phase 1): builds the site and audits the main pages on every PR to master.
+# Lighthouse CI (SEO plan, Phase 1): builds the site and audits the main pages on every PR to master or rebrand.
 # Budgets live in lighthouserc.cjs. Reports are attached to the run as an artifact, not uploaded anywhere.
 name: Lighthouse
 
 on:
   pull_request:
-    branches: [master]
+    branches: [master, rebrand]
 
 jobs:
   lighthouse:
