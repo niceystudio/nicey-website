@@ -1,0 +1,169 @@
+---
+/**
+ * Facts to compare: packages side by side, layers of a system, checks and why they matter.
+ *
+ *   head      column names. The first may be '' when the row names speak for themselves
+ *   rows      one array per row; the first cell names the row. Cells are HTML, so <code> and links work
+ *   caption   says what the table is, above it
+ *
+ * In a narrow column every row becomes a small block with the column names inside, so nothing scrolls sideways.
+ * The roles keep it a table for screen readers when that happens.
+ */
+interface Props {
+  head: readonly string[];
+  rows: readonly (readonly string[])[];
+  caption?: string;
+  class?: string;
+}
+const { head, rows, caption, class: cls } = Astro.props;
+---
+
+<div class:list={['tbl', head.length > 3 && 'tbl--wide', cls]}>
+  <table role="table">
+    {caption && <caption>{caption}</caption>}
+    <thead role="rowgroup">
+      <tr role="row">
+        {head.map((h) => (h ? <th scope="col" role="columnheader">{h}</th> : <td role="cell" />))}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        rows.map((r) => (
+          <tr role="row">
+            {r.map((c, k) =>
+              k === 0 ? (
+                <th scope="row" role="rowheader" set:html={c} />
+              ) : (
+                <td role="cell"><span class="tbl-k" aria-hidden="true">{head[k]}</span><span class="tbl-v" set:html={c} /></td>
+              ),
+            )}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .tbl {
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-ink-2);
+  }
+  caption {
+    padding-bottom: var(--spacing-sm);
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+    color: var(--color-ink);
+  }
+  th,
+  td {
+    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) 0;
+    text-align: left;
+    vertical-align: top;
+    font-weight: 400;
+    text-wrap: pretty;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  tr > :last-child {
+    padding-right: 0;
+  }
+  thead > tr > * {
+    padding-block: 0 var(--spacing-xs);
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+    color: var(--color-muted);
+    border-color: var(--color-line-strong);
+  }
+  tbody th {
+    font-weight: 550;
+    color: var(--color-ink);
+  }
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .tbl :global(code) {
+    font-family: var(--font-sans);
+    font-size: 0.88em;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+  .tbl-k {
+    display: none;
+  }
+
+  /* one block per row. Four columns and more run out of room sooner */
+  @container (max-width: 559px) {
+    .tbl thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .tbl :is(table, caption, tbody, tr, th, td) {
+      display: block;
+    }
+    .tbl tbody tr {
+      padding-block: var(--spacing-sm);
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .tbl tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .tbl tbody :is(th, td) {
+      padding: 0;
+      border: 0;
+    }
+    .tbl td {
+      margin-top: var(--spacing-xs);
+    }
+    .tbl .tbl-k {
+      display: block;
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      color: var(--color-muted);
+    }
+  }
+  @container (max-width: 759px) {
+    .tbl--wide thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .tbl--wide :is(table, caption, tbody, tr, th, td) {
+      display: block;
+    }
+    .tbl--wide tbody tr {
+      padding-block: var(--spacing-sm);
+      border-bottom: 1px solid var(--color-rule);
+    }
+    .tbl--wide tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .tbl--wide tbody :is(th, td) {
+      padding: 0;
+      border: 0;
+    }
+    .tbl--wide td {
+      margin-top: var(--spacing-xs);
+    }
+    .tbl--wide .tbl-k {
+      display: block;
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      color: var(--color-muted);
+    }
+  }
+</style>

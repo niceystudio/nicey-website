@@ -262,7 +262,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
             <ol class="cs-agentic-list" data-stagger>
               {s.agentic.items.map((it) => (
                 <li>
-                  <span class="font-mono text-caption text-on-band-accent">{it.label}</span>
+                  <span class="text-caption text-on-band-accent">{it.label}</span>
                   <span class="text-body-lg">{it.text}</span>
                 </li>
               ))}
@@ -480,7 +480,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
   }
   .cs-hero-context {
     margin: 0 0 var(--spacing-xs);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
     line-height: 1.5;
     color: var(--color-ink-2);
