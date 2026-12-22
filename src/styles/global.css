@@ -85,7 +85,7 @@
   --font-display: 'Stack Sans Headline', 'Stack Sans Headline Fallback', ui-sans-serif, system-ui, sans-serif;
   /* one word in a headline, in italic (.accent-word) */
   --font-accent: 'PT Serif', Georgia, serif;
-  /* code, and only code */
+  /* the dark window, and windows that show raw code. Nowhere else */
   --font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, monospace;
 
   /* One scale, ten roles. Headlines: Stack Sans Headline, Regular, tracking 0. Text: Hanken Grotesk,
@@ -150,7 +150,7 @@
   --text-caption--letter-spacing: 0em;
   --text-caption--font-weight: 400;
 
-  /* code, in mono */
+  /* code in the dark window, and small text beside it */
   --text-code: 13px;
   --text-code--line-height: 1.6;
   --text-code--letter-spacing: 0em;
@@ -295,6 +295,12 @@
   button {
     font: inherit;
     color: inherit;
+  }
+  /* a token or a file name in a sentence is text; the browser would make it mono */
+  code,
+  kbd,
+  samp {
+    font-family: inherit;
   }
   summary {
     cursor: pointer;
@@ -761,7 +767,7 @@
     background: var(--color-page);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-chip);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
     color: var(--color-ink);
   }
@@ -769,7 +775,7 @@
   .placeholder {
     border: 1px dashed var(--color-dashed);
     border-radius: var(--radius-chip);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-code);
     color: var(--color-ink-2);
   }

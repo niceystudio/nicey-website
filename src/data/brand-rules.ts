@@ -6,7 +6,7 @@ export const RULES: { title: string; items: string[] }[] = [
       'Headlines in Stack Sans Headline Regular, sentence case, tracking 0. Never bold, never all capitals.',
       'Text in Hanken Grotesk. Slightly lighter for the sentence under a headline, Regular for the rest, Medium for buttons. Never in headlines.',
       'PT Serif italic for one word, once per page at most. It is the brand line’s voice, not a decoration.',
-      'Mono is for code. Not for labels, numbers, navigation or buttons.',
+      'Mono only inside the terminal and windows that show raw code. Token names, file names, labels and numbers in text use the text font.',
       'A small label above a heading only when it adds something the heading does not say.',
     ],
   },

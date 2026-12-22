@@ -172,7 +172,7 @@
  * The dark "from spec to screen" run was still rounded (12px) on Everbreed and QBench: square, like every A window.
  * Row labels that are code ($figmaId, $property, $codeSyntax) read in mono, like QBench's variable → code-name list. */
 .dir-a [data-chapters] .ch-rows-code {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-body-sm);
 }
 
