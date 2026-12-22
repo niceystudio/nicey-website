@@ -30,9 +30,12 @@ interface Props {
 }
 const { label, title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
 const folds = { tint, seed: 83294, softness: 0.5, glow: 0, loop: 20, pulls: [{ x: 1.007, y: 0.387, dx: -0.26, dy: 0.127 }] };
-// without a screen, or above a low one (`ratio` set), the words fill more of the height, so the light starts lower
+// without a screen, or above a low one (`ratio` set), the words fill more of the height, so the light starts lower.
+// Case studies (`label`) have a longer lede, so theirs starts a little lower too
 const turn = image?.ratio
   ? { wide: { slide: -0.4, angle: -45 }, narrow: { slide: -0.48, angle: -15 } }
+  : image && label
+  ? { wide: { slide: -0.24, angle: -30 }, narrow: { slide: -0.4, angle: -15 } }
   : image
   ? { wide: { slide: -0.16, angle: -30 }, narrow: { slide: -0.36, angle: -15 } }
   : { wide: { slide: -0.5, angle: -45 }, narrow: { slide: -0.7, angle: -15 } };

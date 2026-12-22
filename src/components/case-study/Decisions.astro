@@ -18,7 +18,7 @@ const { heading, head, items } = Astro.props;
 
 <section aria-labelledby="decisions-head" class="container-page dc-wrap">
   {head ? (
-    <SectionHead id="decisions-head" caption={head.caption} class="mb-6" headingClass="max-w-[18ch]">{head.heading}</SectionHead>
+    <SectionHead id="decisions-head" caption={head.caption} headingClass="max-w-[18ch]">{head.heading}</SectionHead>
   ) : (
     <h2 id="decisions-head" class="m-0 text-h2">{heading}</h2>
   )}
@@ -181,8 +181,8 @@ const { heading, head, items } = Astro.props;
   .dc-wrap {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    padding-top: var(--spacing-section);
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
   }
   .dc {
     display: grid;
