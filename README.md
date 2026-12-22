@@ -26,7 +26,8 @@ npm run build    # type check + production build
 - **Case study text and client facts:** `src/data/case-studies.ts` (each study's `client` holds the card, overview, challenge and result; lorem marks what is still to write). A study with `wip: true` has no page yet.
 - **Links** (Book a call, Get a free audit, socials): `src/data/links.ts`
 - **Homepage sections:** `src/directions/a/` (one file per section, e.g. `HeroA`, `ServicesA`, `ProcessA`)
-- **Service pages:** `src/data/service-pages.ts` (hero, one section per included/ line, steps, FAQ). Photo and video spots are `MediaSlot` placeholders that name the suggested asset; swap each for the real file when it exists.
+- **Service pages:** `src/data/service-pages.ts` (hero, one section per included/ line, steps, FAQ). A photo or video spot without a file is a placeholder that names the suggested asset (`src/components/ui/Media.astro`).
+- **Share images:** `public/share/`, one 1200×630 picture per page, named after its path (`work-everbreed.jpg`, `home.jpg`). The headline is part of the picture. The build fails when a page has none.
 - **Articles at the bottom of a page** (after Book a call): `src/data/articles/` (`home.ts`, `design-systems.ts`, `product-design.ts`), rendered by `src/directions/a/ArticleA.astro`. Each H2 opens with a one- or two-sentence answer that stands on its own, for AI search.
 - **Styles and tokens:** `src/styles/global.css`, direction A in `src/directions/a/a.css` and `a-case.css`
 

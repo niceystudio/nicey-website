@@ -20,15 +20,18 @@ interface Props {
   /** schema.org data for search and AI answers */
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
-  /** share image, a path under public/ (1200×630); without one, links share as a plain card */
+  /** share image, a path under public/ (1200×630). By default public/share/<path>.jpg, home.jpg for the homepage; the
+   *  picture carries the page's headline, so make a new one when that changes */
   ogImage?: string;
   /** og:type; articles and case studies pass 'article' */
   ogType?: 'website' | 'article';
 }
 
-const { title, description, noindex = false, markdownHref, jsonLd, ogImage, ogType = 'website' } = Astro.props;
+const { title, description, noindex = false, markdownHref, jsonLd, ogType = 'website' } = Astro.props;
 // one canonical per page, on the production domain, without a trailing slash (the sitemap spells URLs the same way)
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1'), (Astro.site ?? SITE)).href;
+const slug = new URL(canonical).pathname.slice(1).replaceAll('/', '-') || 'home';
+const { ogImage = noindex ? undefined : `/share/${slug}.jpg` } = Astro.props;
 const ogImageUrl = ogImage && new URL(ogImage, (Astro.site ?? SITE)).href;
 const siteUrl = (Astro.site ?? SITE).href;
 // who we are, said the same way as the footer and the home page; sameAs = the profiles in links.ts
@@ -71,6 +74,7 @@ const org = {
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
     {ogImageUrl && <meta property="og:image:width" content="1200" />}
     {ogImageUrl && <meta property="og:image:height" content="630" />}
+    {ogImageUrl && <meta property="og:image:alt" content={title} />}
     <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
     {markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref} />}
     <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />

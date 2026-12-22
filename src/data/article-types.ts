@@ -6,7 +6,7 @@
  */
 import { founder } from './people';
 
-/** a photo, video, screen recording or diagram still to make (MediaSlot.astro) */
+/** a photo, video, screen recording or diagram still to make (ui/Media.astro without a src) */
 export interface MediaSpec {
   kind: 'photo' | 'video' | 'screen' | 'diagram';
   /** CSS aspect-ratio, e.g. '16 / 9' */
