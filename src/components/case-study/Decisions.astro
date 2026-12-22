@@ -20,7 +20,7 @@ const { heading, head, items } = Astro.props;
   {head ? (
     <SectionHead id="decisions-head" caption={head.caption} class="mb-6" headingClass="max-w-[18ch]">{head.heading}</SectionHead>
   ) : (
-    <h2 id="decisions-head" class="m-0 text-case-h2">{heading}</h2>
+    <h2 id="decisions-head" class="m-0 text-h2">{heading}</h2>
   )}
   <div class="dc panel" data-dc>
     <div class="dc-list" role="tablist" aria-label="Problems">

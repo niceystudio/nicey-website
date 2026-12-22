@@ -114,7 +114,6 @@ const blocks = [
     gap: 2px;
   }
   .cst-facts dt {
-    font-family: var(--font-mono);
     font-size: var(--text-caption);
     color: var(--color-muted);
   }
@@ -134,9 +133,10 @@ const blocks = [
     gap: var(--spacing-sm);
   }
   .cst-h {
-    font-size: 22px;
-    line-height: 1.25;
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
     font-weight: 400;
+    line-height: var(--text-h3--line-height);
   }
   /* plain: one column of rows, heading left and text right, ruled like the facts strip */
   .cst--plain .cst-body {

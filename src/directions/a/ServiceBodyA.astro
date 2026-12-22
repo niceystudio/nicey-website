@@ -14,7 +14,6 @@ import Label from '../../components/ui/Label.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import MediaSlot from '../../components/MediaSlot.astro';
 import Faq from '../../components/Faq.astro';
-import PixelFieldA from './PixelFieldA.astro';
 import BookCallA from './BookCallA.astro';
 import ArticleA from './ArticleA.astro';
 
@@ -37,12 +36,10 @@ const other = p.slug === 'design-systems'
 ---
 
 <section class="sv-hero" aria-labelledby="sv-h1">
-  {/* drift, as on the homepage hero: rings and drop are panel modes (with fade="left" they threw in colorAt) */}
-  <PixelFieldA mode="drift" fade="left" seed={p.slug === 'design-systems' ? 5 : 9} class="sv-field" />
   <div class="container-page sv-hero-in">
-    <Label variant="section">{p.caption}</Label>
-    <h1 id="sv-h1" class="sv-h1 m-0">
-      {p.h1.map((line, i) => <span class:list={['sv-line', i === p.h1.length - 1 && 'sv-line--accent']}>{line}</span>)}
+    <Label variant="caption">{p.caption}</Label>
+    <h1 id="sv-h1" class="text-display m-0 max-w-[14ch] text-balance">
+      {p.h1.join(' ')}
     </h1>
     <p class="sv-lede m-0">{p.lede}</p>
     <div class="sv-ctas">
@@ -96,7 +93,7 @@ const other = p.slug === 'design-systems'
           <p class="sv-offer-lede m-0">{o.lede}</p>
           {o.body.map((t) => <p class="sv-offer-p m-0">{t}</p>)}
           <div class="sv-get">
-            <Label variant="mono" as="p">You get</Label>
+            <Label variant="caption" as="p">You get</Label>
             <ul>
               {o.youGet.map((g) => (
                 <li>
@@ -202,12 +199,6 @@ const other = p.slug === 'design-systems'
     padding-top: var(--spacing-3xl);
     padding-bottom: var(--spacing-2xl);
   }
-  /* full width, as on the homepage hero (Goran 27 Nov) */
-  @media (max-width: 767px) {
-    .sv-hero :global(.sv-field) {
-      opacity: 0.5;
-    }
-  }
   .sv-hero-in {
     position: relative;
     z-index: 1;
@@ -216,28 +207,12 @@ const other = p.slug === 'design-systems'
     align-items: flex-start;
     gap: var(--spacing-md);
   }
-  .sv-h1 {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(28px, 6.2vw, 92px);
-    line-height: 1;
-    text-transform: uppercase;
-  }
-  .sv-line {
-    padding: 0.06em 0.14em 0.02em;
-    margin-left: -0.14em;
-  }
-  .sv-line--accent {
-    color: var(--color-accent);
-  }
   .sv-lede {
-    max-width: 56ch;
-    font-size: var(--text-body-lg);
-    line-height: 1.5;
+    max-width: 46ch;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    font-weight: var(--text-lead--font-weight);
+    letter-spacing: var(--text-lead--letter-spacing);
     color: var(--color-ink-2);
   }
   .sv-ctas {
@@ -275,7 +250,7 @@ const other = p.slug === 'design-systems'
   }
   .sv-intro {
     max-width: 44ch;
-    font-size: var(--text-cta);
+    font-size: var(--text-body-lg);
     line-height: 1.5;
     color: var(--color-ink-2);
   }
@@ -284,7 +259,7 @@ const other = p.slug === 'design-systems'
     border: 1px solid var(--color-rule);
     background: var(--color-surface);
     font-family: var(--font-mono);
-    font-size: var(--text-cta);
+    font-size: var(--text-body-lg);
     line-height: 1.5;
   }
   .sv-tree-root {
@@ -362,7 +337,6 @@ const other = p.slug === 'design-systems'
     gap: var(--spacing-sm);
   }
   .sv-offer-path {
-    font-family: var(--font-mono);
     font-size: var(--text-caption);
     color: var(--color-muted);
   }
@@ -372,11 +346,11 @@ const other = p.slug === 'design-systems'
   .sv-offer-h {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: var(--text-case-h2);
+    font-size: var(--text-h2);
     line-height: 1.08;
   }
   .sv-offer-lede {
-    font-size: var(--text-cta);
+    font-size: var(--text-body-lg);
     line-height: 1.55;
     color: var(--color-ink);
   }
@@ -430,7 +404,7 @@ const other = p.slug === 'design-systems'
     line-height: 1;
   }
   .sv-proof-c {
-    font-size: var(--text-label);
+    font-size: var(--text-body-sm);
     line-height: 1.45;
     color: var(--color-ink-2);
   }
@@ -480,19 +454,18 @@ const other = p.slug === 'design-systems'
   }
   .sv-num-v {
     font-family: var(--font-display);
-    font-size: var(--text-case-figure);
+    font-size: var(--text-h2);
     line-height: 1;
     white-space: nowrap;
   }
   .sv-num-l {
-    font-size: var(--text-label);
+    font-size: var(--text-body-sm);
     line-height: 1.45;
     color: var(--color-ink-2);
   }
   .sv-more {
     align-self: flex-start;
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
+    font-size: var(--text-body-sm);
     color: var(--color-ink);
     text-decoration-color: var(--color-accent);
     text-underline-offset: 4px;
@@ -522,10 +495,7 @@ const other = p.slug === 'design-systems'
   }
   .sv-step-name {
     margin-top: var(--spacing-xs);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: var(--text-body-sm);
   }
   .sv-step-t {
     font-size: var(--text-body-sm);
@@ -575,7 +545,7 @@ const other = p.slug === 'design-systems'
   }
   .sv-card-name {
     font-family: var(--font-display);
-    font-size: var(--text-h3-card);
+    font-size: var(--text-h4);
     line-height: 1.2;
   }
   .sv-card-st {
@@ -586,8 +556,7 @@ const other = p.slug === 'design-systems'
   }
   .sv-card-go {
     margin-top: var(--spacing-xs);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
+    font-size: var(--text-body-sm);
     color: var(--color-accent);
   }
   .sv-card--other {

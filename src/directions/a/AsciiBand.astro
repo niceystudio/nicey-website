@@ -4,11 +4,8 @@
  *   drift   the values a drifted product really carries, flowing in (dim, unordered)
  *   system  the token names they collapse into (real QBench V2 tokens), on the accent block
  *   agents  what a coding agent reads from them, and that it reads them fine
- * It follows the site's own tokens (24 Nov): the block reads --color-accent, so
- * the floating "Change the style" switcher (src/components/ui/TokenSwitcher.astro) re-colours this band with the rest
- * of the site. On each change the agents re-read every row and report "synced". (The scale column of mini screens was
- * removed 25 Nov: the whole site now shows the change.)
- * The band is decorative (aria-hidden); the switcher says in words what changed. Reduced motion: no scrolling.
+ * It follows the site's own tokens (24 Nov): the block reads --color-accent.
+ * The band is decorative (aria-hidden). Reduced motion: no scrolling.
  */
 const drift = ['purple-2', 'purpleLight2', 'brand/purple/30', 'col-7', 'violet-final', '#6b5fbe', '#7266c4', '#665ab8'];
 const tokens = [
@@ -57,7 +54,7 @@ const data = Array.from({ length: ROWS }, (_, i) => {
 <section class="ab" aria-hidden="true" data-ab>
   <div class="ab-stage a-grain">
     <div class="ab-labels">
-      <span>drift</span><span>system</span><span>agents</span>
+      <span>Drift</span><span>System</span><span>Agents</span>
     </div>
     <div class="ab-grid">
       <div class="ab-rows">
@@ -106,9 +103,7 @@ const data = Array.from({ length: ROWS }, (_, i) => {
   }
   .ab-labels {
     margin-bottom: var(--spacing-xs);
-    font-size: var(--text-caption-sm);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: var(--text-caption);
     color: var(--color-muted);
   }
   .ab-labels span:first-child {
@@ -117,7 +112,7 @@ const data = Array.from({ length: ROWS }, (_, i) => {
   }
   /* the middle label sits over the block: same 38ch box as the block, in the band's own mono size */
   .ab-labels span:nth-child(2) {
-    width: calc(38ch * 15 / 11);
+    width: calc(38ch * 15 / 13);
     padding-left: 0.5ch;
   }
   .ab-labels span:nth-child(3) {
@@ -154,10 +149,6 @@ const data = Array.from({ length: ROWS }, (_, i) => {
   }
   .ab-ok {
     color: var(--color-ink);
-    transition: color 200ms var(--ease-out);
-  }
-  .ab-ok.is-synced {
-    color: var(--ab-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -172,25 +163,22 @@ const data = Array.from({ length: ROWS }, (_, i) => {
       font-size: var(--text-caption);
     }
     .ab-labels span:nth-child(2) {
-      width: calc(38ch * 12 / 11);
+      width: 38ch;
     }
   }
 </style>
 
 <script>
-  import { CHANGE_EVENT } from '../../data/token-presets';
   document.querySelectorAll<HTMLElement>('[data-ab]').forEach((band) => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const rows = Array.from(band.querySelectorAll<HTMLElement>('.ab-row')).map((row) => ({
       l: row.querySelector<HTMLElement>('[data-l]')!,
       r: row.querySelector<HTMLElement>('[data-r]')!,
       b: row.querySelector<HTMLElement>('[data-b]')!,
-      ok: row.querySelector<HTMLElement>('[data-ok]')!,
       speed: Number(row.dataset.speed) || 1,
     }));
     let tick = 0;
     let reading = 0;
-    let sweep = -1; // row the post-change sweep is on; -1 when idle
     let timer = 0;
 
     const setReading = (i: number) => {
@@ -209,30 +197,8 @@ const data = Array.from({ length: ROWS }, (_, i) => {
         const r = x.r.textContent ?? '';
         x.r.textContent = r.slice(-1) + r.slice(0, -1);
       });
-      if (sweep >= 0) {
-        // after a change the agents re-read every row, fast, and each one comes back synced
-        if (tick % 2 === 0) {
-          setReading(sweep);
-          rows[sweep].ok.textContent = 'synced';
-          rows[sweep].ok.classList.add('is-synced');
-          sweep++;
-          if (sweep === rows.length) {
-            sweep = -1;
-            window.setTimeout(() => rows.forEach((x) => ((x.ok.textContent = 'ok'), x.ok.classList.remove('is-synced'))), 2200);
-          }
-        }
-      } else if (tick % 14 === 0) setReading((reading + 1) % rows.length);
+      if (tick % 14 === 0) setReading((reading + 1) % rows.length);
     };
-
-    // a token changed anywhere on the site: the agents re-read every row
-    window.addEventListener(CHANGE_EVENT, () => {
-      if (reduced) {
-        rows.forEach((x) => ((x.ok.textContent = 'synced'), x.ok.classList.add('is-synced')));
-        window.setTimeout(() => rows.forEach((x) => ((x.ok.textContent = 'ok'), x.ok.classList.remove('is-synced'))), 2200);
-        return;
-      }
-      sweep = 0;
-    });
 
     if (reduced) return;
     new IntersectionObserver((es) => {

@@ -3,6 +3,7 @@
  * The site footer on every page: studio line, navigation, every case study,
  * contact, and the copyright line. Sits below the closing band.
  */
+import Logo from './ui/Logo.astro';
 import { links } from '../data/links';
 import { publishedCaseStudies, caseHref } from '../data/case-studies';
 
@@ -42,11 +43,7 @@ const contact = [
 <footer class="site-foot border-t border-line">
   <div class="container-page site-foot-grid">
     <div class="flex max-w-[36ch] flex-col gap-4">
-      <a
-        href={links.home}
-        class="hit self-start text-[22px] leading-none font-semibold tracking-[-0.04em] text-ink no-underline"
-        >nicey<span class="text-accent">.</span></a
-      >
+      <a href={links.home} class="hit self-start"><Logo name size={40} label="Nicey, home" /></a>
       <p class="m-0 text-body-sm text-pretty text-ink-2">
         Nicey Studio is a design systems studio for legacy products and teams scaling with agents. We turn drifted UI
         into one system of tokens, components and documentation that designers, engineers and coding agents read the

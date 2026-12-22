@@ -1,8 +1,9 @@
 ---
-/** Caption + h2, the opener every section shares. The caption reads like a path (// prefix, .a-path in a.css). */
+/** The opener every section shares: a small label and the h2. */
 interface Props {
   id: string;
-  caption: string;
+  /** leave it out when it would only repeat the heading */
+  caption?: string;
   class?: string;
   headingClass?: string;
 }
@@ -10,6 +11,6 @@ const { id, caption, class: className, headingClass } = Astro.props;
 ---
 
 <div class:list={['flex flex-col gap-3.5', className]}>
-  <span class="caption a-path text-ink-2">{caption}</span>
-  <h2 id={id} class:list={['m-0 text-h2', headingClass]}><span class="h-print"><slot /></span></h2>
+  {caption && <span class="caption text-ink-2">{caption}</span>}
+  <h2 id={id} class:list={['m-0 text-h2', headingClass]}><slot /></h2>
 </div>

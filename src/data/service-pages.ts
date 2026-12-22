@@ -56,7 +56,7 @@ export const designSystemsPage: ServicePage = {
   heroMedia: {
     kind: 'video',
     ratio: '21 / 9',
-    note: 'Hero loop, 12–15 s, no text: a drifted screen (several blues, mixed radii) resolves into the system version as tokens snap into place, then the theme flips light → dark → brand. Pixel-field palette, no UI chrome.',
+    note: 'Hero loop, 12–15 s, no text: a drifted screen (several blues, mixed radii) resolves into the system version as tokens snap into place, then the theme flips light → dark → brand. Brand palette, no UI chrome.',
   },
   index: {
     caption: 'What’s included',
@@ -269,7 +269,7 @@ export const productDesignPage: ServicePage = {
   heroMedia: {
     kind: 'video',
     ratio: '21 / 9',
-    note: 'Hero loop, 15 s: three phone screens from the Everbreed student app (care log, weight saved, milestone) slide in on the pixel field, then a desktop QBench status screen. Use the existing /work/everbreed/*.webm clips; no text overlays.',
+    note: 'Hero loop, 15 s: three phone screens from the Everbreed student app (care log, weight saved, milestone) slide in on the light, then a desktop QBench status screen. Use the existing /work/everbreed/*.webm clips; no text overlays.',
   },
   index: {
     caption: 'What’s included',

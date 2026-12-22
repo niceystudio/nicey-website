@@ -13,8 +13,8 @@ import HowDiagramB from './HowDiagramB.astro';
 <section id="how" aria-labelledby="how-head" class="ho">
   <div class="container-page">
     <div class="ho-intro">
-      <span class="caption a-path text-ink-2">How we work</span>
-      <h2 id="how-head" class="m-0 text-h2"><span class="h-print">From drift to a system that holds.</span></h2>
+      <span class="caption text-ink-2">How we work</span>
+      <h2 id="how-head" class="m-0 text-h2">From drift to a system that holds.</h2>
     </div>
     <HowDiagramB />
     <ol class="ho-steps">
@@ -54,7 +54,7 @@ import HowDiagramB from './HowDiagramB.astro';
     margin: 0;
     padding: var(--spacing-2xs);
     list-style: none;
-    border: 1px solid var(--a-rule);
+    border-radius: var(--radius-panel);
     background: var(--color-surface);
   }
   .ho-step {
@@ -73,8 +73,8 @@ import HowDiagramB from './HowDiagramB.astro';
     margin-bottom: var(--spacing-2xs);
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: 27px;
-    line-height: 1.1;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
   }
   .ho-line {
     font-size: var(--text-body-sm);

@@ -58,8 +58,8 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
             <span class="ep-mono">
               {String(i + 1).padStart(2, '0')} · {s.kicker}
             </span>
-            <h3 class="m-0 text-case-h2 text-balance">{s.title}</h3>
-            <p class="m-0 max-w-[40ch] text-lede text-pretty text-ink-2">{s.text}</p>
+            <h3 class="m-0 text-h2 text-balance">{s.title}</h3>
+            <p class="m-0 max-w-[40ch] text-body-lg text-pretty text-ink-2">{s.text}</p>
             <div class="ep-phone ep-phone--inline">
               <video class="ep-video" muted loop playsinline preload="none" poster={clip(s.id).poster} data-ep-inline>
                 <source src={clip(s.id).src} type="video/webm" />
@@ -94,8 +94,8 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
   <figure class="ep-desk m-0">
     <div class="ep-desk-copy">
       <span class="ep-mono">Desktop · Project Book</span>
-      <h3 class="m-0 text-case-h2 text-balance">The same records, ready for the fair.</h3>
-      <p class="m-0 max-w-[44ch] text-lede text-pretty text-ink-2">
+      <h3 class="m-0 text-h2 text-balance">The same records, ready for the fair.</h3>
+      <p class="m-0 max-w-[44ch] text-body-lg text-pretty text-ink-2">
         Every task a student logs on the phone fills in their Project Book on desktop: care logs, health
         observations and photos, in one place.
       </p>
@@ -128,7 +128,7 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
   }
   .ep-mono {
     font-family: var(--font-mono);
-    font-size: var(--text-caption-sm);
+    font-size: 11px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-ink-2);
@@ -332,7 +332,7 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
     const inline = Array.from(root.querySelectorAll<HTMLVideoElement>('[data-ep-inline]'));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const wide = matchMedia('(min-width: 861px)');
-    // reduced motion: posters only (the Pause motion button was removed 26 Nov — it overlapped "Change the style")
+    // reduced motion: posters only
     const paused = reduced;
 
     const playFromStart = (v: HTMLVideoElement) => {

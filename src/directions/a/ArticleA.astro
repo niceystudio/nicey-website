@@ -44,7 +44,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
     <article class="ar-body">
       <header class="ar-head">
-        <Label variant="section">{a.caption}</Label>
+        <Label variant="caption">{a.caption}</Label>
         <h2 id={`${a.id}-title`} class="ar-title m-0">{a.title}</h2>
         <p class="ar-lede m-0">{a.lede}</p>
         <p class="ar-meta m-0">
@@ -198,7 +198,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     margin-left: -1px;
     padding: 7px 0 7px var(--spacing-sm);
     border-left: 2px solid transparent;
-    font-size: var(--text-label);
+    font-size: var(--text-body-sm);
     line-height: 1.4;
     color: var(--color-ink-2);
     text-decoration: none;
@@ -208,7 +208,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
   .ar-toc-n {
     flex: none;
-    font-family: var(--font-mono);
     font-size: var(--text-caption);
     line-height: 1.7;
     color: var(--color-muted);
@@ -244,14 +243,13 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
   .ar-toc-m-count {
     flex: 1;
-    font-family: var(--font-mono);
     font-size: var(--text-caption);
     color: var(--color-muted);
   }
   .ar-toc-m-ind::before {
     content: '+';
     font-family: var(--font-mono);
-    font-size: var(--text-lede);
+    font-size: var(--text-body-lg);
     color: var(--color-ink-2);
   }
   .ar-toc-m[open] .ar-toc-m-ind::before {
@@ -290,7 +288,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-2xs);
-    font-family: var(--font-mono);
     font-size: var(--text-caption);
     color: var(--color-muted);
   }
@@ -304,22 +301,23 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .ar-h {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: var(--text-title);
-    line-height: var(--text-title--line-height);
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
     letter-spacing: 0;
   }
   .ar-answer {
     padding-left: var(--spacing-sm);
     border-left: 2px solid var(--color-accent);
-    font-size: var(--text-lede);
+    font-size: var(--text-body-lg);
     line-height: 1.55;
     color: var(--color-ink);
   }
   .ar-h3 {
+    font-family: var(--font-display);
+    font-size: var(--text-h4);
+    font-weight: 400;
+    line-height: var(--text-h4--line-height);
     margin-top: var(--spacing-2xs);
-    font-size: var(--text-cta);
-    font-weight: 600;
-    line-height: 1.4;
   }
   .ar-p,
   .ar-list {
@@ -373,7 +371,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .ar-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: var(--text-label);
+    font-size: var(--text-body-sm);
     line-height: 1.5;
   }
   .ar-table caption {
@@ -391,11 +389,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     color: var(--color-ink-2);
   }
   .ar-table thead th {
-    font-family: var(--font-mono);
     font-size: var(--text-caption);
     font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--color-muted);
     background: var(--color-surface);
   }
@@ -443,10 +438,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     .ar-table td::before {
       content: attr(data-label);
       display: block;
-      font-family: var(--font-mono);
       font-size: var(--text-caption);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
       color: var(--color-muted);
     }
     .ar-table :global(code) {

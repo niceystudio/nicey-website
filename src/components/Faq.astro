@@ -46,15 +46,15 @@ const faqs = items;
   class="container-page flex flex-wrap items-start gap-x-[72px] gap-y-10 pb-section"
 >
   <div class="flex flex-[1_1_300px] flex-col gap-3.5">
-    <span class="caption a-path text-ink-2">{caption}</span>
-    <h2 id={`${id}-head`} class="m-0 text-h2"><span class="h-print">{heading}</span></h2>
+    <span class="caption text-ink-2">{caption}</span>
+    <h2 id={`${id}-head`} class="m-0 text-h2">{heading}</h2>
   </div>
   <div class="panel flex min-w-0 flex-[999_1_560px] flex-col">
     {
       faqs.map((f, i) => (
         <details class="faq">
           <summary>
-            <span class="font-mono text-caption font-medium text-muted">
+            <span class="text-body-sm text-muted">
               {String(i + 1).padStart(2, '0')}
             </span>
             <span class="flex-1">{f.q}</span>
@@ -77,10 +77,10 @@ const faqs = items;
     gap: var(--spacing-sm);
     min-height: 76px;
     padding-block: var(--spacing-xs);
-    font-size: var(--text-faq);
-    line-height: var(--text-faq--line-height);
-    letter-spacing: var(--text-faq--letter-spacing);
-    font-weight: 500;
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+    font-family: var(--font-display);
+    font-weight: 400;
   }
   /* the row is the target: let the ring wrap the whole summary */
   .faq summary:focus-visible {
@@ -88,8 +88,7 @@ const faqs = items;
     padding-inline: var(--spacing-md);
   }
   .faq-ind {
-    font-family: var(--font-mono);
-    font-size: var(--text-lede);
+    font-size: var(--text-h3);
     line-height: 1;
     color: var(--color-ink-2);
   }
