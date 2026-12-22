@@ -44,6 +44,24 @@ export const components: Component[] = [
     api: ['id: the h2 id', 'caption: the label, optional. Leave it out when it repeats the heading', 'headingClass: e.g. a max width'],
   },
   {
+    name: 'Card',
+    file: 'src/components/ui/Card.astro',
+    what: 'One thing to pick from a few: a case study, a service, a package. Cards in a grid stretch to one height.',
+    api: ['title, as: the heading and its level (default h3)', 'label: small text above the title', 'href: makes the whole card one link; go: the words at the bottom that say where it leads', 'image: { src, alt, width, height }, cropped to 16:10', "tone: 'plain' | 'accent' (one card to notice in a row)", 'slot: text, a Figure, a List; slot "action": a Button, for a card with its own action instead of href'],
+  },
+  {
+    name: 'Figure',
+    file: 'src/components/ui/Figure.astro',
+    what: 'A number that carries a point: a result, a count, a price. Only real numbers, always with a line that says what they are.',
+    api: ['value; unit: small text after it', "size: 'lg' for a row of results | 'sm' inside a card or beside text", 'slot: one short line, links allowed'],
+  },
+  {
+    name: 'List',
+    file: 'src/components/ui/List.astro',
+    what: 'What is in, and what is not. Short lines, one idea each, named by a Label above.',
+    api: ['items: string[]', "kind: 'in' (tick) | 'out' (cross)", "size: 'md' | 'sm' inside cards"],
+  },
+  {
     name: 'Terminal',
     file: 'src/components/ui/Terminal.astro',
     what: 'The dark window: three pixel lights, optional tabs and file name, a body in mono.',

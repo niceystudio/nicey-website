@@ -17,6 +17,11 @@ import Tabs from '../components/ui/Tabs.astro';
 import Logo from '../components/ui/Logo.astro';
 import Light from '../components/ui/Light.astro';
 import Ground from '../components/ui/Ground.astro';
+import Card from '../components/ui/Card.astro';
+import Figure from '../components/ui/Figure.astro';
+import List from '../components/ui/List.astro';
+import { designSystemsPage } from '../data/service-pages';
+import { publishedCaseStudies, caseHref } from '../data/case-studies';
 import { RULES } from '../data/brand-rules';
 import { byGroup, colorFamilies, tokens } from '../lib/design-tokens';
 import { components, usedIn } from '../lib/design-components';
@@ -31,6 +36,15 @@ const shadows = byGroup('shadow');
 const ease = byGroup('ease');
 const file = (name: string) => components.find((c) => c.name === name)?.file;
 const use = Object.fromEntries(components.map((c) => [c.name, usedIn(c)]));
+const usedLine = (n: string) => (use[n].length ? `Used in ${use[n].length} files: ${use[n].join(' · ')}` : 'Not on a page yet');
+// real content for the examples
+const covers: Record<string, string> = {
+  'qbench-design-system': '/work/qbench/doc-cover.webp',
+  'qbench-status-workflows': '/work/qbench/status/01-draw.webp',
+  everbreed: '/work/everbreed/doc-cover.webp',
+};
+const cases = publishedCaseStudies.filter((c) => covers[c.slug]).slice(0, 3);
+const audit = designSystemsPage.offers.find((o) => o.id === 'free-audit-to-start')!;
 const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
 ---
 
@@ -276,6 +290,63 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
             <SectionHead id="br-demo-head" caption="Section caption">A section heading.</SectionHead>
           </div>
           <p class="m-0 br-used">Used in {use.SectionHead.length} files: {use.SectionHead.join(' · ')}</p>
+        </article>
+
+        <article class="br-comp">
+          <header class="br-comp-head">
+            <h3 class="m-0 br-h3">Card</h3>
+            <code class="br-val">{file('Card')}</code>
+          </header>
+          <div class="br-sheet br-grid3">
+            {cases.map((c) => (
+              <Card as="h4" title={c.linkName} label={c.kicker} href={caseHref(c.slug)} go="Read the case study" image={{ src: covers[c.slug], width: 1600, height: 1000 }}>
+                <p>{c.statement}</p>
+              </Card>
+            ))}
+          </div>
+          <div class="br-sheet br-grid2">
+            <Card as="h4" title="You know what drifted and what to fix first." label="Free audit" tone="accent">
+              <Figure value="Free" size="sm">One week. We never edit your file.</Figure>
+              <List items={audit.youGet} size="sm" />
+              <Button slot="action" href="/#audit">Get a free audit</Button>
+            </Card>
+            <div class="br-pair">
+              <Card as="h4" title="Design systems" label="Service" href="/design-systems" go="See the service">
+                <p>Audit, tokens, components and AI-ready documentation.</p>
+              </Card>
+              <Card as="h4" title="Product design" label="Service" href="/product-design" go="See the service">
+                <p>Complex workflows designed on the system, with AI in the loop.</p>
+              </Card>
+            </div>
+          </div>
+          <p class="m-0 caption text-ink-2">With href the whole card is one link. With a button it is not. One accent card in a row at most.</p>
+          <p class="m-0 br-used">{usedLine('Card')}</p>
+        </article>
+
+        <article class="br-comp">
+          <header class="br-comp-head">
+            <h3 class="m-0 br-h3">Figure</h3>
+            <code class="br-val">{file('Figure')}</code>
+          </header>
+          <div class="br-sheet br-grid4">
+            {designSystemsPage.numbers!.items.map((n) => <Figure value={n.value}>{n.label}</Figure>)}
+          </div>
+          <div class="br-sheet br-grid4">
+            <Figure value="Free" size="sm">Inside a card, or beside text.</Figure>
+          </div>
+          <p class="m-0 br-used">{usedLine('Figure')}</p>
+        </article>
+
+        <article class="br-comp">
+          <header class="br-comp-head">
+            <h3 class="m-0 br-h3">List</h3>
+            <code class="br-val">{file('List')}</code>
+          </header>
+          <div class="br-sheet br-grid2">
+            <div class="br-stack"><Label as="p">Included</Label><List items={audit.youGet} /></div>
+            <div class="br-stack"><Label as="p">Not included</Label><List kind="out" items={['Changes to your file. We only read it.']} /></div>
+          </div>
+          <p class="m-0 br-used">{usedLine('List')}</p>
         </article>
 
         <article class="br-comp">
@@ -678,6 +749,33 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    gap: var(--spacing-xs);
+  }
+  /* examples on the page's own ground, since these parts bring their own surface */
+  .br-sheet {
+    display: grid;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-code);
+    background: var(--color-page);
+  }
+  .br-grid2 {
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  }
+  .br-grid3 {
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  }
+  .br-grid4 {
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: var(--spacing-lg);
+  }
+  .br-pair {
+    display: grid;
+    gap: var(--spacing-md);
+  }
+  .br-stack {
+    display: flex;
+    flex-direction: column;
     gap: var(--spacing-xs);
   }
   .br-demo--col {

@@ -1,0 +1,137 @@
+---
+/**
+ * One thing to pick from a few: a case study, a service, a package. Put cards in a grid; they stretch to one height.
+ *
+ *   title    the headline of the card, in the headline face
+ *   as       its heading level (default h3)
+ *   label    small text above it: kind of work, package name
+ *   href     makes the whole card a link, with the title as the link text
+ *   go       the words that say where it leads, at the bottom ("Read the case study"). Only with href
+ *   image    a picture on top, cropped to 16:10 from the top left
+ *   tone     plain (light grey) · accent (pale ice), for the one card to notice in a row
+ *   slot     text, a <Figure>, a <List>
+ *   slot "action"   a <Button> at the bottom, when the card has its own action instead of a link
+ */
+interface Props {
+  title: string;
+  as?: 'h2' | 'h3' | 'h4';
+  label?: string;
+  href?: string;
+  go?: string;
+  image?: { src: string; alt?: string; width: number; height: number };
+  tone?: 'plain' | 'accent';
+  class?: string;
+}
+const { title, as: Tag = 'h3', label, href, go, image, tone = 'plain', class: cls } = Astro.props;
+---
+
+<article class:list={['card', `card--${tone}`, href && 'card--link', cls]}>
+  {image && <img class="card-img" src={image.src} alt={image.alt ?? ''} width={image.width} height={image.height} loading="lazy" decoding="async" />}
+  <div class="card-in">
+    {label && <p class="caption-sm m-0 text-ink-2">{label}</p>}
+    <Tag class="card-title m-0 text-h3">{href ? <a href={href}>{title}</a> : title}</Tag>
+    <div class="card-body"><slot /></div>
+    {href && go && <span class="card-go pill pill-quiet" aria-hidden="true">{go}</span>}
+    {Astro.slots.has('action') && <div class="card-action"><slot name="action" /></div>}
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    /* the picture sits inside by the difference between the two corners, so they run parallel */
+    padding: calc(var(--radius-panel) - var(--radius-code));
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    transition: background-color 160ms var(--ease-out);
+  }
+  .card--accent {
+    background: var(--color-sage);
+  }
+  .card-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+    border-radius: var(--radius-code);
+    /* a hairline, so a white screenshot keeps its edge */
+    outline: 1px solid var(--color-image-outline);
+    outline-offset: -1px;
+  }
+  .card-in {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm);
+  }
+  .card-title {
+    text-wrap: balance;
+  }
+  .card-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* the title's link covers the card */
+  .card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .card--link .card-title a::after {
+    border-radius: var(--radius-panel);
+  }
+  .card-title a:focus-visible {
+    outline: none;
+  }
+  .card-title a:focus-visible::after {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    color: var(--color-ink-2);
+  }
+  .card-body:empty {
+    display: none;
+  }
+  .card-body > :global(p) {
+    margin: 0;
+    text-wrap: pretty;
+  }
+  /* a figure needs more air under the title than a sentence does */
+  .card-body > :global(.fig:first-child) {
+    margin-top: var(--spacing-sm);
+  }
+  .card-go {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+  .card-action {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    padding-top: var(--spacing-md);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card--link:hover {
+      background: var(--color-surface-hover);
+    }
+    .card--link.card--accent:hover {
+      background: color-mix(in srgb, var(--color-sage) 92%, var(--color-ink));
+    }
+    .card--link:hover .card-go {
+      text-decoration-color: currentColor;
+    }
+  }
+</style>
