@@ -80,7 +80,7 @@
   --color-term-light: rgb(255 255 255 / 0.22);
 
   /* type */
-  --font-sans: 'Stack Sans Text Variable', 'Stack Sans Text Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', 'Hanken Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
   /* headlines, names, figures. One weight, Regular: size does the work */
   --font-display: 'Stack Sans Headline', 'Stack Sans Headline Fallback', ui-sans-serif, system-ui, sans-serif;
   /* one word in a headline, in italic (.accent-word) */
@@ -88,8 +88,8 @@
   /* code, and only code */
   --font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, monospace;
 
-  /* One scale, ten roles. Headlines: Stack Sans Headline, Regular, tracking 0. Text: Stack Sans Text, slightly tight.
-     A headline sits about three times larger than the text under it, as on the posts in Figma (200 over 60). */
+  /* One scale, ten roles. Headlines: Stack Sans Headline, Regular, tracking 0. Text: Hanken Grotesk,
+     rounder than the headline so paragraphs read softer. A headline sits about three times larger than the text under it, as on the posts in Figma (200 over 60). */
   /* the one headline of a page */
   --text-display: clamp(42px, 7.4vw, 104px);
   --text-display--line-height: 1;
@@ -120,32 +120,32 @@
   --text-h4--letter-spacing: 0em;
   --text-h4--font-weight: 400;
 
-  /* the sentence under a headline. Light, as in Figma */
-  --text-lead: clamp(20px, 1.8vw, 24px);
-  --text-lead--line-height: 1.4;
-  --text-lead--letter-spacing: -0.02em;
-  --text-lead--font-weight: 300;
+  /* the sentence under a headline, a little lighter than the rest */
+  --text-lead: clamp(21px, 1.9vw, 25px);
+  --text-lead--line-height: 1.42;
+  --text-lead--letter-spacing: -0.012em;
+  --text-lead--font-weight: 350;
 
   /* short paragraphs */
-  --text-body-lg: 18px;
+  --text-body-lg: 19px;
   --text-body-lg--line-height: 1.5;
-  --text-body-lg--letter-spacing: -0.01em;
+  --text-body-lg--letter-spacing: -0.003em;
   --text-body-lg--font-weight: 400;
 
   /* everything else */
-  --text-body: 16px;
-  --text-body--line-height: 1.55;
-  --text-body--letter-spacing: -0.01em;
+  --text-body: 17px;
+  --text-body--line-height: 1.6;
+  --text-body--letter-spacing: 0em;
   --text-body--font-weight: 400;
 
   /* labels, navigation, captions */
-  --text-body-sm: 15px;
+  --text-body-sm: 15.5px;
   --text-body-sm--line-height: 1.5;
-  --text-body-sm--letter-spacing: -0.01em;
+  --text-body-sm--letter-spacing: 0em;
   --text-body-sm--font-weight: 400;
 
   /* the smallest text on a page */
-  --text-caption: 13px;
+  --text-caption: 13.5px;
   --text-caption--line-height: 1.45;
   --text-caption--letter-spacing: 0em;
   --text-caption--font-weight: 400;
@@ -228,12 +228,12 @@
 
   /* metric-matched fallbacks so the swap to the web fonts doesn't shift layout */
   @font-face {
-    font-family: 'Stack Sans Text Fallback';
+    font-family: 'Hanken Grotesk Fallback';
     src: local('Arial');
-    ascent-override: 92.05%;
-    descent-override: 27.61%;
+    ascent-override: 98.85%;
+    descent-override: 29.65%;
     line-gap-override: 0%;
-    size-adjust: 108.64%;
+    size-adjust: 101.17%;
   }
   @font-face {
     font-family: 'Stack Sans Headline Fallback';
@@ -661,9 +661,9 @@
     border-radius: var(--radius-pill);
     font-family: var(--font-sans);
     font-size: var(--text-body);
-    font-weight: 500;
+    font-weight: 550;
     line-height: 1.25;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;

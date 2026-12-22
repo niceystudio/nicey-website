@@ -38,7 +38,8 @@ const tiles = Array.from({ length: COLS * ROWS }, (_, i) => {
   return { x: x * STEP + 156, y: y * STEP + 156, ring };
 }).filter((t) => t.ring > 0);
 const turn = (ring: number) => (ring === 1 ? 15 : ring === 2 ? 7 : 0);
-const id = `g${kind}`;
+// unique per use: a page can hold two, and a hidden one must not take the other's gradient with it
+const id = `g${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 <div class:list={['ground', `ground--${kind}`, cls]} aria-hidden="true">

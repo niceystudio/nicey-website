@@ -4,7 +4,7 @@ export const RULES: { title: string; items: string[] }[] = [
     title: 'Type',
     items: [
       'Headlines in Stack Sans Headline Regular, sentence case, tracking 0. Never bold, never all capitals.',
-      'Text in Stack Sans Text. Light for the sentence under a headline, Regular for the rest, Medium for buttons.',
+      'Text in Hanken Grotesk. Slightly lighter for the sentence under a headline, Regular for the rest, Medium for buttons. Never in headlines.',
       'PT Serif italic for one word, once per page at most. It is the brand line’s voice, not a decoration.',
       'Mono is for code. Not for labels, numbers, navigation or buttons.',
       'A small label above a heading only when it adds something the heading does not say.',
