@@ -8,12 +8,15 @@ import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
 import Light from '../../components/ui/Light.astro';
 import Media from '../../components/ui/Media.astro';
+
+const folds = { seed: 83294, softness: 0.5, glow: 0, loop: 20, pulls: [{ x: 1.007, y: 0.387, dx: -0.26, dy: 0.127 }] };
 ---
 
 <section class="ha">
-  {/* the same folds twice: beside the headline there is room for the glow, on narrow screens it goes below the words */}
-  <Light seed={12} slide={-0.25} angle={-10} at={{ x: 1.05, y: 0.55 }} glow={0.6} class="ha-light-wide" />
-  <Light seed={12} slide={-0.25} angle={-10} at={{ x: 1, y: 0.85 }} class="ha-light-narrow" />
+  {/* Goran's folds from /studio/light (83294, glow off, one pull), sharper. Turned so the words get the dark side: once
+      for wide screens, once for narrow ones, where the text fills the width */}
+  <Light {...folds} slide={-0.16} angle={-30} class="ha-light-wide" />
+  <Light {...folds} slide={-0.24} angle={-15} class="ha-light-narrow" />
   <div class="container-page ha-in">
     <h1 class="text-display m-0 max-w-[14ch] text-balance">Designing systems that scale products.</h1>
     <div class="ha-aside">
@@ -42,7 +45,7 @@ import Media from '../../components/ui/Media.astro';
     isolation: isolate;
     overflow: hidden;
     margin-bottom: var(--spacing-lg);
-    padding-top: var(--spacing-3xl);
+    padding-top: calc(80px + var(--spacing-3xl));
     color: var(--color-on-band);
   }
   .ha-in {
@@ -91,13 +94,13 @@ import Media from '../../components/ui/Media.astro';
       display: block;
     }
     .ha {
-      padding-top: var(--spacing-2xl);
+      padding-top: calc(80px + var(--spacing-xl));
     }
   }
   /* on a phone the screen keeps a readable size and runs off the right edge */
   @media (max-width: 639px) {
     .ha {
-      padding-top: var(--spacing-xl);
+      padding-top: calc(80px + var(--spacing-lg));
     }
     .ha :global(.ha-shot) {
       width: 600px;

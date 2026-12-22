@@ -9,8 +9,10 @@ interface Props {
   variant?: 'home' | 'case';
   /** where "home" is: '/' on the site; can be overridden */
   home?: string;
+  /** lies on the light at the top of the page, in white, and scrolls away with it (homepage; SectionBar takes over) */
+  overlay?: boolean;
 }
-const { variant = 'home', home = '/' } = Astro.props;
+const { variant = 'home', home = '/', overlay = false } = Astro.props;
 
 // one menu on every page (Emir, 11 Nov); on other pages the links go back to the homepage sections
 const base = variant === 'case' ? home : '';
@@ -29,9 +31,9 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
 ---
 
 <a href="#main" class="skip-link pill pill-ink pill-sm">Skip to content</a>
-<header class="site-head border-b border-line" data-site-head>
+<header class:list={['site-head', overlay ? 'site-head--overlay' : 'border-b border-line']} data-site-head>
   <nav aria-label="Main" class="head-nav container-page py-4">
-    <a href={home === '/' ? links.home : home} class="hit head-logo"><Logo name size={32} label="Nicey, home" /></a>
+    <a href={home === '/' ? links.home : home} class="hit head-logo"><Logo name tone={overlay ? 'white' : 'auto'} size={32} label="Nicey, home" /></a>
     <!-- desktop: everything on one row -->
     <!-- desktop: links in the middle, Free audit + theme on the right (Emir, 12 Nov) -->
     <div class="head-row head-links text-body-sm">
@@ -100,6 +102,20 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     top: 0;
     z-index: 40;
     background: var(--color-page);
+  }
+  .site-head--overlay {
+    position: absolute;
+    inset-inline: 0;
+    background: none;
+  }
+  /* the row, not the phone menu below it: the menu keeps the page's own colours */
+  .site-head--overlay .head-nav {
+    --color-ink: var(--color-on-band);
+    --color-ink-2: var(--color-on-band);
+    --color-on-ink: var(--color-band);
+    --color-line-strong: color-mix(in srgb, var(--color-on-band) 32%, transparent);
+    --color-surface-hover: color-mix(in srgb, var(--color-on-band) 12%, transparent);
+    --color-focus: var(--color-on-band);
   }
   .head-nav {
     display: grid;

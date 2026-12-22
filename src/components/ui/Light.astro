@@ -8,12 +8,13 @@
  *   slide, angle, softness   as in the tool
  *   glow    0 to 1, the white glow; `at` is its centre as a fraction of the box
  *   loop    seconds for one loop
+ *   pulls   curtain drags from the tool, copied as they are
  *   still   one frame, no motion
  *
  * It draws only while on screen, at 30 frames a second, and holds still under reduced motion. Until it is ready, or
  * without WebGL, a plain gradient in the same colours stands in.
  */
-import { BLUE_FRAME, RAMPS, type Tint } from '../../lib/light-field';
+import { BLUE_FRAME, RAMPS, type Pull, type Tint } from '../../lib/light-field';
 interface Props {
   tint?: Tint;
   seed?: number;
@@ -23,12 +24,13 @@ interface Props {
   glow?: number;
   at?: { x: number; y: number };
   loop?: number;
+  pulls?: Pull[];
   still?: boolean;
   class?: string;
 }
-const { tint = 'blue', seed = 0, slide = 0, angle = 0, softness = 1, glow = 1, at = { x: 0.77, y: 1.14 }, loop = 24, still = false, class: cls } = Astro.props;
+const { tint = 'blue', seed = 0, slide = 0, angle = 0, softness = 1, glow = 1, at = { x: 0.77, y: 1.14 }, loop = 24, pulls = [], still = false, class: cls } = Astro.props;
 const r = RAMPS[tint];
-const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, logo: at, glowOffset: { x: 0, y: 0 } };
+const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, pulls, logo: at, glowOffset: { x: 0, y: 0 } };
 ---
 
 <div

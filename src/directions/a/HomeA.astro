@@ -13,6 +13,8 @@ import './a.css';
 import { SITE } from '../../lib/site';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
+import SectionBar from '../../components/SectionBar.astro';
+import { links } from '../../data/links';
 import ServicesA from './ServicesA.astro';
 import WorkA from './WorkA.astro';
 import ProcessA from './ProcessA.astro';
@@ -39,7 +41,24 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': [articleLd(homeArti
   jsonLd={jsonLd}
 >
   <div class="dir-a">
-    <Header />
+    <Header overlay />
+    <SectionBar
+      sections={[
+        { id: 'services', label: 'Services' },
+        { id: 'packages', label: 'Packages' },
+        { id: 'work', label: 'Work' },
+        { id: 'how', label: 'How we work' },
+        { id: 'audit', label: 'Free audit' },
+        { id: 'faq', label: 'Questions' },
+        { id: 'call', label: 'Book a call' },
+        { id: homeArticle.id, label: 'Field guide' },
+      ]}
+      pages={[
+        { href: links.exploreDesignSystems, label: 'Design systems' },
+        { href: links.exploreProductDesign, label: 'Product design' },
+        { href: '/packages', label: 'Compare packages' },
+      ]}
+    />
     <main id="main" tabindex="-1" data-human>
       <HeroA />
       <SelectedA />
