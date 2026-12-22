@@ -11,7 +11,8 @@
 import type { Article } from '../../data/article-types';
 import { readingMinutes } from '../../data/article-types';
 import Label from '../../components/ui/Label.astro';
-import MediaSlot from '../../components/MediaSlot.astro';
+import Media from '../../components/ui/Media.astro';
+import Table from '../../components/ui/Table.astro';
 
 interface Props {
   article: Article;
@@ -19,7 +20,7 @@ interface Props {
 const { article: a } = Astro.props;
 const minutes = readingMinutes(a);
 const updated = new Date(a.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const num = (i: number) => String(i + 1).padStart(2, '0');
+const num = (i: number) => i + 1;
 ---
 
 <section id={a.id} aria-labelledby={`${a.id}-title`} class="container-page pb-section ar" data-ar>
@@ -103,38 +104,14 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
                   </ul>
                 )
               ) : 'table' in b ? (
-                <div class="ar-table-wrap">
-                  <table class="ar-table" role="table">
-                    {b.table.caption && <caption class="caption-sm">{b.table.caption}</caption>}
-                    <thead role="rowgroup">
-                      <tr role="row">
-                        {b.table.head.map((h) => (
-                          <th scope="col" role="columnheader">{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody role="rowgroup">
-                      {b.table.rows.map((r) => (
-                        <tr role="row">
-                          {r.map((c, k) =>
-                            k === 0 ? (
-                              <th scope="row" role="rowheader" set:html={c} />
-                            ) : (
-                              <td role="cell" data-label={b.table.head[k]} set:html={c} />
-                            ),
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <Table head={b.table.head} rows={b.table.rows} caption={b.table.caption} class="ar-table" />
               ) : 'callout' in b ? (
                 <aside class="ar-callout">
                   <span class="caption-sm ar-callout-k">In short</span>
                   <p class="m-0" set:html={b.callout} />
                 </aside>
               ) : 'media' in b ? (
-                <MediaSlot {...b.media} class="ar-media" />
+                <Media {...b.media} class="ar-media" />
               ) : null,
             )}
           </section>
@@ -145,10 +122,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 </section>
 
 <style>
-  .ar {
-    border-top: 1px solid var(--color-rule);
-    padding-top: var(--spacing-section);
-  }
   .ar-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -227,7 +200,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 
   /* contents, folded (tablet and phone) */
   .ar-toc-m {
-    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-code);
     background: var(--color-surface);
   }
   .ar-toc-m summary {
@@ -275,9 +248,9 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .ar-title {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(32px, 3.6vw, 52px);
-    line-height: 1.06;
-    letter-spacing: -0.01em;
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    text-wrap: balance;
   }
   .ar-lede {
     font-size: var(--text-body-lg);
@@ -306,8 +279,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     letter-spacing: 0;
   }
   .ar-answer {
-    padding-left: var(--spacing-sm);
-    border-left: 2px solid var(--color-accent);
     font-size: var(--text-body-lg);
     line-height: 1.55;
     color: var(--color-ink);
@@ -328,7 +299,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   .ar-list {
     margin: 0;
     padding-left: 1.25em;
-    list-style: square;
+    list-style: disc;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3xs);
@@ -337,7 +308,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     color: var(--color-accent);
   }
   .ar-list--ol {
-    list-style: decimal-leading-zero;
+    list-style: decimal;
     padding-left: 2em;
   }
   .ar-list--ol li::marker {
@@ -357,106 +328,28 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
   .ar-body :global(code) {
     padding: 1px 5px;
+    border-radius: 6px;
     background: var(--color-surface);
-    border: 1px solid var(--color-rule);
     font-family: var(--font-sans);
     font-size: 0.86em;
     color: var(--color-ink);
     overflow-wrap: anywhere;
   }
-  .ar-table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--color-rule);
-  }
-  .ar-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--text-body-sm);
-    line-height: 1.5;
-  }
-  .ar-table caption {
-    padding: var(--spacing-xs) var(--spacing-sm);
-    text-align: left;
-    color: var(--color-muted);
-    border-bottom: 1px solid var(--color-rule);
-  }
-  .ar-table th,
-  .ar-table td {
-    padding: var(--spacing-xs) var(--spacing-sm);
-    text-align: left;
-    vertical-align: top;
-    border-bottom: 1px solid var(--color-rule);
-    color: var(--color-ink-2);
-  }
-  .ar-table thead th {
-    font-size: var(--text-caption);
-    font-weight: 500;
-    color: var(--color-muted);
-    background: var(--color-surface);
-  }
-  .ar-table tbody th {
-    font-weight: 500;
-    color: var(--color-ink);
-  }
-  .ar-table tbody tr:last-child > * {
-    border-bottom: 0;
-  }
-  /* phones (Emir, 28 Nov: three columns were too tight and code names split): each row becomes a small card —
-     the first cell as its title, every other cell under its column name. The roles keep it a table for screen readers. */
-  @media (max-width: 639px) {
-    .ar-table thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-    .ar-table,
-    .ar-table caption,
-    .ar-table tbody,
-    .ar-table tr,
-    .ar-table tbody th,
-    .ar-table td {
-      display: block;
-    }
-    .ar-table tbody tr {
-      padding: var(--spacing-sm);
-      border-bottom: 1px solid var(--color-rule);
-    }
-    .ar-table tbody tr:last-child {
-      border-bottom: 0;
-    }
-    .ar-table tbody th,
-    .ar-table td {
-      padding: 0;
-      border-bottom: 0;
-    }
-    .ar-table td {
-      margin-top: var(--spacing-2xs);
-    }
-    .ar-table td::before {
-      content: attr(data-label);
-      display: block;
-      font-size: var(--text-caption);
-      color: var(--color-muted);
-    }
-    .ar-table :global(code) {
-      overflow-wrap: anywhere;
-    }
+  .ar-body :global(.ar-table) {
+    margin-block: var(--spacing-sm);
   }
   .ar-callout {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2xs);
     padding: var(--spacing-md);
+    border-radius: var(--radius-code);
     background: var(--color-surface);
-    border: 1px solid var(--color-rule);
     font-size: var(--text-body);
     line-height: 1.6;
   }
   .ar-callout-k {
-    color: var(--color-accent);
+    color: var(--color-ink-2);
   }
   .ar-body :global(.ar-media) {
     margin-block: var(--spacing-2xs);

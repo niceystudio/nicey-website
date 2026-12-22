@@ -10,7 +10,9 @@
  * 25 Nov (design system merge): the window is the shared terminal (.term / .term-bar, terminal tokens) and it sits
  * on a brand ground like the other two windows.
  */
-import Ground from '../../components/ui/Ground.astro';
+import Stage from '../../components/ui/Stage.astro';
+import List from '../../components/ui/List.astro';
+import Label from '../../components/ui/Label.astro';
 import CopyPrompt from '../../components/CopyPrompt.astro';
 import { SITE } from '../../lib/site';
 import { aiReadyPrompt, PILLARS } from '../../lib/ai-ready';
@@ -47,18 +49,15 @@ const gets = [
         <h3 class="sc-h m-0">Or let your agent check it first</h3>
       </div>
       <div class="sc-gets">
-        <p class="sc-k m-0">What you'll see</p>
-        <ul>
-          {gets.map((g) => <li><span aria-hidden="true">→</span><span>{g}</span></li>)}
-        </ul>
+        <Label as="p">What you'll see</Label>
+        <List items={gets} size="sm" />
       </div>
       <div class="sc-act">
         <CopyPrompt showFile={false} />
       </div>
     </div>
 
-    <div class="sc-stage">
-      <Ground kind="sky" />
+    <Stage ground="sky">
       <div class="scr term" data-scr={JSON.stringify(script)} data-md-skip>
         <div class="scr-bar term-bar">
           <span class="scr-title"><span class="scr-title-who">your agent · </span>example run</span>
@@ -81,7 +80,7 @@ const gets = [
           <div class="scr-l"><b>→</b> Want to go through these? <a href={links.bookCall}>Book a call with Nicey</a></div>
         </div>
       </div>
-    </div>
+    </Stage>
 </div>
 
 <style>
@@ -125,53 +124,16 @@ const gets = [
     line-height: var(--text-h3--line-height);
     text-wrap: balance;
   }
-  /* same small label as the audit row (.pa-k) */
-  .sc-k {
-    margin-bottom: var(--spacing-xs);
-    font-size: var(--text-body-sm);
-    color: var(--color-muted);
-  }
-  .sc-gets ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .sc-gets {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-  }
-  .sc-gets li {
-    display: flex;
-    gap: var(--spacing-xs);
-    font-size: var(--text-body-sm);
-    line-height: 1.45;
-  }
-  .sc-gets li > span:first-child {
-    color: var(--color-ink-2);
   }
   .sc-act {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-xs);
-  }
-  .sc-stage {
-    overflow: hidden;
-    border-radius: var(--radius-code);
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    padding: var(--spacing-xl);
-    position: relative;
-    isolation: isolate;
-  }
-  .sc-stage > .scr {
-    position: relative;
-    z-index: 1;
-  }
-  @media (max-width: 639px) {
-    .sc-stage {
-      padding: var(--spacing-sm);
-    }
   }
 </style>
 

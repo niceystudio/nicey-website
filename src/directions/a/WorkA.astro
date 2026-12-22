@@ -1,24 +1,18 @@
 ---
-/** Direction A: Work as a terminal listing (ls work/): column heads, row index, one accent bar on hover.
- *  Copy and the hover preview are the live component's. The "signal" figures column and the `ls work/` line were
- *  removed (Emir 19 Nov): the list now reads like an agency index — big name, what we did, preview on hover. */
+/**
+ * Homepage work: one row per client, name on the left, what we did on the right. A row with a case study is a link and
+ * shows a picture beside the cursor on hover; the others say that the case study is on its way.
+ */
 import SectionHead from '../../components/SectionHead.astro';
 import { links } from '../../data/links';
 
 interface Row {
   name: string;
   meta: string;
-  /** null: the case study is a work in progress, so the row isn't a link */
-  href: string | null;
-  /** null keeps the dashed placeholder: the figure isn't collected yet */
-  figure: { value: string; arrow?: boolean } | null;
-  caption: string;
   description: string;
-  /** what the hover preview shows once the blocks have gathered */
-  preview:
-    | { kind: 'img'; src: string; w: number; h: number }
-    | { kind: 'video'; src: string; poster: string; w: number; h: number }
-    | { kind: 'card'; text: string; band: string; w: number; h: number };
+  /** null: the case study is still being made, so the row isn't a link */
+  href: string | null;
+  preview?: { src: string; poster?: string; width: number; height: number };
 }
 
 const rows: Row[] = [
@@ -26,492 +20,234 @@ const rows: Row[] = [
     name: 'QBench',
     meta: 'Design system + product · LIMS',
     href: links.work.qbench,
-    figure: { value: '1,071', arrow: true },
-    caption: 'Outside-library references',
-    preview: { kind: 'img', src: '/work/qbench/product.webp', w: 320, h: 197 },
-    description:
-      'Years of drift, now one token system. Plus a status workflow, shipped as an MVP.',
+    preview: { src: '/work/qbench/product.webp', width: 320, height: 197 },
+    description: 'Years of drift, now one token system. Plus a status workflow, shipped as an MVP.',
   },
   {
     name: 'Everbreed',
     meta: 'Design system + product · Agtech',
     href: links.work.everbreed,
-    figure: { value: '302' },
-    caption: 'Variables made machine-readable',
-    preview: { kind: 'video', src: '/work/everbreed/mobile-care.webm', poster: '/work/everbreed/mobile-care.webp', w: 150, h: 325 },
-    description:
-      'The code config now comes straight from Figma. Plus the student app built on it.',
+    preview: { src: '/work/everbreed/mobile-care.webm', poster: '/work/everbreed/mobile-care.webp', width: 160, height: 347 },
+    description: 'The code config now comes straight from Figma. Plus the student app built on it.',
   },
   {
     name: 'Clerky',
     meta: 'Design system · Legal tech',
     href: null,
-    figure: { value: '0 T1' },
-    caption: 'Defects at the pilot gate',
-    preview: { kind: 'card', text: '0 T1', band: 'butter', w: 260, h: 170 },
-    description:
-      'Tokens and AI docs on every component, tested on a real pilot.',
+    description: 'Tokens and AI docs on every component, tested on a real pilot.',
   },
   {
     name: 'Omnisafe',
     meta: 'Product design · Insurance',
     href: null,
-    figure: { value: '16' },
-    caption: 'Modules tested before build',
-    preview: { kind: 'card', text: '16', band: 'mauve', w: 260, h: 170 },
     description: 'Sixteen modules, tested end to end with real employees before engineering began.',
   },
   {
     name: 'FLYR',
     meta: 'Product design · Hospitality',
     href: null,
-    figure: null,
-    caption: 'One business result',
-    preview: { kind: 'card', text: 'FLYR', band: 'stone', w: 260, h: 170 },
     description: 'Group Quotation MVP shipped, so hotels can see whether a group booking makes money.',
   },
 ];
 ---
 
-<section id="work" aria-labelledby="work-head" class="container-page flex flex-col pb-section wka">
-  <SectionHead id="work-head" caption="Work" class="mb-12">Systems and products we have built</SectionHead>
-  <!-- one container for the column heads and the rows: it owns the rule and the corner radius, so the
-       radius token wraps the whole list (24 Nov) -->
-  <div class="wka-box">
-  <div class="wka-head" aria-hidden="true"><span>Client</span><span>What we did</span><span></span></div>
-  <ul class="panel flex flex-col wka-list">
+<section id="work" aria-labelledby="work-head" class="container-page wk">
+  <SectionHead id="work-head" caption="Work">Systems and products we have built</SectionHead>
+  <ul class="wk-list" role="list">
     {
-      rows.map((r) => (
-        <li id={`work-${r.name.toLowerCase()}`}>
-          {r.href ? (
-            <a href={r.href} class="work-row" data-wp={JSON.stringify({ ...r.preview, name: r.name })}>
-              <span class="flex flex-[1_1_220px] flex-col gap-2.5">
-                <span class="text-h2">{r.name}</span>
+      rows.map((r) => {
+        const Tag = r.href ? 'a' : 'div';
+        return (
+          <li id={`work-${r.name.toLowerCase()}`}>
+            <Tag href={r.href ?? undefined} class:list={['wk-row', r.href && 'wk-row--link']} data-wk={r.preview && r.name}>
+              <span class="wk-who">
+                <span class="wk-name">{r.name}</span>
                 <span class="caption-sm text-ink-2">{r.meta}</span>
               </span>
-              <span class="max-w-[44ch] flex-[1_1_300px] text-body text-pretty text-ink-2">{r.description}</span>
-              <span class="work-arr" aria-hidden="true">→</span>
-            </a>
-          ) : (
-            <div class="work-row is-wip">
-              <span class="flex flex-[1_1_220px] flex-col gap-2.5">
-                <span class="text-h2">{r.name}</span>
-                <span class="caption-sm text-ink-2">{r.meta}</span>
-                <span class="wka-wip"><span class="wka-wip-t">Case study in progress</span><span class="wka-wip-car" aria-hidden="true"></span></span>
+              <span class="wk-what">
+                <span>{r.description}</span>
+                {!r.href && <span class="wk-soon">Case study in progress</span>}
               </span>
-              <span class="max-w-[44ch] flex-[1_1_300px] text-body text-pretty text-ink-2">{r.description}</span>
-              <span aria-hidden="true"></span>
-              <span class="wka-noise" aria-hidden="true"></span>
-            </div>
-          )}
-        </li>
-      ))
+              {r.href && <span class="wk-arr" aria-hidden="true">→</span>}
+            </Tag>
+          </li>
+        );
+      })
     }
   </ul>
-  </div>
-  {/* hover preview: one floating frame for the whole list, follows the cursor */}
-  <div class="wp" data-wp-box aria-hidden="true">
-    <canvas class="wp-canvas" data-wp-canvas></canvas>
-    <div class="wp-frame" data-wp-frame></div>
+  {/* the pictures: one frame that follows the cursor, only with a mouse */}
+  <div class="wk-pre" data-wk-pre aria-hidden="true" data-md-skip>
+    {
+      rows.map((r) => r.preview && (
+        <div class="wk-frame" data-wk-for={r.name} style={`width:${r.preview.width}px`}>
+          {r.preview.poster ? (
+            <video muted loop playsinline preload="none" poster={r.preview.poster} width={r.preview.width} height={r.preview.height}>
+              <source src={r.preview.src} type="video/webm" />
+            </video>
+          ) : (
+            <img src={r.preview.src} alt="" width={r.preview.width} height={r.preview.height} loading="lazy" decoding="async" />
+          )}
+        </div>
+      ))
+    }
   </div>
 </section>
 
 <style>
-  .work-row {
+  .wk {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--spacing-sm) var(--spacing-xl);
-    padding: var(--spacing-lg) var(--spacing-cell);
-    background: var(--color-surface);
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
+  }
+  .wk-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .wk-list > li {
+    border-bottom: 1px solid var(--color-line-strong);
+  }
+  .wk-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: var(--spacing-xs) var(--spacing-lg);
+    padding-block: var(--spacing-lg);
     color: var(--color-ink);
     text-decoration: none;
   }
-  .work-arr {
-    flex: 0 0 auto;
+  .wk-who,
+  .wk-what {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
+    min-width: 0;
+  }
+  .wk-name {
+    font-family: var(--font-display);
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    transition: transform 200ms var(--ease-out);
+  }
+  .wk-what {
+    max-width: 46ch;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .wk-soon {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+  }
+  .wk-arr {
+    justify-self: end;
     font-size: var(--text-h3);
     line-height: 1;
-    color: var(--color-ink);
+    transition: transform 200ms var(--ease-out);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .work-row:hover {
-      background: var(--color-surface-hover);
-    }
+  .wk-row--link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .work-row {
-      transition: background-color 150ms var(--ease-out);
+    .wk-row--link:hover .wk-name {
+      transform: translateX(var(--spacing-xs));
     }
-    .work-arr {
-      transition: transform 150ms var(--ease-out);
-    }
-    .work-row:hover .work-arr {
+    .wk-row--link:hover .wk-arr {
       transform: translateX(4px);
     }
   }
-  @media (max-width: 479px) {
-    .work-row {
-      padding-block: var(--spacing-lg);
+  @media (max-width: 767px) {
+    .wk-row {
+      grid-template-columns: minmax(0, 1fr) 24px;
+      padding-block: var(--spacing-md);
+    }
+    .wk-what {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .wk-arr {
+      grid-column: 2;
+      grid-row: 1;
     }
   }
-</style>
 
-<style>
-  /* ---- hover preview ---- */
-  .wp {
+  .wk-pre {
     position: fixed;
     top: 0;
     left: 0;
     z-index: 30;
-    width: 600px;
-    height: 640px;
-    margin: -320px 0 0 -300px;
     pointer-events: none;
-    visibility: hidden;
   }
-  .wp.is-on {
-    visibility: visible;
-  }
-  .wp-canvas {
+  .wk-frame {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .wp-frame {
-    position: absolute;
-    top: 50%;
-    left: 50%;
     overflow: hidden;
-    border-radius: 10px;
+    border-radius: var(--radius-code);
+    outline: 1px solid var(--color-image-outline);
+    box-shadow: 0 24px 48px -20px rgb(8 27 48 / 0.35);
     opacity: 0;
+    visibility: hidden;
     transform: translate(-50%, -50%) scale(0.96);
-    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
-    box-shadow: 0 24px 48px -20px rgba(38, 37, 31, 0.35);
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), visibility 0s 160ms;
   }
-  .wp-frame.is-shown {
+  .wk-frame.is-on {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    visibility: visible;
+    transform: translate(-50%, -50%);
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), visibility 0s;
   }
-  /* children are injected by the script, so these rules must be global */
-  .wp-frame :global(img),
-  .wp-frame :global(video) {
+  .wk-frame :is(img, video) {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
   }
-  .wp-frame--phone {
-    border: 6px solid var(--color-band);
-    border-radius: 26px;
-  }
-  .wp-frame :global(.wp-card) {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 100%;
-    color: var(--color-ink);
-    font-size: 64px;
-    font-weight: 500;
-    letter-spacing: -0.05em;
-  }
-  @media (hover: none), (prefers-reduced-motion: reduce) {
-    .wp {
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .wk-pre {
       display: none;
     }
   }
 </style>
 
 <script>
-  // Work hover, in A's own language (Emir 19 Nov: the flying pastel blocks don't belong to this direction):
-  // a square window follows the cursor; inside it an ASCII field flickers for a moment, then the project's preview
-  // prints in from the top in steps — the same "print" as the hero headline — and the glyphs fade under it.
-  const box = document.querySelector<HTMLElement>('[data-wp-box]');
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-wp-canvas]');
-  const frame = document.querySelector<HTMLElement>('[data-wp-frame]');
-  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (box && canvas && frame && fine) {
-    const ctx = canvas.getContext('2d')!;
-    const BW = 600, BH = 640, CW = 9, CH = 14;
-    const GLYPHS = '·:-=+*#%@/\\|<>[]{}01';
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    canvas.width = BW * dpr; canvas.height = BH * dpr;
-    let rect = { x: 0, y: 0, w: 0, h: 0 }, t0 = 0, raf = 0, mode: 'in' | 'out' = 'in';
-    let x = 0, y = 0, tx = 0, ty = 0, active = false, lastSwap = 0;
-    let cells: string[] = [];
-    // colours read once per open, not every frame (20 Nov review)
-    let ink = '', acc = '', last = 0;
-    const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-    const fill = () => { cells = cells.map(() => GLYPHS[(Math.random() * GLYPHS.length) | 0]); };
-    const draw = (now: number) => {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, BW, BH);
-      const el = now - t0;
-      // in: glyphs on at once, hold, then fade as the image prints over them; out: quick fade
-      const alpha = mode === 'in' ? (el < 380 ? 1 : Math.max(0, 1 - (el - 380) / 260)) : Math.max(0, 1 - el / 160);
-      if (alpha <= 0) return mode === 'in' && el < 700;
-      if (now - lastSwap > 55) { fill(); lastSwap = now; }
-      const cols = Math.floor(rect.w / CW);
-      ctx.font = '12px "Geist Mono Variable", ui-monospace, monospace';
-      ctx.textBaseline = 'top';
-      cells.forEach((g, i) => {
-        const cx = rect.x + (i % cols) * CW, cy = rect.y + Math.floor(i / cols) * CH;
-        ctx.globalAlpha = alpha * (i % 7 === 0 ? 1 : 0.55);
-        ctx.fillStyle = i % 11 === 0 ? acc : ink;
-        ctx.fillText(g, cx, cy);
-      });
-      ctx.globalAlpha = 1;
-      return true;
-    };
-    const loop = (now: number) => {
-      // time-based follow: the same speed on 60 Hz and 120 Hz screens
-      const dt = last ? Math.min(64, now - last) : 16.7;
+  const box = document.querySelector<HTMLElement>('[data-wk-pre]');
+  if (box && matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+    let x = 0, y = 0, tx = 0, ty = 0, raf = 0, last = 0, open: HTMLElement | null = null;
+    const move = (now: number) => {
+      // time based, so it follows at the same speed on every screen
+      const k = 1 - Math.pow(0.82, Math.min(64, last ? now - last : 16.7) / 16.7);
       last = now;
-      const k = 1 - Math.pow(1 - 0.18, dt / 16.7);
-      x += (tx - x) * k; y += (ty - y) * k;
+      x += (tx - x) * k;
+      y += (ty - y) * k;
       box.style.transform = `translate(${x}px, ${y}px)`;
-      const busy = reduced ? false : draw(now);
-      if (active || busy || Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5) raf = requestAnimationFrame(loop);
-      else { raf = 0; last = 0; box.classList.remove('is-on'); }
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(move) : 0;
+      if (!raf) last = 0;
     };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
-    let showTimer = 0;
-    const open = (data: any) => {
-      frame.className = 'wp-frame' + (data.kind === 'video' ? ' wp-frame--phone' : '');
-      frame.style.width = data.w + 'px';
-      const media =
-        data.kind === 'img' ? `<img src="${data.src}" alt="">`
-        : data.kind === 'video' ? `<video src="${data.src}" poster="${data.poster}" muted playsinline autoplay loop></video>`
-        : `<div class="wp-card" style="background: var(--color-${data.band})">${data.text}</div>`;
-      frame.innerHTML = `<div class="wpa-bar"><span>${String(data.name).toLowerCase()}</span><span>preview</span></div><div class="wpa-media" style="height:${data.h}px">${media}</div>`;
-      rect = { w: data.w, h: data.h + 26, x: (BW - data.w) / 2, y: (BH - (data.h + 26)) / 2 };
-      const n = Math.floor(rect.w / CW) * Math.floor(rect.h / CH);
-      cells = new Array(n).fill('·'); fill();
-      ink = css('--color-ink-2'); acc = css('--color-accent');
-      mode = 'in'; t0 = performance.now(); active = true;
-      box.classList.add('is-on');
-      clearTimeout(showTimer);
-      showTimer = window.setTimeout(() => frame.classList.add('is-shown'), reduced ? 0 : 260);
-      kick();
+    // beside the cursor, not on the words being read, and inside the window
+    const aim = (e: PointerEvent) => {
+      const h = (open?.offsetHeight ?? 0) / 2 + 16;
+      tx = e.clientX + (e.clientX < innerWidth * 0.6 ? 210 : -210);
+      ty = Math.min(innerHeight - h, Math.max(h, e.clientY));
+      raf ||= requestAnimationFrame(move);
     };
-    const close = () => {
-      clearTimeout(showTimer);
-      frame.classList.remove('is-shown');
-      mode = 'out'; t0 = performance.now(); active = false;
-      kick();
-    };
-    // sit beside the cursor (not on the row being read), and stay inside the window
-    const place = (cx: number, cy: number) => {
-      const side = cx < innerWidth * 0.6 ? 1 : -1;
-      return [Math.min(innerWidth - 120, Math.max(120, cx + side * 210)), Math.min(innerHeight - 140, Math.max(140, cy))];
-    };
-    document.querySelectorAll<HTMLAnchorElement>('[data-wp]').forEach((row) => {
+    document.querySelectorAll<HTMLElement>('[data-wk]').forEach((row) => {
+      const frame = box.querySelector<HTMLElement>(`[data-wk-for="${row.dataset.wk}"]`)!;
+      const clip = frame.querySelector('video');
       row.addEventListener('pointerenter', (e) => {
-        [tx, ty] = place(e.clientX, e.clientY);
-        if (!active) { x = tx; y = ty; }
-        open(JSON.parse(row.dataset.wp!));
+        const first = !open;
+        open = frame;
+        aim(e);
+        if (first) [x, y] = [tx, ty];
+        frame.classList.add('is-on');
+        clip?.play().catch(() => {});
       });
-      row.addEventListener('pointermove', (e) => { [tx, ty] = place(e.clientX, e.clientY); });
-      row.addEventListener('pointerleave', close);
-    });
-    ['/work/qbench/product.webp', '/work/everbreed/mobile-care.webp'].forEach((src) => { const i = new Image(); i.src = src; });
-  }
-</script>
-
-<style is:global>
-  /* A's preview window: square, 1px rule, a title bar; the media prints in from the top in steps */
-  .dir-a .wp-frame {
-    border-radius: 0 !important;
-    border: 1px solid var(--color-ink);
-    background: var(--color-page);
-    transition: opacity 120ms linear !important;
-    transform: translate(-50%, -50%) !important;
-    box-shadow: 6px 6px 0 color-mix(in srgb, var(--color-accent) 70%, transparent) !important;
-  }
-  .dir-a .wpa-bar {
-    display: flex;
-    justify-content: space-between;
-    height: 26px;
-    padding: 0 var(--spacing-xs);
-    align-items: center;
-    border-bottom: 1px solid var(--color-ink);
-    font-family: var(--font-sans);
-    font-size: var(--text-caption);
-    color: var(--color-ink-2);
-  }
-  .dir-a .wpa-bar span:first-child {
-    color: var(--color-ink);
-  }
-  .dir-a .wpa-media {
-    overflow: hidden;
-  }
-  .dir-a .wpa-media img,
-  .dir-a .wpa-media video,
-  .dir-a .wpa-media .wp-card {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 0 !important;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .dir-a .wp-frame.is-shown .wpa-media {
-      animation: wpa-print 420ms steps(8, end) both;
-    }
-  }
-  @keyframes wpa-print {
-    from {
-      clip-path: inset(0 0 100% 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
-</style>
-
-<style>
-  .wka-head,
-  .wka :global(.work-row) {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) 32px;
-    align-items: center !important;
-    gap: var(--spacing-xs) var(--spacing-lg);
-  }
-  .wka-box {
-    overflow: hidden;
-    border: 1px solid var(--a-rule);
-    border-radius: var(--radius-panel);
-  }
-  .wka-head {
-    padding: var(--spacing-xs) var(--spacing-lg);
-    font-size: var(--text-caption);
-    color: var(--color-muted);
-  }
-  .wka-list {
-    border: 0 !important;
-    border-radius: 0 !important;
-    gap: 0 !important;
-    background: transparent !important;
-  }
-  .wka-list > li + li {
-    border-top: 1px solid var(--a-rule);
-  }
-  .wka :global(.work-row) {
-    position: relative;
-    padding: var(--spacing-lg) var(--spacing-lg) !important;
-    background: transparent !important;
-  }
-  .wka :global(.work-row) > :global(span) {
-    flex: none !important;
-    max-width: none !important;
-  }
-  /* no index column: the list isn't a numbered process */
-  .wka :global(.work-row)::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: var(--a-block);
-    transform: scaleY(0);
-    transition: transform 200ms var(--ease-out);
-  }
-  /* work in progress: not a link, so no hover, and a quiet label under the meta line */
-  .wka-wip {
-    font-size: var(--text-caption);
-    color: var(--color-muted);
-  }
-  .wka :global(.work-row.is-wip) .text-h2 {
-    color: var(--color-ink-2);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .wka :global(.work-row.is-wip:hover) {
-      background: transparent !important;
-    }
-    .wka :global(.work-row:hover) {
-      background: var(--color-surface) !important;
-    }
-    .wka :global(.work-row:hover)::before {
-      transform: scaleY(1);
-    }
-  }
-  @media (max-width: 860px) {
-    .wka-head {
-      display: none !important;
-    }
-    .wka :global(.work-row) {
-      grid-template-columns: minmax(0, 1fr) 24px;
-      padding: var(--spacing-md) var(--spacing-xs) !important;
-    }
-    /* name and arrow on the first line, what we did under the name */
-    .wka :global(.work-row) > :global(span:nth-child(2)) {
-      grid-column: 1;
-      grid-row: 2;
-    }
-    .wka :global(.work-row) > :global(span:nth-child(3)) {
-      grid-column: 2;
-      grid-row: 1;
-    }
-  }
-</style>
-<style is:global>
-  .dir-a .wp-frame--phone {
-    border: 1px solid var(--color-ink) !important;
-  }
-  .dir-a .wpa-media .wp-card {
-    display: grid;
-    place-items: center;
-    font-family: var(--font-display);
-    font-weight: 400;
-  }
-</style>
-
-<style is:global>
-  /* Work in progress rows (30 Nov, Emir): the row has no case study yet, so its hover is a different state.
-     Desktop: the label is hidden at rest (visibility keeps its space, no jump); on hover the row fills with a stepped
-     ASCII dither and the label types in with a blinking caret. Touch screens have no hover: the label stays visible. */
-  .wka .work-row.is-wip { overflow: hidden; }
-  .wka .wka-wip { display: inline-flex; align-items: center; }
-  .wka .wka-wip-t { display: inline-block; white-space: nowrap; }
-  .wka .wka-wip-car { display: none; width: 0.6em; height: 1.05em; margin-left: 3px; background: var(--color-accent); }
-  .wka .wka-noise { display: none; }
-  @media (hover: hover) and (pointer: fine) {
-    .wka .work-row.is-wip .wka-wip { visibility: hidden; }
-    .wka .work-row.is-wip:hover .wka-wip { visibility: visible; color: var(--color-ink); }
-    .wka .work-row.is-wip:hover .wka-wip-car { display: inline-block; }
-    .wka .work-row.is-wip:hover::before { transform: scaleY(1) !important; background: var(--color-muted) !important; }
-    .wka .wka-noise {
-      display: block; position: absolute; inset: 0; pointer-events: none; overflow: hidden;
-      font-family: var(--font-mono); font-size: 12px; line-height: 14px; white-space: normal; word-break: break-all; overflow-wrap: anywhere;
-      color: var(--color-ink-2); opacity: 0;
-    }
-    .wka .work-row.is-wip:hover .wka-noise { opacity: 0.16; clip-path: inset(0 0 0 0); }
-  }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .wka .wka-noise { clip-path: inset(0 100% 0 0); transition: opacity 150ms linear, clip-path 420ms steps(10, end); }
-    .wka .work-row.is-wip:hover .wka-wip-t { animation: wka-retype 640ms steps(22, end) both; }
-    .wka .work-row.is-wip:hover .wka-wip-car { animation: wka-car-in 1ms linear 640ms both, wka-blink 1s steps(2, jump-none) 640ms infinite; }
-  }
-  @keyframes wka-retype { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-  @keyframes wka-car-in { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes wka-blink { 50% { opacity: 0.25; } }
-</style>
-
-<script>
-  // fill each work-in-progress row's dither once; re-roll it while the row is hovered
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const GL = '·:-=+*#%@/\\|<>[]{}01';
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.querySelectorAll<HTMLElement>('.wka-noise').forEach((n) => {
-      const roll = () => { let s = ''; for (let i = 0; i < 2400; i++) s += GL[(Math.random() * GL.length) | 0]; n.textContent = s; };
-      roll();
-      if (reduced) return;
-      let t = 0;
-      const row = n.parentElement!;
-      row.addEventListener('pointerenter', () => { clearInterval(t); t = window.setInterval(roll, 90); });
-      row.addEventListener('pointerleave', () => clearInterval(t));
+      row.addEventListener('pointermove', aim);
+      row.addEventListener('pointerleave', () => {
+        if (open === frame) open = null;
+        frame.classList.remove('is-on');
+        clip?.pause();
+      });
     });
   }
 </script>
