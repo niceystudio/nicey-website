@@ -36,7 +36,7 @@ const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, 
   aria-hidden="true"
   data-light={JSON.stringify(params)}
   data-still={still ? '' : undefined}
-  style={`background:linear-gradient(160deg,${r[1]} 10%,${r[4]} 38%,${r[11]} 66%,${r[16]} 100%)`}
+  style={`background:linear-gradient(160deg,${r[1]} 10%,${r[4]} 55%,${r[11]} 82%,${r[16]} 100%)`}
 >
 </div>
 
@@ -63,13 +63,8 @@ const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, 
 
   function start(box: HTMLElement) {
     const p = JSON.parse(box.dataset.light!) as LightParams;
-    let light: ReturnType<typeof createLight>;
-    try {
-      light = createLight();
-    } catch {
-      return; // the gradient stays
-    }
-    const canvas = light.canvas;
+    let light: ReturnType<typeof createLight> | undefined; // made when first seen: a light nobody reaches costs nothing
+    const gradient = box.style.background;
     let visible = false;
     let queued = 0;
     let last = 0;
@@ -82,9 +77,11 @@ const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, 
       const w = Math.max(2, Math.round(box.clientWidth * scale));
       const h = Math.max(2, Math.round(box.clientHeight * scale));
       try {
+        light ??= createLight();
         light.render(p, w, h, moving() ? Math.floor(last / 83) % 97 : 0);
       } catch {
-        canvas.remove();
+        light?.canvas.remove(); // back to the gradient
+        box.style.background = gradient;
         observer.disconnect();
         resize.disconnect();
         visible = false;
@@ -92,7 +89,8 @@ const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, 
       }
       if (!shown) {
         shown = true;
-        box.append(canvas);
+        box.append(light.canvas);
+        box.style.background = 'none'; // or it shows as a thin line at the edge
       }
     }
     function tick(now: number) {

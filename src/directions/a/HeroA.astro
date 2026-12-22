@@ -1,51 +1,63 @@
 ---
 /**
- * Homepage hero: the headline, one sentence, one action, then a screen we designed on the still light.
+ * Homepage hero: the headline, one sentence, one action, on the moving light, with a screen we designed
+ * standing at the bottom. The words sit in the light's dark part, so slide and angle are set to keep it dark there for
+ * the whole loop: check the contrast again when changing them.
  */
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
-import Stage from '../../components/ui/Stage.astro';
+import Light from '../../components/ui/Light.astro';
 import Media from '../../components/ui/Media.astro';
 ---
 
-<section class="ha">
-  <div class="container-page ha-in">
+<section class="ha container-page">
+  <div class="ha-panel">
+    {/* the same folds twice: beside the headline there is room for the glow, on narrow screens it goes below the words */}
+    <Light seed={12} slide={-0.25} angle={-10} at={{ x: 1.05, y: 0.55 }} glow={0.6} class="ha-light-wide" />
+    <Light seed={12} slide={-0.25} angle={-10} at={{ x: 1, y: 0.85 }} class="ha-light-narrow" />
     <h1 class="text-display m-0 max-w-[14ch] text-balance">Designing systems that scale products.</h1>
     <div class="ha-aside">
       <p class="ha-lede m-0">
         We turn years of UI drift into one design system. Your team and its coding agents build on it.
       </p>
-      <div class="ha-ctas">
-        {/* Goran 24 Nov: one action here — Get a free audit is already in the nav */}
-        <Button href={links.bookCall} target="_blank" rel="noopener">Book a call</Button>
-      </div>
+      {/* Goran 24 Nov: one action here — Get a free audit is already in the nav */}
+      <Button variant="on-band" href={links.bookCall} target="_blank" rel="noopener">Book a call</Button>
     </div>
-    <Stage align="bottom" width={1040} class="ha-stage">
-      <Media
-        src="/work/qbench/status/01-draw.webp"
-        alt="QBench, lab software: a status workflow drawn on a canvas, with the rules for one step in a side panel"
-        width={2160}
-        height={1350}
-        ratio="16 / 9"
-        eager
-      />
-    </Stage>
+    <Media
+      src="/work/qbench/status/01-draw.webp"
+      alt="QBench, lab software: a status workflow drawn on a canvas, with the rules for one step in a side panel"
+      width={2160}
+      height={1350}
+      ratio="16 / 9"
+      eager
+      class="ha-shot"
+    />
   </div>
 </section>
 
 <style>
   .ha {
-    position: relative;
-    overflow: hidden;
-    padding-top: var(--spacing-3xl);
+    padding-top: var(--spacing-md);
     padding-bottom: var(--spacing-lg);
   }
-  .ha-in {
+  .ha-panel {
     position: relative;
-    z-index: 1;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-2xl);
+    gap: var(--spacing-lg);
+    overflow: hidden;
+    padding: var(--spacing-2xl) var(--spacing-2xl) 0;
+    border-radius: var(--radius-panel);
+    color: var(--color-on-band);
+  }
+  .ha-panel > :not(:global(.light-bg)) {
+    position: relative;
+    z-index: 1;
+  }
+  /* the page focus ring is too dark to see on the light */
+  .ha-panel :global(a:focus-visible) {
+    outline-color: var(--color-on-band);
   }
   /* under the headline: the lede, then the one action right below it on the same left edge
      (Emir 24 Nov: the button sat too far from the text at the right edge) */
@@ -55,38 +67,45 @@ import Media from '../../components/ui/Media.astro';
     align-items: flex-start;
     gap: var(--spacing-lg);
   }
-  @media (max-width: 1023px) {
-    .ha {
-      padding-top: var(--spacing-2xl);
-    }
-    .ha-in {
-      gap: var(--spacing-xl);
-    }
-  }
   .ha-lede {
     max-width: 44ch;
     font-size: var(--text-lead);
     line-height: var(--text-lead--line-height);
     font-weight: var(--text-lead--font-weight);
     letter-spacing: var(--text-lead--letter-spacing);
-    color: var(--color-ink-2);
     text-wrap: pretty;
   }
-  .ha-ctas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-xs);
+  /* the screen stands on the lower edge and is cut off by it, so its lower corners are square */
+  .ha-panel :global(.ha-shot) {
+    margin-top: var(--spacing-lg);
+  }
+  .ha-panel :global(.ha-shot .media-box) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .ha-panel :global(.ha-light-narrow) {
+    display: none;
+  }
+  @media (max-width: 1023px) {
+    .ha-panel :global(.ha-light-wide) {
+      display: none;
+    }
+    .ha-panel :global(.ha-light-narrow) {
+      display: block;
+    }
+    .ha-panel {
+      padding: var(--spacing-xl) var(--spacing-xl) 0;
+    }
   }
   /* on a phone the screen keeps a readable size and runs off the right edge */
   @media (max-width: 639px) {
-    .ha :global(.ha-stage .stage) {
-      padding-right: 0;
+    .ha {
+      padding-top: var(--spacing-xs);
     }
-    .ha :global(.ha-stage .stage-in) {
-      border-top-right-radius: 0;
+    .ha-panel {
+      padding: var(--spacing-lg) var(--spacing-md) 0;
     }
-    .ha :global(.ha-stage .media) {
+    .ha-panel :global(.ha-shot) {
       width: 600px;
     }
   }
