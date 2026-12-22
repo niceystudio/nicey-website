@@ -3,13 +3,23 @@
  * included/ tree and gives every line its own section, then work, steps, FAQ, the call band and the article.
  * Rendered by src/directions/a/ServiceBodyA.astro; the Markdown twins render the same component.
  *
- * Media are placeholders (MediaSlot) with the asset we suggest for each spot; swap them for real files as they
- * are made. Figures come from the case studies in src/data/case-studies.ts; nothing here is invented.
+ * Pictures are real screens from the case studies; most parts have none on purpose. Figures come from the case studies
+ * in src/data/case-studies.ts; nothing here is invented.
  */
-import type { Article, MediaSpec } from './article-types';
+import type { Article } from './article-types';
 import { designSystemsArticle } from './articles/design-systems';
 import { productDesignArticle } from './articles/product-design';
+import type { Tint } from '../lib/light-field';
 import { steps as zeroDriftSteps } from './zero-drift';
+
+export interface Picture {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  /** first frame, when src is a phone clip */
+  poster?: string;
+}
 
 export interface Offer {
   id: string;
@@ -20,7 +30,7 @@ export interface Offer {
   /** removed 21 Dec (Goran): one line per offer, the depth lives in the article */
   body?: string[];
   youGet: string[];
-  media: MediaSpec[];
+  picture?: Picture;
   proof?: { value: string; caption: string; href?: string; source?: string };
   cta?: { href: string; label: string };
 }
@@ -33,7 +43,9 @@ export interface ServicePage {
   /** hero lines; the last one prints on the accent */
   h1: string[];
   lede: string;
-  heroMedia: MediaSpec;
+  /** the light at the top and at the end */
+  tint: Tint;
+  heroImage: Picture;
   index: { caption: string; heading: string; intro: string };
   offers: Offer[];
   /** big figures with a link to where they were measured */
@@ -54,10 +66,12 @@ export const designSystemsPage: ServicePage = {
   caption: 'Design systems',
   h1: ['Design systems', 'people and agents', 'read the same way.'],
   lede: 'For products with years of drift. We rebuild your system in Figma and code, and write it down so nobody guesses.',
-  heroMedia: {
-    kind: 'video',
-    ratio: '21 / 9',
-    note: 'Hero loop, 12–15 s, no text: a drifted screen (several blues, mixed radii) resolves into the system version as tokens snap into place, then the theme flips light → dark → brand. Brand palette, no UI chrome.',
+  tint: 'blue',
+  heroImage: {
+    src: '/work/qbench/doc-examples-1.webp',
+    alt: 'QBench design system: the examples page for Input, with the component inside a real dialog',
+    width: 2978,
+    height: 1860,
   },
   index: {
     caption: 'What’s included',
@@ -72,14 +86,6 @@ export const designSystemsPage: ServicePage = {
       lede: 'We list every value and component your product really uses, then merge them into one library.',
       youGet: ['A map of where design and code disagree', 'A score per pillar, with examples', 'One library instead of several'],
       cta: { href: '/packages#ai-ready-sprint', label: 'See the package' },
-      media: [
-        {
-          kind: 'screen',
-          ratio: '16 / 10',
-          note: 'The audit report running in the terminal window (same look as the homepage ReportA): pillars filling in one by one with pass / partial / fail and counts. 10 s.',
-        },
-      ],
-      proof: { value: '1,071 → 0', caption: 'references to outside libraries, repointed to the system.', href: '/work/qbench-design-system', source: 'QBench' },
     },
     {
       id: 'token-architecture-and-theming',
@@ -87,19 +93,7 @@ export const designSystemsPage: ServicePage = {
       headline: 'Three layers of tokens. Every theme from one model.',
       lede: 'Light, dark and brand modes come from one source. Components never change.',
       youGet: ['Primitive, semantic and component tokens', 'Light, dark and brand modes', 'A tokens.json export, built into code'],
-      media: [
-        {
-          kind: 'video',
-          ratio: '16 / 9',
-          note: 'One component (a primary button and a text field) shown while the mode switches light → dark → a second brand. Beside it, the alias chain lights up: primitive → semantic → component token.',
-        },
-        {
-          kind: 'photo',
-          ratio: '16 / 9',
-          note: 'Use the existing Figma variables screenshots (/work/qbench/vars-semantic.webp or /work/everbreed/vars-primitives.webp), cropped to the collection list and one mode column.',
-        },
-      ],
-      proof: { value: '99.5%', caption: 'of values bound to a token, across 1,610 component variants.', href: '/work/qbench-design-system', source: 'QBench' },
+      picture: { src: '/work/qbench/vars-semantic.webp', alt: 'QBench variables in Figma: semantic tokens, each pointing at a primitive', width: 1556, height: 1126 },
     },
     {
       id: 'component-library-figma-to-code',
@@ -107,18 +101,7 @@ export const designSystemsPage: ServicePage = {
       headline: 'Every component built once, in Figma and in code.',
       lede: 'Every state drawn, one API across the library, and a map between Figma and code.',
       youGet: ['A Figma library with every state', 'Matching components in your stack', 'A doc page per component'],
-      media: [
-        {
-          kind: 'screen',
-          ratio: '16 / 10',
-          note: 'Side by side: an Input in Figma cycling its states, and the same Input in the browser cycling the same states from code. Same timing on both sides.',
-        },
-        {
-          kind: 'photo',
-          ratio: '16 / 9',
-          note: 'Use the existing QBench documentation sheet (/work/qbench/doc-sheet-1.webp): the Input page with use for / not for and the state grid.',
-        },
-      ],
+      picture: { src: '/work/everbreed/pedigree-cover.webp', alt: 'Everbreed component library: the pedigree card in every size and for each sex', width: 1600, height: 1000 },
       proof: { value: '28', caption: 'components focus with the same ring style.', href: '/work/qbench-design-system', source: 'QBench' },
     },
     {
@@ -127,13 +110,6 @@ export const designSystemsPage: ServicePage = {
       headline: 'Written for the reader that never asks.',
       lede: 'Your designers, engineers and coding agents read the same words.',
       youGet: ['A description on every token and component', 'An agent rules file and allowed components', 'CI checks that catch off-system code'],
-      media: [
-        {
-          kind: 'video',
-          ratio: '16 / 9',
-          note: 'Screen recording: a coding agent is asked for a settings screen, reads the component context files, builds it only from library parts, and the on-system check passes with 0 issues. 25 s, waits sped up.',
-        },
-      ],
       proof: { value: '243', caption: 'components the agent may use, all from the published library.', href: '/work/qbench-design-system', source: 'QBench' },
     },
     {
@@ -143,13 +119,6 @@ export const designSystemsPage: ServicePage = {
       lede: 'We stay on monthly to keep the system current.',
       youGet: ['A monthly drift review with the numbers', 'New components as the roadmap needs them', 'Office hours for your team'],
       cta: { href: '/packages#systems-partner', label: 'See the package' },
-      media: [
-        {
-          kind: 'photo',
-          ratio: '3 / 2',
-          note: 'A monthly review call: the drift numbers chart on a shared screen, the team on the call in small tiles. Warm, real working light; no posed handshake.',
-        },
-      ],
     },
     {
       id: 'free-audit-to-start',
@@ -157,13 +126,6 @@ export const designSystemsPage: ServicePage = {
       headline: 'Start with the free audit.',
       lede: 'Send your Figma file. Free and read-only, we never edit it.',
       youGet: ['A score per pillar', 'Top findings, with examples', 'What to fix first, plus a call'],
-      media: [
-        {
-          kind: 'screen',
-          ratio: '4 / 3',
-          note: 'The finished audit report: the summary table (pillar, result, count, one example) and the three things to fix first. Real layout, anonymised file name.',
-        },
-      ],
       cta: { href: '/#audit', label: 'Get a free audit' },
     },
   ],
@@ -205,10 +167,12 @@ export const productDesignPage: ServicePage = {
   caption: 'Product design',
   h1: ['Product design', 'on the system,', 'with AI in the loop.'],
   lede: 'Complex workflows, designed on your system and prototyped in real code. New screens ship consistent from day one.',
-  heroMedia: {
-    kind: 'video',
-    ratio: '21 / 9',
-    note: 'Hero loop, 15 s: three phone screens from the Everbreed student app (care log, weight saved, milestone) slide in on the light, then a desktop QBench status screen. Use the existing /work/everbreed/*.webm clips; no text overlays.',
+  tint: 'pink',
+  heroImage: {
+    src: '/work/everbreed/desktop-care-top.webp',
+    alt: 'Everbreed student app on desktop: the care and health section of a rabbit project book',
+    width: 2160,
+    height: 1350,
   },
   index: {
     caption: 'What’s included',
@@ -222,18 +186,7 @@ export const productDesignPage: ServicePage = {
       headline: 'Complex workflows, designed on the system.',
       lede: 'Dense data, roles and approvals. Every state designed on your system.',
       youGet: ['Flows and journey maps', 'Screens with every state', 'Prototypes tested with real users'],
-      media: [
-        {
-          kind: 'video',
-          ratio: '9 / 16',
-          note: 'Use the existing Everbreed clip /work/everbreed/mobile-dailycare.webm in a phone frame: the daily care flow end to end.',
-        },
-        {
-          kind: 'photo',
-          ratio: '3 / 2',
-          note: 'A usability session: a participant using the prototype on a laptop, the designer taking notes beside them, the flow map on the wall behind. Faces optional; hands and screen are enough.',
-        },
-      ],
+      picture: { src: '/work/qbench/status/05-sign.webp', alt: 'QBench: the signature step that completes the required actions before a status change', width: 2160, height: 1350 },
     },
     {
       id: 'design-engineering',
@@ -241,19 +194,8 @@ export const productDesignPage: ServicePage = {
       headline: 'Designed in the medium it ships in.',
       lede: 'We prototype and build in your stack, so users get what was designed.',
       youGet: ['Components in your stack, every state tested', 'Interaction and motion, built not described', 'Pairing with your engineers'],
+      picture: { src: '/work/everbreed/mobile-logweight.webm', alt: 'Everbreed student app: logging a rabbit’s weight', width: 786, height: 1704, poster: '/work/everbreed/mobile-logweight.webp' },
       cta: { href: '/packages#ai-feature', label: 'See the package' },
-      media: [
-        {
-          kind: 'screen',
-          ratio: '16 / 10',
-          note: 'Close-up screen recording of an interaction detail built in code: a status change on a QBench record, the row updating, the toast, and undo. Slow enough to read, 10 s.',
-        },
-        {
-          kind: 'photo',
-          ratio: '16 / 9',
-          note: 'Figma and the code editor side by side on one monitor, the same component open in both. Over-the-shoulder, the browser preview visible.',
-        },
-      ],
     },
     {
       id: 'ai-workflows-in-delivery',
@@ -262,18 +204,6 @@ export const productDesignPage: ServicePage = {
       lede: 'Agents connected to Figma and your repo, with a review gate that keeps their work on-system.',
       youGet: ['Agents set up with MCP and context', 'Brief templates and a review gate', 'AI feature patterns as components'],
       cta: { href: '/packages#ai-feature', label: 'See the package' },
-      media: [
-        {
-          kind: 'diagram',
-          ratio: '16 / 9',
-          note: 'The delivery loop as a pixel diagram: brief → agent builds from the design system → on-system check → designer review → ship, with the “fix the model, not the screen” arrow back into the system.',
-        },
-        {
-          kind: 'screen',
-          ratio: '4 / 3',
-          note: 'An AI feature built on the system: a draft streaming into a side panel, citation chips linking to source records, an Approve / Edit bar. Mock data from a lab workflow.',
-        },
-      ],
     },
   ],
   work: { caption: 'Work', heading: 'Products designed on the system.', slugs: ['everbreed', 'qbench-status-workflows'] },

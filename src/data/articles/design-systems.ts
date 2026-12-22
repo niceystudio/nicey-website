@@ -59,14 +59,6 @@ export const designSystemsArticle: Article = {
         {
           p: 'None of this is anyone’s fault. It is what happens when nobody owns the system full time. The fix is not a stricter review; it is a system where the right choice is the easy one, and where drift is measured instead of noticed.',
         },
-        {
-          media: {
-            kind: 'diagram',
-            ratio: '16 / 9',
-            note: 'A “drift map” illustration: one colour traced through Figma styles, variables, CSS and Tailwind config, with its eleven names fanning out, then collapsing into one semantic token. Same pixel style as the How we work diagram.',
-            caption: 'One colour, eleven names: what an audit usually finds first.',
-          },
-        },
       ],
     },
     {
@@ -120,13 +112,6 @@ export const designSystemsArticle: Article = {
             '<strong>Description.</strong> One line of intent, for the designer and the agent.',
           ],
         },
-        {
-          media: {
-            kind: 'screen',
-            ratio: '16 / 10',
-            note: 'Screen recording of the Figma variables panel: click a semantic token, show its scope, code syntax and description, then switch the mode from light to dark and back. 15 s, no cursor jitter.',
-          },
-        },
       ],
     },
     {
@@ -143,14 +128,6 @@ export const designSystemsArticle: Article = {
             '<strong>Tokens only.</strong> No raw fills, strokes, radii or shadows; effects come from styles or variables.',
             '<strong>Use for / not for.</strong> Each documentation page opens with when to use the component and what to use instead.',
           ],
-        },
-        {
-          media: {
-            kind: 'photo',
-            ratio: '16 / 9',
-            note: 'Use the existing QBench Input documentation sheet (/work/qbench/doc-sheet-1.webp) cropped to the “Use for / Not for” header and the state grid.',
-            caption: 'An Input documentation page: when to use it, then every state.',
-          },
         },
       ],
     },

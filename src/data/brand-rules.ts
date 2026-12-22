@@ -15,7 +15,7 @@ export const RULES: { title: string; items: string[] }[] = [
     items: [
       'White pages, navy text. Ice and pink are grounds and marks: on white they are too light for text or controls.',
       'Navy text on ice, pink and pale light. White text on navy and dark light.',
-      'Pink is the smaller voice: an edge, a corner, one panel. It never leads a page.',
+      'Blue leads. Pink light belongs to product design and packages; anywhere else pink is an edge or a corner.',
     ],
   },
   {

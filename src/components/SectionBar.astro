@@ -1,9 +1,10 @@
 ---
 /**
- * The bar that comes in from the top once the page's own navigation has scrolled away (homepage). It names the
+ * The bar that comes in from the top once the page's own navigation has scrolled away with the light (the pages with <Header overlay />). It names the
  * section you are in and opens a menu with every section and the other pages. The same idea as the floating bar on
  * babarogic.com, at the top instead of the bottom.
  */
+import { links } from '../data/links';
 import Button from './ui/Button.astro';
 import Logo from './ui/Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
@@ -11,9 +12,15 @@ import ThemeToggle from './ThemeToggle.astro';
 interface Props {
   /** the sections, by id, in page order */
   sections: { id: string; label: string }[];
-  pages: { href: string; label: string }[];
 }
-const { sections, pages } = Astro.props;
+const { sections } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '');
+const pages = [
+  { href: links.exploreDesignSystems, label: 'Design systems' },
+  { href: links.exploreProductDesign, label: 'Product design' },
+  { href: '/packages', label: 'Compare packages' },
+  ...(path === '' ? [] : [{ href: '/#work', label: 'Our work' }]),
+].filter((p) => p.href !== path);
 ---
 
 <div class="sb" data-section-bar>
@@ -24,7 +31,7 @@ const { sections, pages } = Astro.props;
       <span data-sb-current>Jump to section</span>
       <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
     </button>
-    <Button href="#audit" size="sm">Free audit</Button>
+    <Button href={path === '' ? '#audit' : '/#audit'} size="sm">Free audit</Button>
   </div>
   <nav class="sb-menu" id="section-bar-menu" aria-label="Sections and pages" data-sb-menu>
     <ul>
