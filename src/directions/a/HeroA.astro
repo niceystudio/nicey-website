@@ -10,11 +10,11 @@ import Light from '../../components/ui/Light.astro';
 import Media from '../../components/ui/Media.astro';
 ---
 
-<section class="ha container-page">
-  <div class="ha-panel">
-    {/* the same folds twice: beside the headline there is room for the glow, on narrow screens it goes below the words */}
-    <Light seed={12} slide={-0.25} angle={-10} at={{ x: 1.05, y: 0.55 }} glow={0.6} class="ha-light-wide" />
-    <Light seed={12} slide={-0.25} angle={-10} at={{ x: 1, y: 0.85 }} class="ha-light-narrow" />
+<section class="ha">
+  {/* the same folds twice: beside the headline there is room for the glow, on narrow screens it goes below the words */}
+  <Light seed={12} slide={-0.25} angle={-10} at={{ x: 1.05, y: 0.55 }} glow={0.6} class="ha-light-wide" />
+  <Light seed={12} slide={-0.25} angle={-10} at={{ x: 1, y: 0.85 }} class="ha-light-narrow" />
+  <div class="container-page ha-in">
     <h1 class="text-display m-0 max-w-[14ch] text-balance">Designing systems that scale products.</h1>
     <div class="ha-aside">
       <p class="ha-lede m-0">
@@ -36,27 +36,24 @@ import Media from '../../components/ui/Media.astro';
 </section>
 
 <style>
+  /* edge to edge; the words and the screen keep the page's own column */
   .ha {
-    padding-top: var(--spacing-md);
-    padding-bottom: var(--spacing-lg);
-  }
-  .ha-panel {
     position: relative;
     isolation: isolate;
+    overflow: hidden;
+    margin-bottom: var(--spacing-lg);
+    padding-top: var(--spacing-3xl);
+    color: var(--color-on-band);
+  }
+  .ha-in {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-lg);
-    overflow: hidden;
-    padding: var(--spacing-2xl) var(--spacing-2xl) 0;
-    border-radius: var(--radius-panel);
-    color: var(--color-on-band);
-  }
-  .ha-panel > :not(:global(.light-bg)) {
-    position: relative;
-    z-index: 1;
   }
   /* the page focus ring is too dark to see on the light */
-  .ha-panel :global(a:focus-visible) {
+  .ha :global(a:focus-visible) {
     outline-color: var(--color-on-band);
   }
   /* under the headline: the lede, then the one action right below it on the same left edge
@@ -76,36 +73,33 @@ import Media from '../../components/ui/Media.astro';
     text-wrap: pretty;
   }
   /* the screen stands on the lower edge and is cut off by it, so its lower corners are square */
-  .ha-panel :global(.ha-shot) {
+  .ha :global(.ha-shot) {
     margin-top: var(--spacing-lg);
   }
-  .ha-panel :global(.ha-shot .media-box) {
+  .ha :global(.ha-shot .media-box) {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
-  .ha-panel :global(.ha-light-narrow) {
+  .ha :global(.ha-light-narrow) {
     display: none;
   }
   @media (max-width: 1023px) {
-    .ha-panel :global(.ha-light-wide) {
+    .ha :global(.ha-light-wide) {
       display: none;
     }
-    .ha-panel :global(.ha-light-narrow) {
+    .ha :global(.ha-light-narrow) {
       display: block;
     }
-    .ha-panel {
-      padding: var(--spacing-xl) var(--spacing-xl) 0;
+    .ha {
+      padding-top: var(--spacing-2xl);
     }
   }
   /* on a phone the screen keeps a readable size and runs off the right edge */
   @media (max-width: 639px) {
     .ha {
-      padding-top: var(--spacing-xs);
+      padding-top: var(--spacing-xl);
     }
-    .ha-panel {
-      padding: var(--spacing-lg) var(--spacing-md) 0;
-    }
-    .ha-panel :global(.ha-shot) {
+    .ha :global(.ha-shot) {
       width: 600px;
     }
   }
