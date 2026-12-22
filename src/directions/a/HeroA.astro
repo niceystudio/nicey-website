@@ -1,70 +1,32 @@
 ---
 /**
- * Homepage hero: the headline, one sentence and one action on the page itself. The headline does not animate.
+ * Homepage hero: the headline, one sentence, one action, on the moving light, with a screen we designed at the bottom.
  */
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
+import PageHeroA from './PageHeroA.astro';
 ---
 
-<section class="ha">
-  <div class="container-page ha-in">
-    <h1 class="text-display m-0 max-w-[14ch] text-balance">Designing systems that scale products.</h1>
-    <div class="ha-aside">
-      <p class="ha-lede m-0">
-        Send us your Figma file. You get a score per pillar, the top findings and what to fix first. Free, and we never
-        edit your file.
-      </p>
-      <div class="ha-ctas">
-        {/* Goran 24 Nov: one action here — Get a free audit is already in the nav */}
-        <Button href={links.bookCall} target="_blank" rel="noopener">Book a call</Button>
-      </div>
-    </div>
-  </div>
-</section>
+<div class="hh">
+  <PageHeroA
+    title="Designing systems that scale products."
+    size="display"
+    lede="We turn years of UI drift into one design system. Your team and its coding agents build on it."
+    image={{
+      src: '/work/qbench/status/01-draw.webp',
+      alt: 'QBench, lab software: a status workflow drawn on a canvas, with the rules for one step in a side panel',
+      width: 2160,
+      height: 1350,
+    }}
+  >
+    {/* Goran 24 Nov: one action here — Get a free audit is already in the nav */}
+    <Button variant="on-band" href={links.bookCall} target="_blank" rel="noopener">Book a call</Button>
+  </PageHeroA>
+</div>
 
 <style>
-  .ha {
-    position: relative;
-    overflow: hidden;
-    padding-top: var(--spacing-3xl);
-    padding-bottom: var(--spacing-2xl);
-  }
-  .ha-in {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2xl);
-  }
-  /* under the headline: the lede, then the one action right below it on the same left edge
-     (Emir 24 Nov: the button sat too far from the text at the right edge) */
-  .ha-aside {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-lg);
-  }
-  @media (max-width: 1023px) {
-    .ha {
-      padding-top: var(--spacing-2xl);
-    }
-    .ha-in {
-      gap: var(--spacing-xl);
-    }
-  }
-  .ha-lede {
-    max-width: 44ch;
-    font-size: var(--text-lead);
-    line-height: var(--text-lead--line-height);
-    font-weight: var(--text-lead--font-weight);
-    letter-spacing: var(--text-lead--letter-spacing);
-    color: var(--color-ink-2);
-    text-wrap: pretty;
-  }
-  .ha-ctas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-xs);
+  /* the client logos below bring their own space */
+  .hh {
+    --hero-gap: var(--spacing-lg);
   }
 </style>

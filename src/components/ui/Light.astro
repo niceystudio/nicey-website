@@ -8,12 +8,13 @@
  *   slide, angle, softness   as in the tool
  *   glow    0 to 1, the white glow; `at` is its centre as a fraction of the box
  *   loop    seconds for one loop
+ *   pulls   curtain drags from the tool, copied as they are
  *   still   one frame, no motion
  *
  * It draws only while on screen, at 30 frames a second, and holds still under reduced motion. Until it is ready, or
  * without WebGL, a plain gradient in the same colours stands in.
  */
-import { BLUE_FRAME, RAMPS, type Tint } from '../../lib/light-field';
+import { BLUE_FRAME, RAMPS, type Pull, type Tint } from '../../lib/light-field';
 interface Props {
   tint?: Tint;
   seed?: number;
@@ -23,12 +24,13 @@ interface Props {
   glow?: number;
   at?: { x: number; y: number };
   loop?: number;
+  pulls?: Pull[];
   still?: boolean;
   class?: string;
 }
-const { tint = 'blue', seed = 0, slide = 0, angle = 0, softness = 1, glow = 1, at = { x: 0.77, y: 1.14 }, loop = 24, still = false, class: cls } = Astro.props;
+const { tint = 'blue', seed = 0, slide = 0, angle = 0, softness = 1, glow = 1, at = { x: 0.77, y: 1.14 }, loop = 24, pulls = [], still = false, class: cls } = Astro.props;
 const r = RAMPS[tint];
-const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, logo: at, glowOffset: { x: 0, y: 0 } };
+const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, pulls, logo: at, glowOffset: { x: 0, y: 0 } };
 ---
 
 <div
@@ -36,7 +38,7 @@ const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, 
   aria-hidden="true"
   data-light={JSON.stringify(params)}
   data-still={still ? '' : undefined}
-  style={`background:linear-gradient(160deg,${r[1]} 10%,${r[4]} 38%,${r[11]} 66%,${r[16]} 100%)`}
+  style={`background:linear-gradient(160deg,${r[1]} 10%,${r[4]} 55%,${r[11]} 82%,${r[16]} 100%)`}
 >
 </div>
 
@@ -63,13 +65,8 @@ const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, 
 
   function start(box: HTMLElement) {
     const p = JSON.parse(box.dataset.light!) as LightParams;
-    let light: ReturnType<typeof createLight>;
-    try {
-      light = createLight();
-    } catch {
-      return; // the gradient stays
-    }
-    const canvas = light.canvas;
+    let light: ReturnType<typeof createLight> | undefined; // made when first seen: a light nobody reaches costs nothing
+    const gradient = box.style.background;
     let visible = false;
     let queued = 0;
     let last = 0;
@@ -82,9 +79,11 @@ const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, 
       const w = Math.max(2, Math.round(box.clientWidth * scale));
       const h = Math.max(2, Math.round(box.clientHeight * scale));
       try {
+        light ??= createLight();
         light.render(p, w, h, moving() ? Math.floor(last / 83) % 97 : 0);
       } catch {
-        canvas.remove();
+        light?.canvas.remove(); // back to the gradient
+        box.style.background = gradient;
         observer.disconnect();
         resize.disconnect();
         visible = false;
@@ -92,7 +91,8 @@ const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, 
       }
       if (!shown) {
         shown = true;
-        box.append(canvas);
+        box.append(light.canvas);
+        box.style.background = 'none'; // or it shows as a thin line at the edge
       }
     }
     function tick(now: number) {

@@ -52,14 +52,6 @@ export const productDesignArticle: Article = {
             '<strong>Review.</strong> Automated checks catch raw values and off-system components; people review the decisions.',
           ],
         },
-        {
-          media: {
-            kind: 'video',
-            ratio: '16 / 9',
-            note: 'Screen recording, 30 s: a designer writes a short brief in Claude Code, the agent builds a screen from the design system, the designer corrects one decision in Figma and the agent rebuilds. Speed up the waits; keep the correction at normal speed.',
-            caption: 'The designer sets the rules and makes the calls; the agent does the typing.',
-          },
-        },
       ],
     },
     {
@@ -102,17 +94,10 @@ export const productDesignArticle: Article = {
         {
           p: 'Every pattern above also needs components: a streaming text block, a citation chip, a diff view, an approval bar. They belong in the design system like any other part, with states for loading, partial, failed and done.',
         },
-        {
-          media: {
-            kind: 'screen',
-            ratio: '4 / 3',
-            note: 'UI close-up of an AI feature built on the system: a draft streaming into a panel, citation chips linking to source records, and an Approve / Edit bar at the bottom. Mock data from a lab or care workflow, no lorem ipsum.',
-          },
-        },
       ],
     },
     {
-      id: 'design-engineering',
+      id: 'what-design-engineering-is',
       title: 'Design engineering: when the designer ships code',
       answer:
         'Design engineering is designing in the medium the product ships in. A design engineer prototypes in real code, builds and maintains the components of the design system, and closes the gap between what was designed and what users actually get.',
@@ -146,13 +131,6 @@ export const productDesignArticle: Article = {
             '<strong>Throw it away on purpose.</strong> When the direction is proven, build the production version through the normal gate.',
           ],
           ordered: true,
-        },
-        {
-          media: {
-            kind: 'video',
-            ratio: '9 / 16',
-            note: 'Phone-size prototype clip (like the Everbreed mobile clips): the same flow in three generated variants side by side, then the chosen one with real content. Vertical, 15 s.',
-          },
         },
       ],
     },

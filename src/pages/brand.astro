@@ -96,7 +96,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
         <SectionHead id="br-light">Light and backgrounds</SectionHead>
         <ul class="br-lights">
           <li class="br-wide"><div class="br-light br-light--wide"><Light /></div><p class="m-0 caption"><b>Light.</b> Moves slowly. Hero and closing section only.</p></li>
-          <li><div class="br-light"><Light tint="pink" slide={0.163} at={{ x: 0.77, y: 1 }} still /></div><p class="m-0 caption"><b>Pink light.</b> For one special page or campaign.</p></li>
+          <li><div class="br-light"><Light tint="pink" slide={0.163} at={{ x: 0.77, y: 1 }} still /></div><p class="m-0 caption"><b>Pink light.</b> Product design and packages.</p></li>
           <li><div class="br-light"><Ground kind="bands" tone="dark" /></div><p class="m-0 caption"><b>Bands, dark.</b> Covers and share images, white text.</p></li>
           <li><div class="br-light"><Ground kind="bands" /></div><p class="m-0 caption"><b>Bands, light.</b> Wide panels, navy text.</p></li>
           <li><div class="br-light"><Ground kind="ribbon" /></div><p class="m-0 caption"><b>Ribbon.</b> Behind product shots.</p></li>
@@ -403,7 +403,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
           </header>
           <div class="br-sheet br-grid2">
             <Media src="/work/qbench/product.webp" alt="QBench: a workflow drawn as connected statuses" width={976} height={600} ratio="16 / 10" caption="An image, cropped to 16:10." />
-            <Media {...designSystemsPage.heroMedia} ratio="16 / 10" caption="The place for a file we still have to make. Never on the live site." />
+            <Media kind="video" note="What should go here, in one or two sentences." ratio="16 / 10" caption="The place for a file we still have to make. Never on the live site." />
           </div>
           <p class="m-0 caption text-ink-2">Clips loop while they are on screen and have a pause button.</p>
           <p class="m-0 br-used">{usedLine('Media')}</p>

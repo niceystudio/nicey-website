@@ -1,0 +1,209 @@
+---
+/**
+ * /packages content (Goran, 21 Dec): four packages, how they compare, what is in each, how fixed pricing works, FAQ.
+ * Data: src/data/packages.ts. The Markdown twin (/packages.md) renders this component alone.
+ */
+import { packages, pricingRules, packageFaq } from '../../data/packages';
+import { links } from '../../data/links';
+import Button from '../../components/ui/Button.astro';
+import Card from '../../components/ui/Card.astro';
+import Figure from '../../components/ui/Figure.astro';
+import Label from '../../components/ui/Label.astro';
+import List from '../../components/ui/List.astro';
+import Steps from '../../components/ui/Steps.astro';
+import Table from '../../components/ui/Table.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Faq from '../../components/Faq.astro';
+import PageHeroA from './PageHeroA.astro';
+import BookCallA from './BookCallA.astro';
+
+type P = (typeof packages)[number];
+const price = (p: P) => (p.per ? `${p.priceLabel} per ${p.per}` : p.priceLabel);
+// what you end with is on the cards right above
+const rows: [string, (p: P) => string][] = [
+  ['For', (p) => p.for],
+  ['Time', (p) => p.time],
+  ['Price', price],
+  ['Payment', (p) => p.payment],
+  ['Needs first', (p) => p.needsFirst],
+];
+---
+
+<PageHeroA
+  title={'Fixed scope.\nFixed price.\nFixed date.'}
+  lede="Four ways to work with us. Each one says what you get, how long it takes and what it costs. Most teams start with the free audit."
+  tint="pink"
+>
+  <Button variant="on-band" href={links.startAudit} target="_blank" rel="noopener">Get a free audit<span class="sr-only"> (opens in a new tab)</span></Button>
+  <Button variant="on-band-outline" href={links.bookCall} target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
+</PageHeroA>
+
+<section id="all" class="container-page pk-sec" aria-label="The packages">
+  <ul class="pk-cards" role="list">
+    {packages.map((p) => (
+      <li>
+        <Card title={p.name} as="h2" href={`#${p.id}`} tone={p.id === 'ai-ready-sprint' ? 'accent' : 'plain'}>
+          <p>{p.outcome}</p>
+          <Figure value={p.priceLabel} size="sm" class="pk-price">{p.per ? `per ${p.per}` : p.time}</Figure>
+        </Card>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<section id="compare" class="container-page pk-sec" aria-labelledby="pk-cmp-h">
+  <SectionHead id="pk-cmp-h">Side by side.</SectionHead>
+  <Table head={['', ...packages.map((p) => p.name)]} rows={rows.map(([label, get]) => [label, ...packages.map(get)])} />
+</section>
+
+<div class="container-page pk-details">
+  {packages.map((p) => (
+    <section id={p.id} class="pk-detail" aria-labelledby={`${p.id}-h`}>
+      <div class="pk-side">
+        <h2 id={`${p.id}-h`} class="text-h2 m-0">{p.name}</h2>
+        <p class="pk-out m-0">{p.outcome}</p>
+        <Figure value={p.priceLabel} size="sm">{p.per ? `per ${p.per}` : p.time}</Figure>
+        <Button href={p.cta.href} variant={p.id === 'ai-ready-sprint' ? 'primary' : 'secondary'} target={p.cta.external ? '_blank' : undefined} rel={p.cta.external ? 'noopener' : undefined}>
+          {p.cta.label}{p.cta.external && <span class="sr-only"> (opens in a new tab)</span>}
+        </Button>
+      </div>
+      <div class="pk-main">
+        <div class="pk-cols">
+          <div>
+            <Label as="h3">Included</Label>
+            <List items={p.includes} />
+          </div>
+          <div>
+            <Label as="h3">Not included</Label>
+            <List items={p.notIncluded} kind="out" />
+          </div>
+        </div>
+        {p.timeline && <Steps layout="list" items={p.timeline.map((t) => ({ when: t.when, name: t.what }))} />}
+        {p.proof && (
+          <Figure value={p.proof.value} size="sm">{p.proof.caption} <a href={p.proof.href}>Seen at {p.proof.source}</a></Figure>
+        )}
+        <p class="pk-offers m-0">Read more: {p.offers.map((o, j) => <>{j > 0 && ', '}<a href={o.href}>{o.label}</a></>)}</p>
+      </div>
+    </section>
+  ))}
+</div>
+
+<section id="pricing" class="container-page pk-sec pk-rules" aria-labelledby="pk-rules-h">
+  <SectionHead id="pk-rules-h">{pricingRules.heading}</SectionHead>
+  <div class="pk-rules-in">
+    <p class="text-lead m-0">{pricingRules.answer}</p>
+    <List items={pricingRules.items} />
+  </div>
+</section>
+
+<Faq items={packageFaq} heading="Questions about packages" id="packages-faq" />
+<BookCallA tint="pink" />
+
+<style>
+  .pk-sec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
+  }
+  .pk-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .pk-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .pk-cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--spacing-sm);
+    }
+  }
+  /* prices share one line across the row, however long the text above is */
+  .pk-cards :global(.pk-price) {
+    margin-top: auto;
+    padding-top: var(--spacing-lg);
+  }
+
+  /* ---------- one package: who and how much on the left, what on the right ---------- */
+  .pk-details {
+    padding-bottom: var(--spacing-section);
+  }
+  .pk-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-xl);
+    padding-block: var(--spacing-2xl);
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .pk-side,
+  .pk-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+    min-width: 0;
+  }
+  .pk-main {
+    align-items: stretch;
+    gap: var(--spacing-xl);
+  }
+  .pk-out {
+    max-width: 36ch;
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+    color: var(--color-ink-2);
+  }
+  .pk-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-lg);
+  }
+  .pk-cols > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+  .pk-cols :global(h3) {
+    margin: 0;
+  }
+  @media (min-width: 640px) {
+    .pk-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pk-offers {
+    color: var(--color-ink-2);
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body--line-height);
+  }
+  .pk-offers a {
+    color: var(--color-ink);
+    text-underline-offset: 4px;
+  }
+  .pk-rules-in {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    max-width: 60ch;
+  }
+  @media (min-width: 1024px) {
+    .pk-detail,
+    .pk-rules {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: var(--spacing-3xl);
+    }
+    .pk-side {
+      position: sticky;
+      top: 104px;
+      align-self: start;
+    }
+  }
+</style>

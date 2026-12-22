@@ -17,6 +17,7 @@ export function siteMarkdown(base: URL): string {
     `- [Home](${abs('/index.md')}): the homepage as Markdown: services, how we work, work, FAQ, and a guide to working with a design systems agency`,
     `- [Design systems](${abs('/design-systems.md')}): audit and consolidation, token architecture and theming, component library from Figma to code, AI-ready documentation, monthly partnership; with a field guide to design systems for people and agents`,
     `- [Product design](${abs('/product-design.md')}): product and UX design, design engineering, AI workflows in delivery; with a guide to product design with AI in the loop`,
+    `- [Packages](${abs('/packages.md')}): fixed scope, price and timeline: free audit, AI-ready sprint, AI feature on your system, systems partner`,
     `- [Free audit](${abs('/#audit')}): share your Figma file; get a score per pillar, the top findings, and what to fix first`,
     '',
     '## Design system',
