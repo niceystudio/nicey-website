@@ -3,11 +3,13 @@
  * The top of a page on the moving light, edge to edge, with the navigation lying on it (<Header overlay />).
  * Used by the homepage, the service pages and /packages.
  *
+ *   label    a small line above it: the client and the kind of work, on case studies
  *   title    the h1; a line break in it is kept
  *   size     display on the homepage, h1 where a lot follows
  *   lede     one or two sentences under it
  *   tint     blue (default) or pink
- *   image    a screen that stands on the lower edge; without it the light just ends
+ *   image    a screen that stands on the lower edge; without it the light just ends.
+ *            Cropped to 16 / 9; give it a `ratio` when it is lower than that and has to show whole
  *   slot     the actions, one or two <Button>s (on-band, on-band-outline)
  *
  * The folds are Goran's from /studio/light (83294, glow off, one pull), sharper. They are turned so the words get the
@@ -19,16 +21,19 @@ import Media from '../../components/ui/Media.astro';
 import type { Tint } from '../../lib/light-field';
 
 interface Props {
+  label?: string;
   title: string;
   size?: 'display' | 'h1';
   lede: string;
   tint?: Tint;
-  image?: { src: string; alt: string; width: number; height: number };
+  image?: { src: string; alt: string; width: number; height: number; ratio?: string };
 }
-const { title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
+const { label, title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
 const folds = { tint, seed: 83294, softness: 0.5, glow: 0, loop: 20, pulls: [{ x: 1.007, y: 0.387, dx: -0.26, dy: 0.127 }] };
-// without a screen the words fill most of the height, so the light starts lower
-const turn = image
+// without a screen, or above a low one (`ratio` set), the words fill more of the height, so the light starts lower
+const turn = image?.ratio
+  ? { wide: { slide: -0.4, angle: -45 }, narrow: { slide: -0.48, angle: -15 } }
+  : image
   ? { wide: { slide: -0.16, angle: -30 }, narrow: { slide: -0.36, angle: -15 } }
   : { wide: { slide: -0.5, angle: -45 }, narrow: { slide: -0.7, angle: -15 } };
 ---
@@ -37,12 +42,13 @@ const turn = image
   <Light {...folds} {...turn.wide} class="ha-light-wide" />
   <Light {...folds} {...turn.narrow} class="ha-light-narrow" />
   <div class="container-page ha-in">
+    {label && <p class="ha-label caption m-0">{label}</p>}
     <h1 class:list={['m-0 text-balance whitespace-pre-line', size === 'display' ? 'text-display max-w-[14ch]' : 'text-h1 max-w-[18ch]']}>{title}</h1>
     <div class="ha-aside">
       <p class="ha-lede m-0">{lede}</p>
-      <div class="ha-ctas"><slot /></div>
+      {Astro.slots.has('default') && <div class="ha-ctas"><slot /></div>}
     </div>
-    {image && <Media {...image} ratio="16 / 9" eager class="ha-shot" />}
+    {image && <Media ratio="16 / 9" {...image} eager class="ha-shot" />}
   </div>
 </section>
 
@@ -74,6 +80,9 @@ const turn = image
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-lg);
+  }
+  .ha-label {
+    margin-bottom: calc(-1 * var(--spacing-xs));
   }
   .ha--plain {
     padding-bottom: var(--spacing-3xl);

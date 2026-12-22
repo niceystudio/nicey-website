@@ -1,8 +1,11 @@
 ---
-/** One case study page, in direction A · Select. QBench and Everbreed carry the layout changes from the A review. */
+/** One case study page, in direction A · Select. QBench design system is on the new page (CasePageA); the
+ *  other two still use CaseStudy. */
 import type { GetStaticPaths } from 'astro';
 import '../../directions/a/a.css';
 import '../../directions/a/a-case.css';
+import CasePageA from '../../directions/a/CasePageA.astro';
+import CaseQBenchA from '../../directions/a/CaseQBenchA.astro';
 import CaseStudy from '../../components/case-study/CaseStudy.astro';
 import { publishedCaseStudies, type CaseStudy as Study } from '../../data/case-studies';
 
@@ -17,7 +20,18 @@ const slug = study.slug;
 ---
 
 {slug === 'qbench-design-system' ? (
-  <CaseStudy study={study} direction="a" noFacts namesLook="diff" ctaLook="closing" chaptersA layoutA projectA filmA heroB />
+  <CasePageA
+    study={study}
+    tint="blue"
+    image={{ src: '/work/qbench/product-table.webp', alt: 'QBench design system: an orders table, one of the examples in the documentation', width: 2435, height: 917, ratio: '2435 / 917' }}
+    sections={[
+      { id: 'library', label: 'The library' },
+      { id: 'steps', label: 'What we did' },
+      { id: 'agents', label: 'Agents' },
+    ]}
+  >
+    <CaseQBenchA study={study} />
+  </CasePageA>
 ) : slug === 'qbench-status-workflows' ? (
   <CaseStudy study={study} direction="a" noFacts ctaLook="closing" workFirst togetherA railA projectA filmA heroB />
 ) : slug === 'everbreed' ? (

@@ -1245,6 +1245,14 @@ export const caseStudies: CaseStudy[] = [
   },
 ];
 
+/** the picture each study shows on a card, 1600 × 1000 */
+export const caseCovers: Record<string, string> = {
+  'qbench-design-system': '/work/qbench/doc-cover.webp',
+  'qbench-status-workflows': '/work/qbench/status/01-draw.webp',
+  everbreed: '/work/everbreed/doc-cover.webp',
+};
+/** still has a [note to fill in]: never shown to visitors */
+export const hasGap = (text: string) => /\[[^\]]+\]/.test(text);
 export const caseHref = (slug: string) => `/work/${slug}`;
 
 /** the case studies that have a page (work in progress ones are left out) */
