@@ -21,13 +21,16 @@ export type BandsParams = {
   climb: number;
   /** 1 is the grain of the Figma frames */
   grain: number;
+  /** seconds for one full loop at speed 1 */
   loop: number;
+  /** 1 is the default, 2 is twice as fast. The loop, and a video of it, gets shorter with it */
+  speed: number;
   phase: number;
   /** where each inner edge stands, 0..1 across; empty keeps the arrangement as it is */
   edges: number[];
 };
 
-export const BANDS: BandsParams = { tone: 'light', seed: 0, softness: 1, travel: 1, climb: 1, grain: 1, loop: 28, phase: 0, edges: [] };
+export const BANDS: BandsParams = { tone: 'light', seed: 0, softness: 1, travel: 1, climb: 1, grain: 1, loop: 28, speed: 1, phase: 0, edges: [] };
 
 /** width in Figma px, top colour, bottom colour */
 export type Band = [number, string, string];

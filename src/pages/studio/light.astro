@@ -52,7 +52,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
         </div>
         <label>Glow behind the logo <output></output><input type="range" name="glow" min="0" max="1" step="0.01" /></label>
         <label>Grain <output></output><input type="range" name="grain" min="0" max="4" step="0.1" /></label>
-        <label>Loop, in seconds <output></output><input type="range" name="loop" min="6" max="60" step="1" /></label>
+        <label>Speed <output></output><input type="range" name="speed" min="0.25" max="3" step="0.05" /></label>
       </fieldset>
 
       <fieldset>
@@ -107,6 +107,8 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
     type LightParams,
   } from '../../lib/light-field';
 
+  import { seconds, speedText } from '../../lib/studio';
+
   const KEY = 'nicey-light:last';
   const root = document.getElementById('light')!;
   const canvas = document.getElementById('stage') as HTMLCanvasElement;
@@ -119,7 +121,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
   const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
   // ---- settings: anything pasted or stored is checked against the controls' own limits ----
-  const SLIDERS = ['glow', 'grain', 'loop', 'angle', 'softness', 'slide'] as const;
+  const SLIDERS = ['glow', 'grain', 'speed', 'angle', 'softness', 'slide'] as const;
   const num = (v: unknown, lo: number, hi: number, or: number) =>
     typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or;
   function clean(raw: any): LightParams {
@@ -128,6 +130,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
     for (const k of SLIDERS) d[k] = num(raw[k], Number(f[k].min), Number(f[k].max), d[k]);
     d.seed = Math.round(num(raw.seed, 0, 99999, d.seed));
     d.phase = num(raw.phase, 0, 1, 0);
+    d.loop = num(raw.loop, 6, 60, d.loop); // settings from before there was a speed
     if ([...f.format.options].some((o: HTMLOptionElement) => o.value === `${raw.w}x${raw.h}`)) [d.w, d.h] = [raw.w, raw.h];
     for (const k of ['logo', 'glowOffset'] as const)
       d[k] = { x: num(raw[k]?.x, -1, 1, d[k].x), y: num(raw[k]?.y, -1, 1, d[k].y) };
@@ -187,7 +190,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
     queued = false;
     if (playing && !recording) {
       // a tab coming back from the background carries on, it doesn't jump
-      p.phase = (p.phase + Math.min(now - clock, 100) / 1000 / p.loop) % 1;
+      p.phase = (p.phase + (Math.min(now - clock, 100) / 1000) * (p.speed / p.loop)) % 1;
     }
     clock = now;
     draw();
@@ -215,6 +218,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
     form.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((r) => {
       r.closest('label')!.querySelector('output')!.textContent = String(Math.round(Number(r.value) * 100) / 100);
     });
+    f.speed.closest('label').querySelector('output').textContent = speedText(p);
     root.dataset.tint = p.tint;
     byId('play').textContent = playing ? 'Pause' : 'Play';
     byId('unpull').disabled = recording || !p.pulls.length;
@@ -235,7 +239,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
   });
 
   const startFrom = (frame: LightParams) => {
-    p = { ...clone(frame), w: p.w, h: p.h, loop: p.loop };
+    p = { ...clone(frame), w: p.w, h: p.h, loop: p.loop, speed: p.speed };
     playing = false;
     sync();
     say('This is the Figma frame. Press Play to set it moving.');
@@ -366,7 +370,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
       const blob = await loopVideo(light, shot, job.signal, (done) => say(`Making the video, ${Math.floor(done * 100)}%`));
       if (blob) {
         download(blob, fileName(shot.w, shot.h, 'mp4'));
-        say(`Saved a ${shot.loop} second loop as MP4.`);
+        say(`Saved a ${seconds(shot)} second loop as MP4.`);
       } else say('Video cancelled.');
     } catch (e) {
       say((e as Error).message);

@@ -14,6 +14,7 @@ export type Marks = {
   headline: string;
   headlineSize: number;
   loop: number;
+  speed: number;
   phase: number;
 };
 export const MARKS = { w: 2400, h: 1280, logoOn: true, logoX: 0.12, logoY: 0.87, headline: '', headlineSize: 0.08 };
@@ -40,6 +41,10 @@ type Setup<P extends Marks> = {
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 export const limit = (v: unknown, lo: number, hi: number, or: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or;
+
+/** how long one loop takes, and what the speed slider says */
+export const seconds = (p: { loop: number; speed: number }) => Math.round((p.loop / p.speed) * 10) / 10;
+export const speedText = (p: { loop: number; speed: number }) => `${p.speed}× · ${seconds(p)} s loop`;
 
 const HEADLINE = "'Stack Sans Headline', sans-serif";
 let paths: Record<string, Path2D> | undefined;
@@ -157,6 +162,7 @@ export function openStudio<P extends Marks>(o: Setup<P>): Studio<P> {
       } else if (typeof v === 'string') set(p, c.name, v.slice(0, 160));
     }
     p.phase = limit(raw.phase, 0, 1, 0);
+    p.loop = limit(raw.loop, 6, 60, p.loop); // settings from before there was a speed
     o.clean?.(raw, p);
     return p;
   }
@@ -198,7 +204,7 @@ export function openStudio<P extends Marks>(o: Setup<P>): Studio<P> {
     clock = now;
     const running = playing && loops();
     // a tab coming back from the background carries on, it doesn't jump
-    if (running) p.phase = (p.phase + dt / p.loop) % 1;
+    if (running) p.phase = (p.phase + (dt * p.speed) / p.loop) % 1;
     try {
       const more = paint(ctx, p, running ? Math.floor(now / 83) % 97 : 0, dt, false);
       if (running || more) redraw();
@@ -231,6 +237,8 @@ export function openStudio<P extends Marks>(o: Setup<P>): Studio<P> {
   function update() {
     for (const r of form.querySelectorAll<HTMLInputElement>('input[type=range]'))
       r.closest('label')!.querySelector('output')!.textContent = String(Math.round(Number(r.value) * 1000) / 1000) + (r.dataset.unit ?? '');
+    const speed = form.querySelector('[name=speed]')!.closest('label')!.querySelector('output')!;
+    speed.textContent = loops() ? speedText(p) : `${p.speed}×`;
     root.dataset.tone = o.dark?.(p) ? 'dark' : 'light';
     byId('play').textContent = playing ? 'Pause' : 'Play';
     byId('play').disabled = recording || !loops();
@@ -325,7 +333,7 @@ export function openStudio<P extends Marks>(o: Setup<P>): Studio<P> {
       });
       if (blob) {
         download(blob, fileName(shot.w, shot.h, 'mp4'));
-        say(`Saved a ${shot.loop} second loop as MP4.`);
+        say(`Saved a ${seconds(shot)} second loop as MP4.`);
       } else say('Video cancelled.');
     } catch (e) {
       say((e as Error).message);

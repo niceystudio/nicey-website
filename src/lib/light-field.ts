@@ -30,8 +30,10 @@ export type LightParams = {
   glow: number;
   /** 1 is the grain measured in the Figma image */
   grain: number;
-  /** seconds for one full loop */
+  /** seconds for one full loop at speed 1 */
   loop: number;
+  /** 1 is the default, 2 is twice as fast. The loop, and a video of it, gets shorter with it */
+  speed: number;
   /** where in the loop the picture is, 0..1 */
   phase: number;
   /** centre of the logo, as a fraction of the canvas */
@@ -60,6 +62,7 @@ export const BLUE_FRAME: LightParams = {
   glow: 1,
   grain: 1,
   loop: 20,
+  speed: 1,
   phase: 0,
   logo: { x: 1946 / FRAME.w, y: 973 / FRAME.h },
   glowOffset: { x: -99.3 / UNIT, y: 486 / UNIT },

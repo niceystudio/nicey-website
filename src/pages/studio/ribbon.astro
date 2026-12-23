@@ -28,7 +28,7 @@ import Tool from '../../components/studio/Tool.astro';
   <fieldset>
     <legend>Movement</legend>
     <label>Slide <output></output><input type="range" name="travel" min="0" max="2" step="0.05" /></label>
-    <label>Loop, in seconds <output></output><input type="range" name="loop" min="6" max="60" step="1" /></label>
+    <label>Speed <output></output><input type="range" name="speed" min="0.25" max="3" step="0.05" /></label>
   </fieldset>
 </Tool>
 
@@ -54,7 +54,7 @@ import Tool from '../../components/studio/Tool.astro';
   const { p, canvas } = tool;
 
   document.getElementById('figma')!.onclick = () => {
-    tool.change(() => Object.assign(p, { ...RIBBON, slide: [], loop: p.loop }));
+    tool.change(() => Object.assign(p, { ...RIBBON, slide: [], loop: p.loop, speed: p.speed }));
     tool.play(false);
     tool.say('This is the Figma frame. Press Play to set it moving.');
   };

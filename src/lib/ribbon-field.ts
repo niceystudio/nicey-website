@@ -22,12 +22,15 @@ export type RibbonParams = {
   blur: number;
   /** how far the strips slide; 1 is the default */
   travel: number;
+  /** seconds for one full loop at speed 1 */
   loop: number;
+  /** 1 is the default, 2 is twice as fast. The loop, and a video of it, gets shorter with it */
+  speed: number;
   phase: number;
   /** strips moved by hand, in Figma px across, first strip first */
   slide: number[];
 };
-export const RIBBON: RibbonParams = { count: 2, width: 1, gap: 1, pink: 1, blur: 1, travel: 1, loop: 24, phase: 0, slide: [] };
+export const RIBBON: RibbonParams = { count: 2, width: 1, gap: 1, pink: 1, blur: 1, travel: 1, loop: 24, speed: 1, phase: 0, slide: [] };
 
 /** distance across the diagonal, width, blur; then how it moves: how far, start, how much it widens, start */
 const STRIPS = [

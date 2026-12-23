@@ -53,7 +53,7 @@ function mp4(w: number, h: number, avcC: Uint8Array, colr: number[], samples: { 
 
 /** one closed loop as an MP4. Returns null when `signal` cancels it. */
 export async function loopVideo(
-  p: { w: number; h: number; loop: number; phase: number },
+  p: { w: number; h: number; loop: number; speed: number; phase: number },
   signal: AbortSignal,
   onProgress: (done: number) => void,
   draw: (ctx: CanvasRenderingContext2D, phase: number, frame: number) => void,
@@ -91,7 +91,7 @@ export async function loopVideo(
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d', { alpha: false })!;
-    const total = Math.round(p.loop * FPS);
+    const total = Math.round((p.loop / p.speed) * FPS);
     for (let i = 0; i < total; i++) {
       // a new grain every third frame, as on screen
       draw(ctx, (p.phase + i / total) % 1, Math.floor(i / 3) + 1);

@@ -15,7 +15,7 @@ export function eachBackground(selector: string, start: (box: HTMLElement) => vo
  */
 export function moveInView(
   box: HTMLElement,
-  p: { phase: number; loop: number },
+  p: { phase: number; loop: number; speed: number },
   still: boolean,
   make: () => { canvas: HTMLCanvasElement; render: (w: number, h: number, frame: number) => void },
 ) {
@@ -51,7 +51,7 @@ export function moveInView(
     queued = 0;
     if (!moving()) return;
     if (now - last >= FRAME - 2) {
-      p.phase = (p.phase + Math.min(now - last, 100) / 1000 / p.loop) % 1;
+      p.phase = (p.phase + (Math.min(now - last, 100) / 1000) * (p.speed / p.loop)) % 1;
       last = now;
       draw();
     }

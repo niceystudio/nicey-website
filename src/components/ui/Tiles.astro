@@ -7,6 +7,7 @@
  *   turn     degrees at the mouse, fading out over `reach` tiles
  *   rest     degrees every tile is turned
  *   trail    seconds a tile takes to settle
+ *   speed    1 (default); 2 is twice as fast, with the mouse and on its own
  *   size, gap, corner   the grid, as in the tool
  *   removed  tiles left out, [column, row] from the middle one
  *   at       a spot the tiles stay turned around while no mouse is there
@@ -79,7 +80,7 @@ eachTile(p, TILES_FRAME.w, TILES_FRAME.h, (x, y) => {
       const w = Math.max(2, Math.round(box.clientWidth * k));
       const h = Math.max(2, Math.round(box.clientHeight * k));
       if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
-      if (p.mode === 'loop') p.phase = (p.phase + dt / p.loop) % 1;
+      if (p.mode === 'loop') p.phase = (p.phase + (dt * p.speed) / p.loop) % 1;
       const moving = tiles.draw(ctx!, p, dt, pointer);
       if (box.dataset.live === undefined) {
         box.append(canvas);

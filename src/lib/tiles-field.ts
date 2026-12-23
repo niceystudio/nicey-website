@@ -16,7 +16,7 @@ export type TilesParams = {
   rest: number;
   /** how many tiles away the turning is felt */
   reach: number;
-  /** seconds a tile takes to settle */
+  /** seconds a tile takes to settle, at speed 1 */
   trail: number;
   /** tile and gap in Figma px, in a frame of 4456 × 2088 */
   size: number;
@@ -27,7 +27,11 @@ export type TilesParams = {
   removed: Cell[];
   /** the spot the tiles stay turned around while no mouse is there */
   at: Cell | null;
+  /** seconds for one full loop at speed 1 */
   loop: number;
+  /** 1 is the default, 2 is twice as fast. The loop, and a video of it, gets shorter with it, and the
+      tiles follow the mouse faster */
+  speed: number;
   phase: number;
 };
 
@@ -44,6 +48,7 @@ export const TILES: TilesParams = {
   removed: [],
   at: null,
   loop: 20,
+  speed: 1,
   phase: 0,
 };
 /** the tiles missing in the Figma frame: the middle nine and one lower right */
@@ -128,7 +133,7 @@ export function createTiles(): Tiles {
         let a = angles.get(key) ?? 0;
         // quick to turn, slow to settle: that is the trail
         const time = p.mode === 'loop' ? 0.15 : Math.abs(to) < Math.abs(a) ? p.trail : 0.12;
-        a += (to - a) * (1 - Math.exp(-dt / time));
+        a += (to - a) * (1 - Math.exp((-dt * p.speed) / time));
         if (Math.abs(to - a) < 0.03) a = to;
         else moving = true;
         angles.set(key, a);
