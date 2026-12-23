@@ -1,12 +1,11 @@
 ---
 /**
- * Everbreed "What we built": the Student app, on phone and desktop.
- * Phone clips are real recordings of the coded Student prototype (motion copied from the
- * Figma "Animation" section, Design – Mobile v1.1 1254:222800). Desktop screens are the
- * Student Project Book from Design – Desktop v1.1 (3106:101020, 3119:90454).
- * Desktop: the phone stays pinned and plays the clip of the step being read.
- * Phone width: every step carries its own phone.
+ * The Everbreed student app: six moments, each a real recording of the coded Student prototype (motion copied from the
+ * Figma "Animation" section, Design – Mobile v1.1 1254:222800).
+ * Wide: the moments are a list, the phone beside it plays the one you pick, once. It starts when it scrolls in.
+ * Narrow: a row you swipe, every moment with its own phone.
  */
+import Stage from '../ui/Stage.astro';
 const base = '/work/everbreed';
 const steps = [
   {
@@ -50,274 +49,168 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
 ---
 
 <div class="ep" data-ep>
-  <div class="ep-story">
-    <ol class="ep-steps">
-      {
-        steps.map((s, i) => (
-          <li class="ep-step" data-ep-step={i}>
-            <span class="ep-mono">
-              {String(i + 1).padStart(2, '0')} · {s.kicker}
-            </span>
-            <h3 class="m-0 text-h2 text-balance">{s.title}</h3>
-            <p class="m-0 max-w-[40ch] text-body-lg text-pretty text-ink-2">{s.text}</p>
-            <div class="ep-phone ep-phone--inline">
-              <video class="ep-video" muted loop playsinline preload="none" poster={clip(s.id).poster} data-ep-inline>
-                <source src={clip(s.id).src} type="video/webm" />
-              </video>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
-
-    <div class="ep-stage" aria-hidden="true">
+  <ol class="ep-steps" role="list">
+    {
+      steps.map((s, i) => (
+        <li>
+          <button type="button" class="ep-step" data-ep-step={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="caption text-ink-2">{s.kicker}</span>
+            <span class="ep-title">{s.title}</span>
+            <span class="ep-text">{s.text}</span>
+          </button>
+          <div class="ep-phone ep-phone--inline" aria-hidden="true">
+            <video class="ep-video" muted playsinline preload="none" poster={clip(s.id).poster} width="393" height="852" data-ep-inline>
+              <source src={clip(s.id).src} type="video/webm" />
+            </video>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="ep-stage" aria-hidden="true">
+    <Stage>
       <div class="ep-phone">
         {
           steps.map((s, i) => (
-            <video
-              class="ep-video ep-layer"
-              muted
-              playsinline
-              preload={i === 0 ? 'auto' : 'none'}
-              poster={clip(s.id).poster}
-              data-ep-clip={i}
-              data-on={i === 0 ? '' : undefined}
-            >
+            <video class="ep-video ep-layer" muted playsinline preload="none" poster={clip(s.id).poster} data-ep-clip={i} data-on={i === 0 ? '' : undefined}>
               <source src={clip(s.id).src} type="video/webm" />
             </video>
           ))
         }
       </div>
-    </div>
+    </Stage>
   </div>
-
-  <figure class="ep-desk m-0">
-    <div class="ep-desk-copy">
-      <span class="ep-mono">Desktop · Project Book</span>
-      <h3 class="m-0 text-h2 text-balance">The same records, ready for the fair.</h3>
-      <p class="m-0 max-w-[44ch] text-body-lg text-pretty text-ink-2">
-        Every task a student logs on the phone fills in their Project Book on desktop: care logs, health
-        observations and photos, in one place.
-      </p>
-    </div>
-    <div class="ep-desk-stack" data-stagger>
-      <div class="ep-browser ep-browser--back">
-        <span class="ep-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <img class="img-outline" src={`${base}/desktop-photos.jpg`} width="2160" height="1712" loading="lazy" decoding="async"
-          alt="Everbreed Project Book on desktop, Photos section: photos from completed tasks grouped by care check, grooming, animal ID, fair submission, showmanship practice, feed label and fair results." />
-      </div>
-      <div class="ep-browser ep-browser--front">
-        <span class="ep-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <img class="img-outline" src={`${base}/desktop-care.jpg`} width="2160" height="2045" loading="lazy" decoding="async"
-          alt="Everbreed Project Book on desktop, Care & Health section: weekly care log consistency, grooming notes, health observations and a treatment record." />
-      </div>
-    </div>
-  </figure>
 </div>
 
 <style>
   .ep {
-    /* the pinned phone fits the screen under the sticky header (Emir, 20 Nov: on a MacBook Air it hit the header).
-       Height = width × 852/393, so the width comes from the free height: viewport − header − 2 × 32px. */
-    --head: 80px;
-    --phone-w: clamp(220px, (100svh - var(--head) - 64px) * 393 / 852, 300px);
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 96px;
-  }
-  .ep-mono {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    text-transform: uppercase;
-    color: var(--color-ink-2);
-  }
-
-  /* the story: steps on the left, a pinned phone on the right */
-  .ep-story {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0 64px;
+    --phone-w: 296px;
   }
   .ep-steps {
-    margin: 0;
-    padding: 0;
+    display: flex;
+    gap: var(--spacing-lg);
+    margin: 0 calc(-1 * var(--spacing-gutter, 0px));
+    padding: 0 var(--spacing-gutter, 0px) var(--spacing-sm);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
     list-style: none;
+  }
+  .ep-steps > li {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    width: var(--phone-w);
+    scroll-snap-align: center;
   }
   .ep-step {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 14px;
-    min-height: 72vh;
-    opacity: 0.62; /* was 0.35: inactive steps failed contrast (20 Nov review) */
-    transition: opacity 300ms var(--ease-out);
+    gap: var(--spacing-3xs);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
-  .ep-step.is-on {
-    opacity: 1;
+  .ep-title {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    font-weight: 500;
   }
-  .ep-stage {
-    position: sticky;
-    top: calc(var(--head) + (100svh - var(--head) - ((var(--phone-w) - 20px) * 852 / 393 + 20px)) / 2);
-    align-self: start;
-    display: flex;
-    justify-content: center;
-    margin-top: 10vh;
+  .ep-text {
+    color: var(--color-ink-2);
+    text-wrap: pretty;
   }
-
+  /* the phone keeps its own colours in both themes. The clip is 393 × 852, so nothing is cropped */
   .ep-phone {
     position: relative;
     width: var(--phone-w);
-    /* the screen (inside the 10px padding) has the clip's exact 393 × 852 shape, so nothing is cropped at the sides */
-    height: calc((var(--phone-w) - 20px) * 852 / 393 + 20px);
-    padding: 10px;
-    border-radius: 52px;
-    background: var(--color-band);
-    box-shadow: 0 30px 60px -20px rgba(38, 37, 31, 0.35);
+    height: calc((var(--phone-w) - 16px) * 852 / 393 + 16px);
+    margin-inline: auto;
+    padding: 8px;
+    border-radius: 48px;
+    background: var(--color-navy);
   }
   .ep-video {
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: 42px;
+    border-radius: 40px;
     object-fit: cover;
     background: #f1f3f5;
   }
   .ep-layer {
     position: absolute;
-    inset: 10px;
-    width: calc(100% - 20px);
-    height: calc(100% - 20px);
+    inset: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
     opacity: 0;
     transition: opacity 260ms var(--ease-out);
   }
   .ep-layer[data-on] {
     opacity: 1;
   }
-  .ep-phone--inline {
+  .ep-stage {
     display: none;
   }
 
-  /* desktop screens, layered */
-  .ep-desk {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-    align-items: center;
-    gap: 48px 64px;
-  }
-  .ep-desk-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .ep-desk-stack {
-    position: relative;
-    padding: 0 0 18% 12%;
-  }
-  .ep-browser {
-    overflow: hidden;
-    border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-panel, 14px); /* square in direction A */
-    background: var(--color-surface);
-    box-shadow: 0 30px 60px -24px rgba(38, 37, 31, 0.3);
-  }
-  .ep-browser img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .ep-dots {
-    display: flex;
-    gap: 6px;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .ep-dots i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--color-line-strong);
-  }
-  .ep-browser--back {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 78%;
-    transform: rotate(-2deg);
-    opacity: 0.95;
-  }
-  .ep-browser--front {
-    position: relative;
-    margin-top: 14%;
-    margin-left: auto;
-    width: 82%;
-  }
-  /* once, when the screens scroll in: the back one tilts into place, the front one lands after it */
-  @media (prefers-reduced-motion: no-preference) {
-    .ep-browser {
-      transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); /* was 600ms / 40px (20 Nov review) */
-    }
-    .ep-browser--front {
-      transition-delay: 120ms;
-    }
-    .ep-desk-stack.is-waiting .ep-browser--back {
-      opacity: 0;
-      transform: rotate(0deg) translateY(12px);
-    }
-    .ep-desk-stack.is-waiting .ep-browser--front {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-  }
-
-  @media (max-width: 860px) {
+  @media (min-width: 1024px) {
     .ep {
-      gap: 64px;
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--spacing-2xl);
+      align-items: stretch;
     }
-    .ep-story {
-      grid-template-columns: 1fr;
+    .ep-steps {
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
     }
-    .ep-stage {
-      display: none;
+    .ep-steps > li {
+      flex: 1;
+      width: auto;
+      border-top: 1px solid var(--color-line);
+    }
+    .ep-steps > li:has([aria-pressed='true']) {
+      border-top-color: var(--color-ink);
     }
     .ep-step {
-      min-height: 0;
-      padding-bottom: 56px;
-      opacity: 1;
+      flex: 1;
+      padding-block: var(--spacing-sm);
+      transition: transform 160ms var(--ease-out);
+    }
+    .ep-step:active {
+      transform: scale(var(--scale-press));
+    }
+    .ep-title {
+      color: var(--color-ink-2);
+      transition: color 160ms var(--ease-out);
+    }
+    .ep-step[aria-pressed='true'] .ep-title {
+      color: var(--color-ink);
     }
     .ep-phone--inline {
-      display: block;
-      --phone-w: min(78vw, 300px);
-      align-self: center;
-      margin-top: 12px;
+      display: none;
     }
-    .ep-desk {
-      grid-template-columns: 1fr;
+    .ep-stage {
+      display: flex;
     }
   }
-  /* phones (Emir, 28 Nov: the two screens ran off the right edge): the same two screens, smaller, inside the column */
-  @media (max-width: 639px) {
-    .ep-desk-stack {
-      padding: 0;
-    }
-    .ep-browser--back {
-      width: 72%;
-      transform: rotate(-1.5deg);
-    }
-    .ep-browser--front {
-      width: 78%;
-      margin-top: 22%;
-    }
-    .ep-dots {
-      padding: 6px 8px;
-    }
-    .ep-dots i {
-      width: 6px;
-      height: 6px;
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .ep-step:hover .ep-title {
+      color: var(--color-ink);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ep-step,
     .ep-layer {
       transition: none;
     }
@@ -326,60 +219,40 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-ep]').forEach((root) => {
-    const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-ep-step]'));
+    const steps = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ep-step]'));
     const clips = Array.from(root.querySelectorAll<HTMLVideoElement>('[data-ep-clip]'));
     const inline = Array.from(root.querySelectorAll<HTMLVideoElement>('[data-ep-inline]'));
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const wide = matchMedia('(min-width: 861px)');
-    // reduced motion: posters only
-    const paused = reduced;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wide = matchMedia('(min-width: 1024px)');
 
-    const playFromStart = (v: HTMLVideoElement) => {
-      if (paused) return;
-      if (v.preload === 'none') v.preload = 'auto';
-      try {
-        v.currentTime = 0;
-      } catch {
-        /* not loaded yet */
-      }
+    // a clip plays once and holds its last frame
+    const play = (v: HTMLVideoElement) => {
+      if (v.readyState > 0) v.currentTime = 0;
       v.play().catch(() => {});
     };
-
-    // pinned phone (wide screens): the clip of the step being read plays once, then holds its last frame
     const show = (i: number) => {
-      steps.forEach((s, k) => s.classList.toggle('is-on', k === i));
+      steps.forEach((s, k) => s.setAttribute('aria-pressed', String(k === i)));
       clips.forEach((v, k) => {
         v.toggleAttribute('data-on', k === i);
-        if (k === i) playFromStart(v);
-        else v.pause();
-        // load the next clip ahead of time
-        if (k === i + 1 && v.preload === 'none') v.preload = 'auto';
+        if (k !== i) v.pause();
       });
+      play(clips[i]);
     };
-    const spy = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && wide.matches && show(steps.indexOf(e.target as HTMLElement))),
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    steps.forEach((s) => spy.observe(s));
+    steps.forEach((s, i) => s.addEventListener('click', () => (wide.matches ? show(i) : play(inline[i]))));
 
-    // phone width: each inline phone loops while it is on screen
-    const playInline = (v: HTMLVideoElement) => {
-      v.preload = 'auto';
-      v.loop = true;
-      v.play().catch(() => {});
-    };
+    // with reduced motion a clip waits for a click
+    if (still) return;
     const seen = new IntersectionObserver(
       (es) =>
         es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          seen.unobserve(e.target);
           const v = e.target as HTMLVideoElement;
-          if (wide.matches) return;
-          if (e.isIntersecting && !paused) playInline(v);
-          else v.pause();
+          if (inline.includes(v)) play(v);
+          else if (steps[0].getAttribute('aria-pressed') === 'true') show(0);
         }),
       { threshold: 0.5 },
     );
-    inline.forEach((v) => seen.observe(v));
-
-    show(0);
+    [clips[0], ...inline].forEach((v) => seen.observe(v));
   });
 </script>

@@ -6,11 +6,12 @@
   flex-direction: column;
   padding-top: 48px;
 }
-/* chapter bar: square mono tabs on the page, the active one filled while it plays */
+/* chapter bar: tabs on the page, the active one filled while it plays */
 .cw-bar {
   display: flex;
   border: 1px solid var(--a-rule);
   border-bottom: 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   background: var(--color-surface);
   overflow-x: auto;
   scrollbar-width: none;
@@ -71,6 +72,7 @@
   padding: 40px;
   background: #e9ecf1;
   border: 1px solid var(--a-rule);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
 }
 @media (max-width: 1023px) {
   .cw-stage {

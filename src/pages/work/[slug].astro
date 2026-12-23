@@ -1,8 +1,12 @@
 ---
-/** One case study page, in direction A · Select. QBench and Everbreed carry the layout changes from the A review. */
+/** One case study page. The three published studies are on CasePageA; the drafts (`wip`, not built) still use CaseStudy. */
 import type { GetStaticPaths } from 'astro';
 import '../../directions/a/a.css';
 import '../../directions/a/a-case.css';
+import CasePageA from '../../directions/a/CasePageA.astro';
+import CaseQBenchA from '../../directions/a/CaseQBenchA.astro';
+import CaseStatusA from '../../directions/a/CaseStatusA.astro';
+import CaseEverbreedA from '../../directions/a/CaseEverbreedA.astro';
 import CaseStudy from '../../components/case-study/CaseStudy.astro';
 import { publishedCaseStudies, type CaseStudy as Study } from '../../data/case-studies';
 
@@ -17,11 +21,46 @@ const slug = study.slug;
 ---
 
 {slug === 'qbench-design-system' ? (
-  <CaseStudy study={study} direction="a" noFacts namesLook="diff" ctaLook="closing" chaptersA layoutA projectA filmA heroB />
+  <CasePageA
+    study={study}
+    tint="blue"
+    image={{ src: '/work/qbench/product-table.webp', alt: 'QBench design system: an orders table, one of the examples in the documentation', width: 2435, height: 917, ratio: '2435 / 917' }}
+    sections={[
+      { id: 'library', label: 'The library' },
+      { id: 'steps', label: 'What we did' },
+      { id: 'agents', label: 'Agents' },
+    ]}
+  >
+    <CaseQBenchA study={study} />
+  </CasePageA>
 ) : slug === 'qbench-status-workflows' ? (
-  <CaseStudy study={study} direction="a" noFacts ctaLook="closing" workFirst togetherA railA projectA filmA heroB />
+  <CasePageA
+    study={study}
+    tint="pink"
+    image={{ src: '/work/qbench/status/01-draw.webp', alt: 'QBench workflow editor: statuses on the left, the graph in the middle, and the rules of the selected move on the right', width: 2160, height: 1350 }}
+    sections={[
+      { id: 'flow', label: 'The workflow' },
+      { id: 'steps', label: 'What we did' },
+      { id: 'decisions', label: 'Problems we solved' },
+      { id: 'system', label: 'The design system' },
+    ]}
+  >
+    <CaseStatusA study={study} />
+  </CasePageA>
 ) : slug === 'everbreed' ? (
-  <CaseStudy study={study} direction="a" noFacts namesLook="diff" ctaLook="closing" togetherA projectA filmA heroB />
+  <CasePageA
+    study={study}
+    tint="blue"
+    image={{ src: '/work/everbreed/desktop-photos-top.webp', alt: 'Everbreed Project Book on desktop, Photos section: photos from completed tasks, grouped by care check, grooming, animal ID and fair submission', width: 2160, height: 1350 }}
+    sections={[
+      { id: 'library', label: 'The library' },
+      { id: 'steps', label: 'What we did' },
+      { id: 'platforms', label: 'Two platforms' },
+      { id: 'app', label: 'The student app' },
+    ]}
+  >
+    <CaseEverbreedA study={study} />
+  </CasePageA>
 ) : (
   <CaseStudy study={study} direction="a" noFacts ctaLook="closing" />
 )}
