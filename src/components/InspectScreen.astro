@@ -1,0 +1,238 @@
+---
+/**
+ * The hero screen, open for inspection: point at a part and a code window prints its
+ * component, the token that colours it and the primitive behind that, while everything that shares the token is
+ * outlined too. The first part is open on load, so it explains itself without a hover. The window's tabs do the same
+ * for touch and keyboard.
+ * Wide: the window lies on the empty canvas of the screen. Narrow: it joins the lower edge of the screen.
+ */
+import Media from './ui/Media.astro';
+import Terminal from './ui/Terminal.astro';
+import { parts } from '../data/inspect-qbench';
+
+interface Props {
+  image: { src: string; alt: string; width: number; height: number };
+}
+const { image } = Astro.props;
+// the frame at 16:9, as Media crops it
+const W = 1440;
+const H = 810;
+const place = ([x, y, w, h, r]: number[]) =>
+  `left:${(x / W) * 100}%;top:${(y / H) * 100}%;width:${(w / W) * 100}%;height:${(h / H) * 100}%;--r:${(r / W) * 100}cqw`;
+---
+
+<div class="is" data-is>
+  <div class="is-stage" data-is-stage>
+    <Media {...image} ratio="16 / 9" eager class="is-shot" />
+    {
+      parts.map((p, i) => (
+        <div class="is-layer" data-is-layer data-on={i === 0 ? '' : undefined} aria-hidden="true">
+          <svg viewBox={`0 0 ${W} ${H}`}>
+            {p.lines.map((d) => <path d={d} vector-effect="non-scaling-stroke" />)}
+          </svg>
+          {p.also?.map((b) => <span class="is-box" style={place(b)} />)}
+          {p.boxes.map((b) => <span class="is-box is-box--hot" style={place(b)} data-is-hot={i} />)}
+        </div>
+      ))
+    }
+  </div>
+
+  <Terminal class="is-win" src="Hover the screen to inspect" tabsLabel="Parts of the QBench screen" data-md-skip>
+    <Fragment slot="tabs">
+      {
+        parts.map((p, i) => (
+          <button type="button" role="tab" class="term-tab" id={`is-tab-${p.id}`} aria-controls={`is-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-is-tab>
+            {p.name}
+          </button>
+        ))
+      }
+    </Fragment>
+    <div class="is-panels">
+      {
+        parts.map((p, i) => (
+          <div class="term-body is-panel" role="tabpanel" id={`is-${p.id}`} aria-labelledby={`is-tab-${p.id}`} data-is-panel data-on={i === 0 ? '' : undefined}>
+            <p><span class="term-ps">$</span> nicey inspect {p.name}</p>
+            <dl>
+              <div><dt>props</dt><dd>{p.props}</dd></div>
+              <div><dt>{p.paints}</dt><dd class="term-ps">var({p.token})</dd></div>
+              <div><dt>alias</dt><dd>var({p.alias}) <span class="is-hex"><i style={`background:${p.hex}`} aria-hidden="true" />{p.hex}</span></dd></div>
+              <div><dt>used by</dt><dd>{p.usedBy}</dd></div>
+            </dl>
+            <p class="term-note term-cursor"># {p.rule} </p>
+          </div>
+        ))
+      }
+    </div>
+  </Terminal>
+</div>
+
+<style>
+  .is {
+    position: relative;
+    container-type: inline-size;
+    margin-top: var(--spacing-lg);
+  }
+  .is-stage {
+    position: relative;
+    container-type: inline-size;
+  }
+  .is-stage :global(.media-box) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .is-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .is-layer svg {
+    position: absolute;
+    inset: 0;
+    display: none;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-navy);
+    stroke-width: 1.5;
+    opacity: 0;
+    transition: opacity 160ms var(--ease-out);
+  }
+  .is-box {
+    position: absolute;
+    border-radius: var(--r);
+    outline: 1.5px solid var(--color-navy);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-ice) 70%, transparent);
+    opacity: 0;
+    transition: opacity 160ms var(--ease-out);
+  }
+  .is-layer[data-on] :is(svg, .is-box) {
+    opacity: 1;
+  }
+  .is-box--hot {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  /* small parts are easier to hit than they look */
+  .is-box--hot::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+
+  /* narrow: it stands under the screen as one block with it */
+  .is :global(.is-win) {
+    position: relative;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .is :global(.term-src) {
+    display: none;
+  }
+  /* all panels share one cell, so the window keeps the height of the tallest */
+  .is-panels {
+    display: grid;
+  }
+  .is-panel {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .is-panel[data-on] {
+    visibility: visible;
+  }
+  .is-panel :is(p, dl, dd) {
+    margin: 0;
+  }
+  .is-panel dl {
+    margin-block: var(--spacing-xs);
+  }
+  .is-panel dl > div {
+    display: grid;
+    grid-template-columns: 10ch minmax(0, 1fr);
+    gap: 1ch;
+  }
+  .is-panel dt {
+    color: var(--color-term-muted);
+  }
+  .is-panel dd {
+    overflow-wrap: anywhere;
+  }
+  .is-hex {
+    white-space: nowrap;
+  }
+  .is-hex i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-inline: 1ch;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .is :global(.term-src) {
+      display: block;
+    }
+    /* over the screen, the parts that can be opened show themselves */
+    .is-stage:hover .is-layer:not([data-on]) .is-box--hot {
+      opacity: 1;
+      outline-style: dashed;
+      box-shadow: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .is :is(svg, .is-box) {
+      transition: none;
+    }
+  }
+
+  /* on the canvas between the two side panels: 334 to 1116 of 1440 */
+  @container (min-width: 1040px) {
+    .is :global(.is-win) {
+      position: absolute;
+      bottom: 24px;
+      left: 50.35%;
+      width: 560px;
+      border-radius: var(--radius-code);
+      box-shadow: var(--shadow-window);
+      transform: translateX(-50%);
+    }
+    .is-layer svg {
+      display: block;
+    }
+  }
+  /* on a phone the screen keeps a readable size and runs off the left edge: the parts to inspect are on the right */
+  @media (max-width: 639px) {
+    .is-stage {
+      width: 600px;
+      margin-left: calc(100% - 600px);
+    }
+  }
+</style>
+
+<script>
+  import { selectTab, tabKeys } from '../lib/tabs';
+
+  document.querySelectorAll<HTMLElement>('[data-is]').forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLElement>('[data-is-tab]');
+    const layers = root.querySelectorAll<HTMLElement>('[data-is-layer]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-is-panel]');
+    const show = (i: number) => {
+      selectTab(tabs, i);
+      [layers, panels].forEach((list) => list.forEach((el, k) => el.toggleAttribute('data-on', k === i)));
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
+    tabKeys(tabs, show);
+
+    // a short wait, so crossing the screen does not flick through the parts; the last one stays open
+    let wait = 0;
+    root.querySelectorAll<HTMLElement>('[data-is-hot]').forEach((hot) => {
+      const i = Number(hot.dataset.isHot);
+      hot.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') wait = window.setTimeout(() => show(i), 80);
+      });
+      hot.addEventListener('pointerleave', () => clearTimeout(wait));
+      hot.addEventListener('click', () => show(i));
+    });
+  });
+</script>

@@ -8,6 +8,7 @@
  *   lede     one or two sentences under it
  *   tint     blue (default) or pink
  *   image    a screen that stands on the lower edge; without it the light just ends
+ *   slot "screen"   takes the place of the plain image, when the screen does something (still pass image)
  *   slot     the actions, one or two <Button>s (on-band, on-band-outline)
  *
  * The folds are Goran's from /studio/light (83294, glow off, one pull), sharper. They are turned so the words get the
@@ -42,7 +43,7 @@ const turn = image
       <p class="ha-lede m-0">{lede}</p>
       <div class="ha-ctas"><slot /></div>
     </div>
-    {image && <Media {...image} ratio="16 / 9" eager class="ha-shot" />}
+    <slot name="screen">{image && <Media {...image} ratio="16 / 9" eager class="ha-shot" />}</slot>
   </div>
 </section>
 
