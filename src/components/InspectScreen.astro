@@ -4,6 +4,8 @@
  * component, the token that colours it and the primitive behind that, while everything that shares the token is
  * outlined too. The first part is open on load, so it explains itself without a hover. The window's tabs do the same
  * for touch and keyboard.
+ * The parts that can be opened glow softly all the time, and blink once, one after the other, when the screen scrolls
+ * into view.
  * Wide: the window lies on the empty canvas of the screen. Narrow: it joins the lower edge of the screen.
  */
 import Media from './ui/Media.astro';
@@ -17,7 +19,7 @@ const { image } = Astro.props;
 // the frame at 16:9, as Media crops it
 const W = 1440;
 const H = 810;
-const place = ([x, y, w, h, r]: number[]) =>
+const place = ([x, y, w, h, r = 0]: number[]) =>
   `left:${(x / W) * 100}%;top:${(y / H) * 100}%;width:${(w / W) * 100}%;height:${(h / H) * 100}%;--r:${(r / W) * 100}cqw`;
 ---
 
@@ -31,18 +33,19 @@ const place = ([x, y, w, h, r]: number[]) =>
             {p.lines.map((d) => <path d={d} vector-effect="non-scaling-stroke" />)}
           </svg>
           {p.also?.map((b) => <span class="is-box" style={place(b)} />)}
-          {p.boxes.map((b) => <span class="is-box is-box--hot" style={place(b)} data-is-hot={i} />)}
+          {p.boxes.map((b) => <span class="is-box is-box--hot" style={`${place(b)};--i:${i}`} />)}
+          {p.areas.map((a) => <span class="is-area" style={place(a)} data-is-hot={i} />)}
         </div>
       ))
     }
   </div>
 
-  <Terminal class="is-win" src="Hover the screen to inspect" tabsLabel="Parts of the QBench screen" data-md-skip>
+  <Terminal class="is-win" src="Hover to inspect" tabsLabel="Parts of the QBench screen" data-md-skip>
     <Fragment slot="tabs">
       {
         parts.map((p, i) => (
           <button type="button" role="tab" class="term-tab" id={`is-tab-${p.id}`} aria-controls={`is-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-is-tab>
-            {p.name}
+            {p.tab ?? p.name}
           </button>
         ))
       }
@@ -97,27 +100,65 @@ const place = ([x, y, w, h, r]: number[]) =>
     opacity: 0;
     transition: opacity 160ms var(--ease-out);
   }
+  /* --u is one pixel of the screen at its full 1152: rings and light shrink with it. Multiply keeps the words under
+     the light readable */
   .is-box {
+    --u: calc(100cqw / 1152);
     position: absolute;
+    mix-blend-mode: multiply;
     border-radius: var(--r);
     outline: 1.5px solid var(--color-navy);
     outline-offset: 2px;
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-ice) 70%, transparent);
+    box-shadow: 0 0 0 calc(var(--u) * 6) color-mix(in srgb, var(--color-ice) 70%, transparent);
     opacity: 0;
     transition: opacity 160ms var(--ease-out);
   }
   .is-layer[data-on] :is(svg, .is-box) {
     opacity: 1;
   }
+  /* a part that can be opened: an ice edge and a soft light around it, always there */
   .is-box--hot {
+    outline-color: transparent;
+    box-shadow:
+      0 0 0 calc(var(--u) * 3) var(--color-ice),
+      0 0 calc(var(--u) * 18) calc(var(--u) * 8) var(--color-ice);
+    opacity: 1;
+    transition:
+      opacity 160ms var(--ease-out),
+      outline-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out);
+  }
+  .is-layer[data-on] .is-box--hot {
+    outline-color: var(--color-navy);
+    box-shadow:
+      0 0 0 calc(var(--u) * 6) var(--color-ice),
+      0 0 calc(var(--u) * 30) calc(var(--u) * 16) var(--color-ice);
+  }
+  /* the blink: a wider ring that swells and goes, one part after the other */
+  .is-box--hot::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: calc(var(--r) + 3px);
+    box-shadow:
+      0 0 0 calc(var(--u) * 10) var(--color-ice),
+      0 0 calc(var(--u) * 40) calc(var(--u) * 24) var(--color-ice);
+    opacity: 0;
+  }
+  .is-area {
+    position: absolute;
     pointer-events: auto;
     cursor: pointer;
   }
-  /* small parts are easier to hit than they look */
-  .is-box--hot::after {
-    content: '';
-    position: absolute;
-    inset: -8px;
+  @media (prefers-reduced-motion: no-preference) {
+    .is-stage[data-blink] .is-box--hot::before {
+      animation: is-blink 800ms var(--ease-resolve) calc(var(--i) * 260ms) 1;
+    }
+  }
+  @keyframes is-blink {
+    45% {
+      opacity: 0.85;
+    }
   }
 
   /* narrow: it stands under the screen as one block with it */
@@ -173,11 +214,9 @@ const place = ([x, y, w, h, r]: number[]) =>
     .is :global(.term-src) {
       display: block;
     }
-    /* over the screen, the parts that can be opened show themselves */
-    .is-stage:hover .is-layer:not([data-on]) .is-box--hot {
-      opacity: 1;
-      outline-style: dashed;
-      box-shadow: none;
+    /* pointing at one part, the others step back */
+    .is-stage:has(.is-area:hover) .is-layer:not([data-on]) .is-box--hot {
+      opacity: 0.4;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -220,9 +259,25 @@ const place = ([x, y, w, h, r]: number[]) =>
     const show = (i: number) => {
       selectTab(tabs, i);
       [layers, panels].forEach((list) => list.forEach((el, k) => el.toggleAttribute('data-on', k === i)));
+      // on a phone the tabs scroll sideways: keep the open one in the middle, without moving the page
+      const strip = tabs[i].parentElement!;
+      const [t, s] = [tabs[i].getBoundingClientRect(), strip.getBoundingClientRect()];
+      strip.scrollLeft += t.left + t.width / 2 - (s.left + s.width / 2);
     };
     tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
     tabKeys(tabs, show);
+
+    // once, when most of the screen is in view
+    const stage = root.querySelector<HTMLElement>('[data-is-stage]')!;
+    const seen = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        stage.dataset.blink = '';
+        seen.disconnect();
+      },
+      { threshold: 0.6 },
+    );
+    seen.observe(stage);
 
     // a short wait, so crossing the screen does not flick through the parts; the last one stays open
     let wait = 0;
