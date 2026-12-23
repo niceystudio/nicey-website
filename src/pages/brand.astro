@@ -17,6 +17,7 @@ import Tabs from '../components/ui/Tabs.astro';
 import Logo from '../components/ui/Logo.astro';
 import Light from '../components/ui/Light.astro';
 import Ground from '../components/ui/Ground.astro';
+import Tiles from '../components/ui/Tiles.astro';
 import Card from '../components/ui/Card.astro';
 import Figure from '../components/ui/Figure.astro';
 import List from '../components/ui/List.astro';
@@ -100,10 +101,10 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
           <li><div class="br-light"><Ground kind="bands" tone="dark" /></div><p class="m-0 caption"><b>Bands, dark.</b> Covers and share images, white text.</p></li>
           <li><div class="br-light"><Ground kind="bands" /></div><p class="m-0 caption"><b>Bands, light.</b> Wide panels, navy text.</p></li>
           <li><div class="br-light"><Ground kind="ribbon" /></div><p class="m-0 caption"><b>Ribbon.</b> Behind product shots.</p></li>
-          <li><div class="br-light"><Ground kind="tiles" /></div><p class="m-0 caption"><b>Tiles.</b> Playful moments: events, the 404.</p></li>
+          <li><div class="br-light"><Tiles mode="mouse" /></div><p class="m-0 caption"><b>Tiles.</b> Turn near the mouse. Playful moments: events, the 404.</p></li>
           <li><div class="br-light"><Ground kind="sky" /></div><p class="m-0 caption"><b>Sky.</b> The quiet one, behind windows and screenshots.</p></li>
         </ul>
-        <div class="br-links"><Button href="/studio/light" variant="quiet">Open the light tool</Button></div>
+        <div class="br-links"><Button href="/tools" variant="quiet">Open the tools</Button></div>
       </section>
 
       {/* ---------- colour ---------- */}

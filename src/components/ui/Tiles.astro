@@ -1,0 +1,130 @@
+---
+/**
+ * The brand tiles as a background. They turn near the mouse, or where a finger touches. Fills its nearest positioned
+ * parent and sits behind the content. Shape one in /studio/tiles, then copy it as properties.
+ *
+ *   mode     still (default) · mouse · loop, a ripple on its own
+ *   turn     degrees at the mouse, fading out over `reach` tiles
+ *   rest     degrees every tile is turned
+ *   trail    seconds a tile takes to settle
+ *   size, gap, corner   the grid, as in the tool
+ *   removed  tiles left out, [column, row] from the middle one
+ *   at       a spot the tiles stay turned around while no mouse is there
+ *
+ * Until the script is ready, without it, and under reduced motion, the same grid stands still as an SVG.
+ */
+import { SKY, TILES, TILES_FRAME, TILE_COLOR, aim, eachTile, type TilesParams } from '../../lib/tiles-field';
+interface Props extends Partial<Omit<TilesParams, 'phase'>> {
+  class?: string;
+}
+const { class: cls, ...given } = Astro.props;
+const p: TilesParams = { ...TILES, mode: 'still', ...given };
+const gone = new Set(p.removed.map(String));
+const tiles: string[] = [];
+eachTile(p, TILES_FRAME.w, TILES_FRAME.h, (x, y) => {
+  if (gone.has(`${x},${y}`)) return;
+  const step = p.size + p.gap;
+  const turn = p.rest + (p.mode === 'loop' ? 0 : aim(p, x, y, null));
+  tiles.push(`translate(${TILES_FRAME.w / 2 + x * step} ${TILES_FRAME.h / 2 + y * step})${turn ? ` rotate(${+turn.toFixed(2)})` : ''}`);
+});
+---
+
+<div class:list={['tiles-bg', cls]} aria-hidden="true" data-tiles={p.mode === 'still' ? undefined : JSON.stringify(p)} style={`background:linear-gradient(${SKY.join(',')})`}>
+  <svg viewBox={`0 0 ${TILES_FRAME.w} ${TILES_FRAME.h}`} preserveAspectRatio="xMidYMid slice" fill={TILE_COLOR}>
+    {tiles.map((t) => <rect x={-p.size / 2} y={-p.size / 2} width={p.size} height={p.size} rx={(p.size * p.corner) / 100} transform={t} />)}
+  </svg>
+</div>
+
+<style>
+  .tiles-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .tiles-bg svg,
+  .tiles-bg :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .tiles-bg[data-live] svg {
+    display: none;
+  }
+</style>
+
+<script>
+  import { eachBackground, reduced } from '../../lib/moving';
+  import { createTiles, toCell, type Cell, type TilesParams } from '../../lib/tiles-field';
+
+  eachBackground('[data-tiles]', (box) => {
+    const p = JSON.parse(box.dataset.tiles!) as TilesParams;
+    const calm = reduced();
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+    const tiles = createTiles();
+    let pointer: Cell | null = null;
+    let visible = false;
+    let queued = 0;
+    let last = 0;
+
+    function tick(now: number) {
+      queued = 0;
+      if (!visible || calm.matches) return;
+      const dt = Math.min(now - last, 50) / 1000;
+      last = now;
+      const k = Math.min(devicePixelRatio, 2);
+      const w = Math.max(2, Math.round(box.clientWidth * k));
+      const h = Math.max(2, Math.round(box.clientHeight * k));
+      if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
+      if (p.mode === 'loop') p.phase = (p.phase + dt / p.loop) % 1;
+      const moving = tiles.draw(ctx!, p, dt, pointer);
+      if (box.dataset.live === undefined) {
+        box.append(canvas);
+        box.dataset.live = '';
+      }
+      if (moving || p.mode === 'loop') wake();
+    }
+    function wake() {
+      if (queued || !visible || calm.matches) return;
+      queued = requestAnimationFrame(tick);
+    }
+    // on the window, so the tiles also turn under the text and the navigation lying on them
+    const follow = (e: PointerEvent) => {
+      if (!visible) return;
+      const r = box.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const inside = x >= 0 && y >= 0 && x <= r.width && y <= r.height;
+      if (!inside && !pointer) return;
+      pointer = inside ? toCell(p, x, y, r.width, r.height) : null;
+      wake();
+    };
+    const leave = () => {
+      pointer = null;
+      wake();
+    };
+    if (p.mode === 'mouse') {
+      addEventListener('pointermove', follow, { passive: true });
+      addEventListener('pointerdown', follow, { passive: true });
+      addEventListener('pointercancel', leave);
+      addEventListener('pointerup', (e) => e.pointerType !== 'mouse' && leave());
+      document.documentElement.addEventListener('pointerleave', leave);
+    }
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      wake();
+    }).observe(box);
+    new ResizeObserver(wake).observe(box);
+    calm.addEventListener('change', () => {
+      // back to the still grid
+      if (calm.matches) {
+        canvas.remove();
+        delete box.dataset.live;
+      }
+      wake();
+    });
+  });
+</script>

@@ -1,0 +1,75 @@
+/* The tools in /studio share one layout. Each page sets its own room: --ground, --raised, --rule, --quiet, --text, --track. */
+.studio {
+  min-height: 100svh;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  padding-bottom: 96px;
+  --edge: clamp(16px, 3vw, 40px);
+}
+.studio header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 20px var(--edge); }
+.studio h1 { margin: 0; font: 400 28px/1.1 'Stack Sans Headline', var(--font-sans); }
+.studio header p { margin: 0; color: var(--quiet); }
+
+/* the art runs edge to edge; tall formats stop at the height of the window */
+.studio .stage { display: flex; justify-content: center; }
+.studio .stage canvas {
+  display: block;
+  width: 100%;
+  max-width: calc((100svh - 150px) * var(--ratio, 1.875));
+  aspect-ratio: var(--ratio, 1.875);
+  touch-action: none;
+  cursor: move;
+}
+.studio .stage canvas.on-logo { cursor: grab; }
+.studio .stage canvas.dragging { cursor: grabbing; }
+
+.studio form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); padding: 16px var(--edge) 0; }
+.studio .bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.studio #note { margin: 0 0 0 8px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.studio fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 14px; align-content: start; }
+.studio legend { padding: 0; margin-bottom: 14px; font-size: 16px; }
+.studio label { display: block; color: var(--quiet); }
+.studio .check, .studio .tints label { display: flex; align-items: center; gap: 8px; color: var(--text); min-height: 24px; cursor: pointer; }
+.studio .tints { display: flex; gap: 20px; }
+.studio output { float: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.studio input[type='radio'], .studio input[type='checkbox'] { accent-color: var(--quiet); width: 16px; height: 16px; margin: 0; }
+
+.studio button, .studio select, .studio input[type='number'] {
+  font: inherit;
+  color: var(--text);
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  min-height: 36px;
+  padding: 0 14px;
+}
+.studio select, .studio input[type='number'] { display: block; width: 100%; margin-top: 6px; padding: 0 10px; }
+.studio button { cursor: pointer; }
+.studio button:hover:not(:disabled) { border-color: var(--quiet); }
+.studio button:disabled { opacity: 0.45; cursor: default; }
+.studio .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.studio .row button { padding: 0 6px; }
+.studio :is(button, select, input):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* every slider runs through the light itself, dark to bright */
+.studio input[type='range'] { appearance: none; display: block; width: 100%; height: 24px; margin: 4px 0 0; background: none; cursor: pointer; }
+.studio input[type='range']::-webkit-slider-runnable-track { height: 4px; background: var(--track); }
+.studio input[type='range']::-moz-range-track { height: 4px; background: var(--track); }
+.studio input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 20px; margin-top: -8px; background: var(--text); border: 2px solid var(--ground); box-sizing: content-box; margin-top: -10px; }
+.studio input[type='range']::-moz-range-thumb { width: 10px; height: 20px; background: var(--text); border: 2px solid var(--ground); border-radius: 0; }
+
+@media (max-width: 960px) { .studio form { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .studio form { grid-template-columns: 1fr; } }
+
+/* the tools after Light: a headline of your own, the copied properties, and canvases with their own cursor */
+.studio header a { color: var(--text); text-underline-offset: 3px; }
+.studio .stage canvas.point { cursor: pointer; }
+.studio .stage canvas.across { cursor: ew-resize; }
+.studio .stage canvas.scrolls { touch-action: pan-y; }
+.studio textarea { display: block; width: 100%; margin-top: 6px; padding: 8px 10px; resize: vertical; font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--rule); border-radius: 0; }
+.studio a:focus-visible, .studio textarea:focus-visible, .studio canvas:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.studio .choices { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.studio .choices label { display: flex; align-items: center; gap: 8px; color: var(--text); min-height: 24px; cursor: pointer; }

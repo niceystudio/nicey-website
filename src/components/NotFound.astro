@@ -1,9 +1,9 @@
 ---
-/** The 404 page: the number on the brand tiles, edge to edge with the navigation on them, then the way back. */
+/** The 404 page: the number on the brand tiles, which turn near the mouse, edge to edge with the navigation on them, then the way back. */
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Button from './ui/Button.astro';
-import Ground from './ui/Ground.astro';
+import Tiles from './ui/Tiles.astro';
 ---
 
 <Base title="Page not found · Nicey" description="This page does not exist." noindex>
@@ -11,7 +11,7 @@ import Ground from './ui/Ground.astro';
     <Header variant="case" home="/" overlay="pale" />
     <main id="main" tabindex="-1" class="nf">
       <div class="nf-panel" aria-hidden="true">
-        <Ground kind="tiles" />
+        <Tiles mode="mouse" />
         <span class="text-display nf-code">404</span>
       </div>
       <div class="container-page nf-copy">

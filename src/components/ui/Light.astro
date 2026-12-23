@@ -50,6 +50,10 @@ const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, 
     overflow: hidden;
     pointer-events: none;
   }
+  /* the gradient would show as a thin line at the edge of the drawing */
+  .light-bg[data-live] {
+    background: none !important;
+  }
   .light-bg :global(canvas) {
     display: block;
     width: 100%;
@@ -59,67 +63,13 @@ const params = { ...BLUE_FRAME, tint, seed, slide, angle, softness, glow, loop, 
 
 <script>
   import { createLight, type LightParams } from '../../lib/light-field';
+  import { eachBackground, moveInView } from '../../lib/moving';
 
-  const FRAME = 1000 / 30;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-
-  function start(box: HTMLElement) {
+  eachBackground('[data-light]', (box) => {
     const p = JSON.parse(box.dataset.light!) as LightParams;
-    let light: ReturnType<typeof createLight> | undefined; // made when first seen: a light nobody reaches costs nothing
-    const gradient = box.style.background;
-    let visible = false;
-    let queued = 0;
-    let last = 0;
-    let shown = false;
-    const moving = () => visible && !reduced.matches && box.dataset.still === undefined;
-
-    function draw() {
-      // soft light needs few pixels: 1400 across is plenty on any screen
-      const scale = Math.min(1, 1400 / (box.clientWidth || 1));
-      const w = Math.max(2, Math.round(box.clientWidth * scale));
-      const h = Math.max(2, Math.round(box.clientHeight * scale));
-      try {
-        light ??= createLight();
-        light.render(p, w, h, moving() ? Math.floor(last / 83) % 97 : 0);
-      } catch {
-        light?.canvas.remove(); // back to the gradient
-        box.style.background = gradient;
-        observer.disconnect();
-        resize.disconnect();
-        visible = false;
-        return;
-      }
-      if (!shown) {
-        shown = true;
-        box.append(light.canvas);
-        box.style.background = 'none'; // or it shows as a thin line at the edge
-      }
-    }
-    function tick(now: number) {
-      queued = 0;
-      if (!moving()) return;
-      if (now - last >= FRAME - 2) {
-        p.phase = (p.phase + Math.min(now - last, 100) / 1000 / p.loop) % 1;
-        last = now;
-        draw();
-      }
-      queued = requestAnimationFrame(tick);
-    }
-    const wake = () => {
-      if (moving() && !queued) queued = requestAnimationFrame(tick);
-    };
-    const observer = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible) draw();
-      wake();
+    moveInView(box, p, box.dataset.still !== undefined, () => {
+      const light = createLight();
+      return { canvas: light.canvas, render: (w, h, frame) => light.render(p, w, h, frame) };
     });
-    const resize = new ResizeObserver(() => visible && draw());
-    observer.observe(box);
-    resize.observe(box);
-    reduced.addEventListener('change', wake);
-  }
-
-  // after the page has painted: the light is decoration, the text comes first
-  const later = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
-  document.querySelectorAll<HTMLElement>('[data-light]').forEach((box) => later(() => start(box)));
+  });
 </script>

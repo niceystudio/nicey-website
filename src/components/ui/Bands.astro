@@ -1,0 +1,83 @@
+---
+/**
+ * The brand bands as a background: upright columns of soft colour. Fills its nearest positioned parent and sits behind
+ * the content. Shape one in /studio/bands, then copy it as properties.
+ *
+ *   tone     light (default) for navy text · dark for white text
+ *   moving   columns widen and narrow, colour climbs and sinks. Off by default
+ *   seed, softness, travel, climb, grain, loop, phase, edges   as in the tool
+ *
+ * Without settings it is plain CSS and needs no script. That version also stands in until the script is ready.
+ */
+import { BANDS, BLUR, FIGMA_BANDS, frameWidth, type BandsParams } from '../../lib/bands-field';
+interface Props extends Partial<BandsParams> {
+  moving?: boolean;
+  class?: string;
+}
+const { class: cls, moving = false, tone = 'light', ...given } = Astro.props;
+const drawn = moving || Object.values(given).some((v) => v !== undefined);
+const p: BandsParams = { ...BANDS, tone, ...given };
+// the blur needs colour beyond the edge of the box: 8% of the width on every side
+const width = frameWidth(tone);
+const bands = FIGMA_BANDS[tone];
+const bleed = (i: number) => (i === 0 || i === bands.length - 1 ? width * 0.08 : 0);
+const paint = (a: string, b: string) => `linear-gradient(${a} 8cqw, ${b} calc(100% - 8cqw))`;
+---
+
+<div
+  class:list={['bands-bg', cls]}
+  aria-hidden="true"
+  data-bands={drawn ? JSON.stringify(p) : undefined}
+  data-still={moving ? undefined : ''}
+  style={`background:${bands[0][2]}`}
+>
+  <div class="bands-still" style={`filter:blur(${((BLUR / width) * 100).toFixed(2)}cqw)`}>
+    {bands.map(([w, a, b], i) => <i style={`flex:${w + bleed(i)};background:${paint(a, b)}`} />)}
+  </div>
+</div>
+
+<style>
+  .bands-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    container-type: size;
+  }
+  .bands-still {
+    position: absolute;
+    inset: -8cqw;
+    display: flex;
+  }
+  /* the fine grain of the Figma frames */
+  .bands-bg:not([data-live])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.14;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .bands-bg[data-live] .bands-still {
+    display: none;
+  }
+  .bands-bg :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  import { createBands, type BandsParams } from '../../lib/bands-field';
+  import { eachBackground, moveInView } from '../../lib/moving';
+
+  eachBackground('[data-bands]', (box) => {
+    const p = JSON.parse(box.dataset.bands!) as BandsParams;
+    moveInView(box, p, box.dataset.still !== undefined, () => {
+      const bands = createBands();
+      return { canvas: bands.canvas, render: (w, h, frame) => bands.render(p, w, h, frame) };
+    });
+  });
+</script>
