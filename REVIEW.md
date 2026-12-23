@@ -158,7 +158,7 @@ Not changed yet: the audit pillar count (5 on the homepage, 7 elsewhere) waits o
 
 `/packages`, its Markdown twin, a homepage band after services, and Packages in the nav. All prices and scope come from `src/data/packages.ts`.
 
-- Prices are Goran's drafts ($24,000, $15,000, $6,000 a month), shown as fixed prices. Still to confirm: a component cap for the sprint, the Systems partner monthly output, the payment split.
+- Prices are confirmed (Goran, 23 Dec 2026): $24,000, $15,000, $6,000 a month, shown as fixed prices. Still to confirm: a component cap for the sprint, the Systems partner monthly output, the payment split.
 - Product and Offer JSON-LD per package, FAQ JSON-LD, llms.txt and sitemap entries.
 - Service pages: "See the package" buttons on the audit, systems partner, design engineering and AI workflows offers.
 - Proof only from case-studies.ts. The AI feature and Systems partner show a MediaSlot that names the asset we need.

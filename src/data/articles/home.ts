@@ -90,12 +90,7 @@ export const homeArticle: Article = {
           p: 'Read more on each: <a href="/design-systems">design systems at Nicey</a> covers audit, token architecture, components and documentation; <a href="/product-design">product design at Nicey</a> covers UX, design engineering and AI workflows in delivery.',
         },
         {
-          media: {
-            kind: 'video',
-            ratio: '16 / 9',
-            note: 'Split screen, 20 s loop: on the left a token changes in Figma (button/surface/primary), on the right the same change lands in a product screen (QBench or Everbreed) without anyone touching the screen.',
-            caption: 'One change in the system, every screen that uses it updated.',
-          },
+          tokenChange: { caption: 'One change in the system, every screen that uses it updated.' },
         },
       ],
     },
@@ -143,13 +138,6 @@ export const homeArticle: Article = {
         },
         {
           p: 'We migrate in slices instead of a big-bang rewrite. The pilot surface is something from your own roadmap, so the first thing the system produces is a feature you were going to ship anyway. See it applied in the <a href="/work/qbench-design-system">QBench design system case study</a>, where 1,071 references to outside libraries went to zero.',
-        },
-        {
-          media: {
-            kind: 'photo',
-            ratio: '3 / 2',
-            note: 'Working session, over-the-shoulder: the audit report open on one screen, the client’s Figma file on the other, two people pointing at the drift map. Real, not staged stock.',
-          },
         },
       ],
     },

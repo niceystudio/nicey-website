@@ -12,6 +12,7 @@ import type { Article } from '../../data/article-types';
 import { readingMinutes } from '../../data/article-types';
 import Label from '../../components/ui/Label.astro';
 import Media from '../../components/ui/Media.astro';
+import TokenChange from '../../components/TokenChange.astro';
 import Table from '../../components/ui/Table.astro';
 
 interface Props {
@@ -112,6 +113,8 @@ const num = (i: number) => i + 1;
                 </aside>
               ) : 'media' in b ? (
                 <Media {...b.media} class="ar-media" />
+              ) : 'tokenChange' in b ? (
+                <TokenChange {...b.tokenChange} class="ar-media" />
               ) : null,
             )}
           </section>

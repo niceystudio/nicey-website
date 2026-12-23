@@ -23,7 +23,9 @@ export type Block =
   | { list: string[]; ordered?: boolean }
   | { table: { caption?: string; head: string[]; rows: string[][] } }
   | { callout: string }
-  | { media: MediaSpec };
+  | { media: MediaSpec }
+  /** the live token demo (TokenChange.astro) */
+  | { tokenChange: { caption: string } };
 
 export interface ArticleSection {
   /** anchor id; stable, so links from elsewhere keep working */
