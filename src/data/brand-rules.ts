@@ -21,7 +21,7 @@ export const RULES: { title: string; items: string[] }[] = [
   {
     title: 'Light and backgrounds',
     items: [
-      'The moving light is for the hero and the closing section. Everything else uses a still background or none.',
+      'One moving thing per view. The moving light is for the hero and the closing section, the tiles turn near the mouse on the 404. Next to a demo or a clip the background stands still.',
       'One background per view, and never under a paragraph.',
       'Headlines on the light sit in its dark part in white, or in its pale part in navy. Never across the edge.',
     ],
@@ -30,7 +30,7 @@ export const RULES: { title: string; items: string[] }[] = [
     title: 'Layout and motion',
     items: [
       'Corners come from the logo: 24 for panels, 16 for windows and media, 10 for buttons.',
-      'Text does not animate in. The light moves; the words hold still.',
+      'Text does not animate in. The background moves; the words hold still.',
       'No pixel patterns, no blocks behind headings, no terminal styling outside real code.',
     ],
   },

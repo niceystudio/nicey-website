@@ -10,7 +10,9 @@
  */
 import '@fontsource/stack-sans-headline/latin-400.css';
 import '@fontsource/pt-serif/latin-400-italic.css';
+import '../../styles/studio.css';
 import Base from '../../layouts/Base.astro';
+import { FORMATS } from '../../data/formats';
 import { RAMPS, type Tint } from '../../lib/light-field';
 
 const room = (t: Tint) => {
@@ -18,26 +20,14 @@ const room = (t: Tint) => {
   return `--ground:${r[0]};--raised:${r[1]};--rule:${r[4]};--quiet:${r[11]};--text:${r[16]};--track:linear-gradient(90deg,${r.join(',')})`;
 };
 const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
-const formats = [
-  ['2400x1280', 'Brand frame · 2400×1280'],
-  ['1920x1080', 'Screen · 1920×1080'],
-  ['1600x1200', 'Contra cover · 1600×1200'],
-  ['1280x720', 'YouTube · 1280×720'],
-  ['1200x630', 'OG / link · 1200×630'],
-  ['1080x1080', 'Square · 1080×1080'],
-  ['1080x1350', 'Portrait · 1080×1350'],
-  ['1500x500', 'X header · 1500×500'],
-  ['1584x396', 'LinkedIn cover · 1584×396'],
-  ['1200x1200', 'LinkedIn post · 1200×1200'],
-];
 ---
 
 <Base title="Light · Nicey Studio" description="Studio tool: shape, animate and export the Nicey light." noindex>
   <style is:inline set:html={css} />
-  <main class="light" id="light" data-tint="blue">
+  <main class="light studio" id="light" data-tint="blue">
     <header>
       <h1>Light</h1>
-      <p>Drag the logo to move the light. Drag anywhere else to pull the curtain.</p>
+      <p>Drag the logo to move the light. Drag anywhere else to pull the curtain. <a href="/tools">All tools</a></p>
     </header>
 
     <div class="stage">
@@ -62,7 +52,7 @@ const formats = [
         </div>
         <label>Glow behind the logo <output></output><input type="range" name="glow" min="0" max="1" step="0.01" /></label>
         <label>Grain <output></output><input type="range" name="grain" min="0" max="4" step="0.1" /></label>
-        <label>Loop, in seconds <output></output><input type="range" name="loop" min="6" max="60" step="1" /></label>
+        <label>Speed <output></output><input type="range" name="speed" min="0.25" max="3" step="0.05" /></label>
       </fieldset>
 
       <fieldset>
@@ -84,7 +74,7 @@ const formats = [
       <fieldset>
         <legend>Export</legend>
         <label>Format
-          <select name="format">{formats.map(([v, t]) => <option value={v}>{t}</option>)}</select>
+          <select name="format">{FORMATS.map(([v, t]) => <option value={v}>{t}</option>)}</select>
         </label>
         <div class="row">
           <button type="button" id="png1">PNG 1×</button>
@@ -99,73 +89,6 @@ const formats = [
     </form>
   </main>
 </Base>
-
-<style>
-  .light {
-    min-height: 100svh;
-    background: var(--ground);
-    color: var(--text);
-    font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.4;
-    padding-bottom: 96px;
-    --edge: clamp(16px, 3vw, 40px);
-  }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 20px var(--edge); }
-  h1 { margin: 0; font: 400 28px/1.1 'Stack Sans Headline', var(--font-sans); }
-  header p { margin: 0; color: var(--quiet); }
-
-  /* the art runs edge to edge; tall formats stop at the height of the window */
-  .stage { display: flex; justify-content: center; }
-  .stage canvas {
-    display: block;
-    width: 100%;
-    max-width: calc((100svh - 150px) * var(--ratio, 1.875));
-    aspect-ratio: var(--ratio, 1.875);
-    touch-action: none;
-    cursor: move;
-  }
-  .stage canvas.on-logo { cursor: grab; }
-  .stage canvas.dragging { cursor: grabbing; }
-
-  form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); padding: 16px var(--edge) 0; }
-  .bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  #note { margin: 0 0 0 8px; color: var(--quiet); font-variant-numeric: tabular-nums; }
-  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 14px; align-content: start; }
-  legend { padding: 0; margin-bottom: 14px; font-size: 16px; }
-  label { display: block; color: var(--quiet); }
-  .check, .tints label { display: flex; align-items: center; gap: 8px; color: var(--text); min-height: 24px; cursor: pointer; }
-  .tints { display: flex; gap: 20px; }
-  output { float: right; color: var(--text); font-variant-numeric: tabular-nums; }
-  input[type='radio'], input[type='checkbox'] { accent-color: var(--quiet); width: 16px; height: 16px; margin: 0; }
-
-  button, select, input[type='number'] {
-    font: inherit;
-    color: var(--text);
-    background: var(--raised);
-    border: 1px solid var(--rule);
-    border-radius: 0;
-    min-height: 36px;
-    padding: 0 14px;
-  }
-  select, input[type='number'] { display: block; width: 100%; margin-top: 6px; padding: 0 10px; }
-  button { cursor: pointer; }
-  button:hover:not(:disabled) { border-color: var(--quiet); }
-  button:disabled { opacity: 0.45; cursor: default; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .row button { padding: 0 6px; }
-  :is(button, select, input):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-
-  /* every slider runs through the light itself, dark to bright */
-  input[type='range'] { appearance: none; display: block; width: 100%; height: 24px; margin: 4px 0 0; background: none; cursor: pointer; }
-  input[type='range']::-webkit-slider-runnable-track { height: 4px; background: var(--track); }
-  input[type='range']::-moz-range-track { height: 4px; background: var(--track); }
-  input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 20px; margin-top: -8px; background: var(--text); border: 2px solid var(--ground); box-sizing: content-box; margin-top: -10px; }
-  input[type='range']::-moz-range-thumb { width: 10px; height: 20px; background: var(--text); border: 2px solid var(--ground); border-radius: 0; }
-
-  @media (max-width: 960px) { form { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 560px) { form { grid-template-columns: 1fr; } }
-</style>
 
 <script>
   import {
@@ -184,6 +107,8 @@ const formats = [
     type LightParams,
   } from '../../lib/light-field';
 
+  import { seconds, speedText } from '../../lib/studio';
+
   const KEY = 'nicey-light:last';
   const root = document.getElementById('light')!;
   const canvas = document.getElementById('stage') as HTMLCanvasElement;
@@ -196,7 +121,7 @@ const formats = [
   const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
   // ---- settings: anything pasted or stored is checked against the controls' own limits ----
-  const SLIDERS = ['glow', 'grain', 'loop', 'angle', 'softness', 'slide'] as const;
+  const SLIDERS = ['glow', 'grain', 'speed', 'angle', 'softness', 'slide'] as const;
   const num = (v: unknown, lo: number, hi: number, or: number) =>
     typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or;
   function clean(raw: any): LightParams {
@@ -205,6 +130,7 @@ const formats = [
     for (const k of SLIDERS) d[k] = num(raw[k], Number(f[k].min), Number(f[k].max), d[k]);
     d.seed = Math.round(num(raw.seed, 0, 99999, d.seed));
     d.phase = num(raw.phase, 0, 1, 0);
+    d.loop = num(raw.loop, 6, 60, d.loop); // settings from before there was a speed
     if ([...f.format.options].some((o: HTMLOptionElement) => o.value === `${raw.w}x${raw.h}`)) [d.w, d.h] = [raw.w, raw.h];
     for (const k of ['logo', 'glowOffset'] as const)
       d[k] = { x: num(raw[k]?.x, -1, 1, d[k].x), y: num(raw[k]?.y, -1, 1, d[k].y) };
@@ -264,7 +190,7 @@ const formats = [
     queued = false;
     if (playing && !recording) {
       // a tab coming back from the background carries on, it doesn't jump
-      p.phase = (p.phase + Math.min(now - clock, 100) / 1000 / p.loop) % 1;
+      p.phase = (p.phase + (Math.min(now - clock, 100) / 1000) * (p.speed / p.loop)) % 1;
     }
     clock = now;
     draw();
@@ -292,6 +218,7 @@ const formats = [
     form.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((r) => {
       r.closest('label')!.querySelector('output')!.textContent = String(Math.round(Number(r.value) * 100) / 100);
     });
+    f.speed.closest('label').querySelector('output').textContent = speedText(p);
     root.dataset.tint = p.tint;
     byId('play').textContent = playing ? 'Pause' : 'Play';
     byId('unpull').disabled = recording || !p.pulls.length;
@@ -312,7 +239,7 @@ const formats = [
   });
 
   const startFrom = (frame: LightParams) => {
-    p = { ...clone(frame), w: p.w, h: p.h, loop: p.loop };
+    p = { ...clone(frame), w: p.w, h: p.h, loop: p.loop, speed: p.speed };
     playing = false;
     sync();
     say('This is the Figma frame. Press Play to set it moving.');
@@ -443,7 +370,7 @@ const formats = [
       const blob = await loopVideo(light, shot, job.signal, (done) => say(`Making the video, ${Math.floor(done * 100)}%`));
       if (blob) {
         download(blob, fileName(shot.w, shot.h, 'mp4'));
-        say(`Saved a ${shot.loop} second loop as MP4.`);
+        say(`Saved a ${seconds(shot)} second loop as MP4.`);
       } else say('Video cancelled.');
     } catch (e) {
       say((e as Error).message);

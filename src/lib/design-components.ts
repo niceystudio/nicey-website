@@ -109,12 +109,30 @@ export const components: Component[] = [
     name: 'Light',
     file: 'src/components/ui/Light.astro',
     what: 'The brand light as a moving background. Fills its positioned parent, draws only on screen, holds still under reduced motion. Shape it in /studio/light.',
-    api: ["tint: 'blue' | 'pink'", 'seed, slide, angle, softness, glow, loop: as in the tool', 'at: { x, y } centre of the white glow', 'still: one frame'],
+    api: ["tint: 'blue' | 'pink'", 'seed, slide, angle, softness, glow, speed, loop: as in the tool', 'at: { x, y } centre of the white glow', 'still: one frame'],
+  },
+  {
+    name: 'Tiles',
+    file: 'src/components/ui/Tiles.astro',
+    what: 'The logo’s rounded squares as a background, turning near the mouse or a finger. Fills its positioned parent, holds still under reduced motion. Shape it in /studio/tiles.',
+    api: ["mode: 'still' (default) | 'mouse' | 'loop'", 'turn, rest, reach, trail, size, gap, corner, speed, loop: as in the tool', 'removed: [column, row][] from the middle tile, tiles left out', 'at: [column, row], a spot the tiles stay turned around'],
+  },
+  {
+    name: 'Bands',
+    file: 'src/components/ui/Bands.astro',
+    what: 'Upright columns of soft colour as a background. Still by default. Shape it in /studio/bands.',
+    api: ["tone: 'light' for navy text | 'dark' for white text", 'moving: columns widen and narrow, colour climbs and sinks', 'seed, softness, travel, climb, grain, speed, loop, edges: as in the tool'],
+  },
+  {
+    name: 'Ribbon',
+    file: 'src/components/ui/Ribbon.astro',
+    what: 'Strips of glass across the sky as a background, pink on the lower edge. Still by default. Shape it in /studio/ribbon.',
+    api: ['moving: the strips slide, a glint runs down the edge', 'count, width, gap, pink, blur, travel, speed, loop, slide: as in the tool'],
   },
   {
     name: 'Ground',
     file: 'src/components/ui/Ground.astro',
-    what: 'The still backgrounds from the Branding file. Fills its positioned parent. One per view, never under a paragraph.',
+    what: 'A still brand background by name. Fills its positioned parent. One per view, never under a paragraph. To make one move, use Tiles, Bands or Ribbon.',
     api: ["kind: 'sky' behind windows and screenshots | 'ribbon' behind product shots | 'bands' for wide panels and covers | 'tiles' for playful moments", "tone: 'light' | 'dark' (bands only)"],
   },
   {

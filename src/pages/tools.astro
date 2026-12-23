@@ -1,0 +1,134 @@
+---
+/**
+ * /tools: every studio tool on one page, live, for the team to pick from. A new tool in src/pages/studio gets a card here.
+ *
+ * Unlisted: not in the nav, noindex.
+ */
+import '../directions/a/a.css';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import SectionHead from '../components/SectionHead.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Button from '../components/ui/Button.astro';
+import Bands from '../components/ui/Bands.astro';
+import Light from '../components/ui/Light.astro';
+import Ribbon from '../components/ui/Ribbon.astro';
+import Tiles from '../components/ui/Tiles.astro';
+
+const tools = [
+  { id: 'light', name: 'Light', what: 'A moving curtain of light, in blue or pink. For heroes, launch posts and covers with one short line.', hand: 'Drag the logo to move the light, drag the curtain to fold it.' },
+  { id: 'bands', name: 'Bands', what: 'Upright columns of soft colour, light or dark. For wide covers, slides and quotes.', hand: 'Drag a column to move it or make it wider.' },
+  { id: 'ribbon', name: 'Ribbon', what: 'Two strips of glass across a clear sky. For product shots, with room for a screen or the logo.', hand: 'Drag a strip to slide it across.' },
+  { id: 'tiles', name: 'Tiles', what: 'The logo’s squares in a grid, turning near the mouse. For playful moments: events, hiring, the 404.', hand: 'Move the mouse to turn them, click one to take it out.' },
+];
+---
+
+<Base title="Tools · Nicey Studio" description="Every Nicey background tool on one page: light, bands, ribbon and tiles." noindex>
+  <div class="dir-a">
+    <Header variant="case" />
+    <main id="main" tabindex="-1" class="container-page tl">
+      <div class="tl-top">
+        <h1 class="m-0 text-h1">Tools</h1>
+        <p class="m-0 text-lead text-pretty text-ink-2">
+          Pick a background, shape it, then save it as a picture or a looping video. Every tool has the sizes for LinkedIn,
+          X, Instagram, YouTube and Contra.
+        </p>
+      </div>
+
+      <ul class="tl-list" role="list">
+        {tools.map((t) => (
+          <li class="tl-tool">
+            <div class="tl-pic">
+              {t.id === 'light' && <Light />}
+              {t.id === 'bands' && <Bands moving />}
+              {t.id === 'ribbon' && <Ribbon moving />}
+              {t.id === 'tiles' && <Tiles mode="mouse" />}
+            </div>
+            <h2 class="m-0 text-h3"><a href={`/studio/${t.id}`}>{t.name}</a></h2>
+            <p class="m-0 text-ink-2">{t.what}</p>
+            <p class="m-0 text-ink-2">{t.hand}</p>
+            <span class="pill pill-quiet tl-go" aria-hidden="true">Open {t.name.toLowerCase()}</span>
+          </li>
+        ))}
+      </ul>
+
+      <section aria-labelledby="tl-more" class="tl-more">
+        <SectionHead id="tl-more">Also useful</SectionHead>
+        <dl>
+          <div><dt><Button href="/brand" variant="quiet">Brand page</Button></dt><dd>Logo, colours, type, and when to use which background.</dd></div>
+          <div><dt><Button href="/brand.md" variant="quiet">Brand for agents</Button></dt><dd>The same rules as text, to paste into an AI tool.</dd></div>
+          <div><dt><Button href="/studio/field" variant="quiet">Pixel field</Button></dt><dd>The old pattern. Kept for old files, not for new work.</dd></div>
+        </dl>
+      </section>
+    </main>
+    <SiteFooter />
+  </div>
+</Base>
+
+<style>
+  .tl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xl);
+    padding-block: var(--spacing-xl) var(--spacing-section);
+  }
+  .tl-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    max-width: 60ch;
+  }
+  .tl-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+    gap: var(--spacing-2xl) var(--spacing-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tl-tool {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-2xs);
+  }
+  .tl-pic {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    overflow: hidden;
+    aspect-ratio: 1200 / 640;
+    margin-bottom: var(--spacing-xs);
+    border-radius: var(--radius-panel);
+  }
+  /* the whole card opens the tool */
+  .tl-tool a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-panel);
+  }
+  .tl-tool a:focus-visible {
+    outline: none;
+  }
+  .tl-tool a:focus-visible::after {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+  .tl-more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+  .tl-more dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: var(--spacing-md);
+    margin: 0;
+  }
+  .tl-more dd {
+    margin: 0;
+    color: var(--color-ink-2);
+  }
+</style>
