@@ -1,7 +1,7 @@
 /**
  * The packages: fixed scope, fixed price, fixed date (Goran, 21 Dec). Prices and scope live here only; /packages,
  * its Markdown twin, the homepage band and the JSON-LD all read this file.
- * Prices are Goran's drafts from the packages prompt, still to confirm. Proof comes from case-studies.ts only.
+ * Prices confirmed by Goran, 23 Dec 2026. Proof comes from case-studies.ts only.
  */
 import { links } from './links';
 
