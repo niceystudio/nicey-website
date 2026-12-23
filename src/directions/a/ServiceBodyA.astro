@@ -69,7 +69,7 @@ const other = p.slug === 'design-systems'
           )}
           {o.proof && (
             <Figure value={o.proof.value} size="sm">
-              {o.proof.caption} {o.proof.href && <a href={o.proof.href}>Seen at {o.proof.source}</a>}
+              {o.proof.caption}{' '}{o.proof.href && <a href={o.proof.href}>Seen at {o.proof.source}</a>}
             </Figure>
           )}
           {o.cta && <Button href={o.cta.href} variant="secondary" size="sm" class="sv-offer-cta">{o.cta.label}</Button>}
@@ -258,6 +258,8 @@ const other = p.slug === 'design-systems'
   }
   .sv-other a {
     color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-line-strong);
     text-underline-offset: 4px;
   }
 </style>

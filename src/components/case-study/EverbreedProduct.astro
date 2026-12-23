@@ -45,7 +45,7 @@ const steps = [
     text: 'A handful of real moments per season, like adding the rabbit. The app rewards accuracy, not activity.',
   },
 ];
-const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${base}/mobile-${id}.jpg` });
+const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${base}/mobile-${id}.webp` });
 ---
 
 <div class="ep" data-ep>
@@ -59,7 +59,7 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
             <span class="ep-text">{s.text}</span>
           </button>
           <div class="ep-phone ep-phone--inline" aria-hidden="true">
-            <video class="ep-video" muted playsinline preload="none" poster={clip(s.id).poster} width="393" height="852" data-ep-inline>
+            <video class="ep-video" muted playsinline preload="none" data-poster={clip(s.id).poster} width="393" height="852" data-ep-inline>
               <source src={clip(s.id).src} type="video/webm" />
             </video>
           </div>
@@ -72,7 +72,7 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
       <div class="ep-phone">
         {
           steps.map((s, i) => (
-            <video class="ep-video ep-layer" muted playsinline preload="none" poster={clip(s.id).poster} data-ep-clip={i} data-on={i === 0 ? '' : undefined}>
+            <video class="ep-video ep-layer" muted playsinline preload="none" data-poster={clip(s.id).poster} data-ep-clip={i} data-on={i === 0 ? '' : undefined}>
               <source src={clip(s.id).src} type="video/webm" />
             </video>
           ))
@@ -239,6 +239,20 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
       play(clips[i]);
     };
     steps.forEach((s, i) => s.addEventListener('click', () => (wide.matches ? show(i) : play(inline[i]))));
+
+    // the covers load when the phones come near: twelve pictures at the start would slow the top of the page.
+    // A hidden layout never gets near, so it loads none
+    const near = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          near.unobserve(e.target);
+          const v = e.target as HTMLVideoElement;
+          v.poster = v.dataset.poster!;
+        }),
+      { rootMargin: '800px' },
+    );
+    [...clips, ...inline].forEach((v) => near.observe(v));
 
     // with reduced motion a clip waits for a click
     if (still) return;

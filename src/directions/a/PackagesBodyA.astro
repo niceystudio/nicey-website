@@ -80,7 +80,7 @@ const rows: [string, (p: P) => string][] = [
         </div>
         {p.timeline && <Steps layout="list" items={p.timeline.map((t) => ({ when: t.when, name: t.what }))} />}
         {p.proof && (
-          <Figure value={p.proof.value} size="sm">{p.proof.caption} <a href={p.proof.href}>Seen at {p.proof.source}</a></Figure>
+          <Figure value={p.proof.value} size="sm">{p.proof.caption}{' '}<a href={p.proof.href}>Seen at {p.proof.source}</a></Figure>
         )}
         <p class="pk-offers m-0">Read more: {p.offers.map((o, j) => <>{j > 0 && ', '}<a href={o.href}>{o.label}</a></>)}</p>
       </div>
