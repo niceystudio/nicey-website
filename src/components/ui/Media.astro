@@ -33,7 +33,7 @@ if (src && alt === undefined) throw new Error(`Media: ${src} needs an alt text (
 const placeholder = !src;
 const show = !placeholder || import.meta.env.DEV || process.env.VERCEL_ENV === 'preview';
 const kindLabel = { photo: 'Photo', video: 'Video', screen: 'Screen recording', diagram: 'Diagram' }[kind];
-const load = { loading: eager ? 'eager' : 'lazy', decoding: 'async' } as const;
+const load = { loading: eager ? 'eager' : 'lazy', decoding: 'async', fetchpriority: eager ? 'high' : undefined } as const;
 const shape = ratio ?? (placeholder ? '16 / 9' : undefined);
 const Tag = caption ? 'figure' : 'div';
 ---
