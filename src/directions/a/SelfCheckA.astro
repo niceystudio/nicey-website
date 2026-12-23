@@ -8,11 +8,13 @@
  * Example only: statuses, no invented counts. It plays once when it scrolls in, again on Replay or on Copy prompt.
  * Reduced motion / no JS: the finished run is already in the markup.
  * 25 Nov (design system merge): the window is the shared terminal (.term / .term-bar, terminal tokens) and it sits
- * on an animated pixel field like the other two windows.
+ * on a brand ground like the other two windows.
  */
+import Stage from '../../components/ui/Stage.astro';
+import List from '../../components/ui/List.astro';
+import Label from '../../components/ui/Label.astro';
 import CopyPrompt from '../../components/CopyPrompt.astro';
 import { SITE } from '../../lib/site';
-import PixelFieldA from './PixelFieldA.astro';
 import { aiReadyPrompt, PILLARS } from '../../lib/ai-ready';
 import { links } from '../../data/links';
 
@@ -47,18 +49,15 @@ const gets = [
         <h3 class="sc-h m-0">Or let your agent check it first</h3>
       </div>
       <div class="sc-gets">
-        <p class="sc-k m-0">What you'll see</p>
-        <ul>
-          {gets.map((g) => <li><span aria-hidden="true">→</span><span>{g}</span></li>)}
-        </ul>
+        <Label as="p">What you'll see</Label>
+        <List items={gets} size="sm" />
       </div>
       <div class="sc-act">
         <CopyPrompt showFile={false} />
       </div>
     </div>
 
-    <div class="sc-stage">
-      <PixelFieldA mode="drift" seed={17} />
+    <Stage ground="sky">
       <div class="scr term" data-scr={JSON.stringify(script)} data-md-skip>
         <div class="scr-bar term-bar">
           <span class="scr-title"><span class="scr-title-who">your agent · </span>example run</span>
@@ -81,7 +80,7 @@ const gets = [
           <div class="scr-l"><b>→</b> Want to go through these? <a href={links.bookCall}>Book a call with Nicey</a></div>
         </div>
       </div>
-    </div>
+    </Stage>
 </div>
 
 <style>
@@ -119,57 +118,22 @@ const gets = [
     gap: 6px;
   }
   .sc-h {
-    font-size: 24px;
-    line-height: 1.2;
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
     font-weight: 400;
+    line-height: var(--text-h3--line-height);
     text-wrap: balance;
   }
-  /* same small label as the audit row (.pa-k) */
-  .sc-k {
-    margin-bottom: var(--spacing-xs);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    color: var(--color-muted);
-  }
-  .sc-gets ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .sc-gets {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-  }
-  .sc-gets li {
-    display: flex;
-    gap: var(--spacing-xs);
-    font-size: var(--text-body-sm);
-    line-height: 1.45;
-  }
-  .sc-gets li > span:first-child {
-    color: var(--color-ink-2);
   }
   .sc-act {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-xs);
-  }
-  .sc-stage {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    padding: var(--spacing-xl);
-    position: relative;
-    isolation: isolate;
-  }
-  .sc-stage > .scr {
-    position: relative;
-    z-index: 1;
-  }
-  @media (max-width: 639px) {
-    .sc-stage {
-      padding: var(--spacing-sm);
-    }
   }
 </style>
 
@@ -201,8 +165,8 @@ const gets = [
     min-height: 32px;
     padding: 0 var(--spacing-xs);
     border: 0;
-    border-radius: 6px;
-    background: rgb(243 240 233 / 0.08);
+    border-radius: var(--radius-chip);
+    background: var(--color-term-rule);
     color: var(--color-term-ink);
     font: inherit;
     cursor: pointer;
@@ -293,7 +257,7 @@ const gets = [
     border-radius: 4px;
     background: rgba(217, 210, 239, 0.18);
     color: var(--color-term-accent);
-    font-size: var(--text-caption-sm);
+    font-size: 11px;
   }
   .scr-spin {
     display: inline-block;

@@ -1,0 +1,65 @@
+---
+/**
+ * A number that carries a point: a result, a count, a price.
+ *
+ *   value    "1,071", "Free". Shrinks to stay on one line in a narrow column
+ *   unit     small text after it ("/ month")
+ *   size     lg for a row of results · sm inside a card or beside a paragraph
+ *   slot     one short line saying what the number is; links are fine
+ */
+interface Props {
+  value: string;
+  unit?: string;
+  size?: 'lg' | 'sm';
+  class?: string;
+}
+const { value, unit, size = 'lg', class: cls } = Astro.props;
+---
+
+<div class:list={['fig', `fig--${size}`, cls]}>
+  <p class="fig-v m-0">{value}{unit && <span class="fig-u"> {unit}</span>}</p>
+  {Astro.slots.has('default') && <p class="fig-l m-0"><slot /></p>}
+</div>
+
+<style>
+  .fig {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    width: 100%;
+    min-width: 0;
+    container-type: inline-size;
+  }
+  .fig--sm {
+    gap: var(--spacing-3xs);
+  }
+  .fig-v {
+    font-family: var(--font-display);
+    font-size: min(var(--text-h1), 19cqi);
+    line-height: var(--text-h1--line-height);
+    white-space: nowrap;
+    color: var(--color-ink);
+  }
+  .fig--sm .fig-v {
+    font-size: min(var(--text-h2), 19cqi);
+    line-height: var(--text-h2--line-height);
+  }
+  .fig-u {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    color: var(--color-ink-2);
+  }
+  .fig-l {
+    max-width: 34ch;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .fig-l :global(a) {
+    color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 4px;
+  }
+</style>

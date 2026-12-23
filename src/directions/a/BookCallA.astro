@@ -2,99 +2,105 @@
 /**
  * Direction A: "Book a call" with Goran, right after the free audit (Emir 23 Nov). Our own design, no embedded
  * scheduler: the button opens the booking page (links.bookCall, the cal.com intro the live site uses) in a new tab.
+ * The closing section, so it sits on the moving light: other folds and a slower loop than the hero. The words stay in
+ * the light's dark part for the whole loop: check the contrast again when changing its settings.
  * Copy is rough (Goran + Predrag polish).
  */
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
+import Light from '../../components/ui/Light.astro';
+import type { Tint } from '../../lib/light-field';
+
+interface Props {
+  /** the same light as the page's hero */
+  tint?: Tint;
+}
+const { tint = 'blue' } = Astro.props;
 ---
 
-<section aria-labelledby="call-head" class="container-page pb-section">
-  <div class="panel bc">
-    <div class="bc-in">
+<section id="call" aria-labelledby="call-head" class="bc">
+  <Light tint={tint} seed={24} slide={-0.5} angle={-30} softness={0.5} glow={0} loop={36} />
+  <div class="container-page bc-in">
+    <div class="bc-who">
       <img class="bc-photo" src="/team/goran.jpg" alt="Goran, founder of Nicey" width="400" height="400" loading="lazy" decoding="async" />
-      <div class="bc-text">
-        <p class="bc-who m-0"><span class="bc-name">Goran</span><span class="bc-role">Founder, Nicey</span></p>
-        <h2 id="call-head" class="bc-head m-0">Rather talk it through first?</h2>
-        <p class="bc-line m-0">Book a short intro call. Bring your Figma file or just the question.</p>
-      </div>
-      <Button href={links.bookCall} class="bc-btn" target="_blank" rel="noopener">
-        Book a call
-        <svg class="bc-ext" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3h8v8M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /></svg>
-        <span class="sr-only"> (opens in a new tab)</span>
-      </Button>
+      <p class="bc-names m-0"><span class="bc-name">Goran</span><span class="bc-role">Founder, Nicey</span></p>
     </div>
+    <div class="bc-text">
+      <h2 id="call-head" class="text-h2 m-0">Rather talk it through first?</h2>
+      <p class="text-body-lg m-0">Book a short intro call. Bring your Figma file or just the question.</p>
+    </div>
+    <Button variant="on-band" href={links.bookCall} class="bc-btn" target="_blank" rel="noopener">
+      Book a call
+      <svg class="bc-ext" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3h8v8M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" /></svg>
+      <span class="sr-only"> (opens in a new tab)</span>
+    </Button>
   </div>
 </section>
 
 <style>
+  /* edge to edge; the words keep the page's own column */
+  .bc {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-bottom: var(--spacing-section);
+    padding-block: var(--spacing-3xl);
+    color: var(--color-on-band);
+  }
   .bc-in {
-    display: grid;
-    grid-template-columns: 136px minmax(0, 1fr) auto;
-    align-items: center;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: var(--spacing-lg);
-    padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-lg) var(--spacing-lg);
-    background: var(--color-surface);
+  }
+  /* the page focus ring is too dark to see on the light */
+  .bc :global(a:focus-visible) {
+    outline-color: var(--color-on-band);
+  }
+  .bc-who {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
   }
   .bc-photo {
     display: block;
-    width: 136px;
-    height: 136px;
+    width: 96px;
+    height: 96px;
     object-fit: cover;
+    border-radius: var(--radius-code);
   }
-  .bc-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-xs);
+  .bc-names {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3xs);
   }
-  .bc-ext {
-    flex: none;
+  .bc-name {
+    font-family: var(--font-display);
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+  }
+  .bc-role {
+    font-size: var(--text-body-sm);
   }
   .bc-text {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
+    gap: var(--spacing-sm);
+    max-width: 520px;
   }
-  .bc-who {
-    display: flex;
-    align-items: baseline;
-    gap: var(--spacing-xs);
+  .bc-ext {
+    flex: none;
   }
-  .bc-name {
-    font-family: var(--font-display);
-    font-size: 22px;
-    line-height: 1;
-    color: var(--color-ink);
-  }
-  .bc-role {
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    color: var(--color-muted);
-  }
-  .bc-head {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(26px, 2.4vw, 34px);
-    line-height: 1.1;
-  }
-  .bc-line {
-    font-size: var(--text-body-sm);
-    line-height: 1.45;
-    color: var(--color-ink-2);
-  }
-  @media (max-width: 767px) {
-    .bc-in {
-      grid-template-columns: 96px minmax(0, 1fr);
-      gap: var(--spacing-md);
-      padding: var(--spacing-md);
+  @media (max-width: 1023px) {
+    .bc {
+      padding-block: var(--spacing-2xl);
     }
-    .bc-photo {
-      width: 96px;
-      height: 96px;
-    }
-    .bc-btn {
-      grid-column: 1 / -1;
-      justify-self: stretch;
-      justify-content: center;
+  }
+  @media (max-width: 639px) {
+    .bc :global(.bc-btn) {
+      align-self: stretch;
     }
   }
 </style>

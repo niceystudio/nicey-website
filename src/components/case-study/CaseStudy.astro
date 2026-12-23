@@ -8,7 +8,6 @@
 import Base from '../../layouts/Base.astro';
 import { SITE } from '../../lib/site';
 import Header from '../Header.astro';
-import PixelFieldA from '../../directions/a/PixelFieldA.astro';
 import Gaps from './Gaps.astro';
 import Shot from './Shot.astro';
 import NamesField from './NamesField.astro';
@@ -121,14 +120,12 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
   <Header variant="case" home={home} />
   <main id="main" tabindex="-1" class="cs" data-human>
     <section aria-labelledby="cs-title" class:list={[band, 'cs-hero-band']}>
-      {/* the full-width pixel field, as on the homepage and service heroes (Goran 27 Nov) */}
-      <PixelFieldA mode="drift" fade="left" seed={13} class="cs-field" />
       <div class="container-page cs-hero">
         <div class:list={['cs-hero-top', s.heroVisual && !heroB && 'cs-hero-top--visual', heroB && 'cs-hero-top--b']}>
           <div class="cs-hero-copy">
             <span class="caption text-ink-2">{s.kicker}</span>
-            <p class="m-0 text-case-name" style={`--name-len:${s.name.length}`}>{s.name}</p>
-            <h1 id="cs-title" class="m-0 max-w-[22ch] text-case-h1 text-balance">{s.statement}</h1>
+            <p class="m-0 text-display" style={`--name-len:${s.name.length}`}>{s.name}</p>
+            <h1 id="cs-title" class="m-0 max-w-[22ch] text-h2 text-balance">{s.statement}</h1>
             <p class="m-0 max-w-[52ch] text-body-lg text-pretty text-ink-2"><Gaps text={s.lede} /></p>
             {strip.length > 0 && (
               <dl class="cs-strip">
@@ -181,7 +178,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
         <section aria-labelledby="audit-head" class="container-page cs-lead">
           <div class="cs-audit bg-band text-on-band">
             <div class="flex max-w-[60ch] flex-col gap-1.5">
-              <h2 id="audit-head" class="m-0 text-h3-card">
+              <h2 id="audit-head" class="m-0 text-h4">
                 {s.lead.heading}
               </h2>
               <p class="m-0 text-body text-on-band-2">{s.lead.text}</p>
@@ -226,7 +223,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
               <h2 id="note-head" class="caption m-0 text-ink-2">
                 {s.note.heading}
               </h2>
-              <p class="m-0 flex-[1_1_420px] text-cta">{s.note.text}</p>
+              <p class="m-0 flex-[1_1_420px] text-body-lg">{s.note.text}</p>
             </div>
           </div>
         </section>
@@ -238,13 +235,13 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
     {s.decisions && <Decisions heading={s.decisions.heading} head={s.heads?.decisions} items={s.decisions.items} />}
 
     {!s.chapters && <section aria-labelledby="did-head" class="container-page cs-block cs-split">
-      <h2 id="did-head" class="cs-split-head m-0 text-case-h2">What we did</h2>
+      <h2 id="did-head" class="cs-split-head m-0 text-h2">What we did</h2>
       <ol class="cs-split-body cs-did">
         {
           s.did.map((d, i) => (
             <li>
               <span class="caption-sm pt-[5px] text-ink-2">{String(i + 1).padStart(2, '0')}</span>
-              <span class="text-lede">{d}</span>
+              <span class="text-body-lg">{d}</span>
             </li>
           ))
         }
@@ -258,19 +255,19 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
           <div class="cs-agentic bg-band text-on-band">
             <div class="flex flex-col gap-2.5">
               <span class="caption text-on-band-2">{s.agentic.kicker}</span>
-              <h2 id="agentic-head" class="m-0 max-w-[26ch] text-case-h2">
+              <h2 id="agentic-head" class="m-0 max-w-[26ch] text-h2">
                 {s.agentic.heading}
               </h2>
             </div>
             <ol class="cs-agentic-list" data-stagger>
               {s.agentic.items.map((it) => (
                 <li>
-                  <span class="font-mono text-caption text-on-band-accent">{it.label}</span>
-                  <span class="text-cta">{it.text}</span>
+                  <span class="text-caption text-on-band-accent">{it.label}</span>
+                  <span class="text-body-lg">{it.text}</span>
                 </li>
               ))}
             </ol>
-            <p class="m-0 max-w-[64ch] text-cta text-on-band-2">{s.agentic.footnote}</p>
+            <p class="m-0 max-w-[64ch] text-body-lg text-on-band-2">{s.agentic.footnote}</p>
           </div>
         </section>
       )
@@ -282,11 +279,11 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
         { id: 'changed-head', heading: 'What changed for the team', ...s.changed },
       ].map((b) => (
         <section aria-labelledby={b.id} class="container-page cs-block cs-split">
-          <h2 id={b.id} class="cs-split-head m-0 text-case-h2">
+          <h2 id={b.id} class="cs-split-head m-0 text-h2">
             {b.heading}
           </h2>
           <div class="cs-split-body flex flex-col gap-4">
-            <p class="m-0 text-lede text-pretty">
+            <p class="m-0 text-body-lg text-pretty">
               <Gaps text={b.text} />
             </p>
             <p class="cs-collect">
@@ -313,9 +310,9 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
       the homepage band, so this is built from the system instead of restyled per direction) */}
   <section aria-labelledby="cs-cta-head" class="cs-cta" data-human>
     <div class="container-page flex flex-col items-start gap-6 py-section">
-      <Label variant="section">{s.cta.action === 'audit' ? 'Free audit · read-only' : 'Work with us'}</Label>
-      <h2 id="cs-cta-head" class="m-0 max-w-[16ch] text-h2"><span class="h-print">{s.cta.heading}</span></h2>
-      <p class="m-0 max-w-[40ch] text-sub text-ink-2">{s.cta.text}</p>
+      <Label variant="caption">{s.cta.action === 'audit' ? 'Free audit · read-only' : 'Work with us'}</Label>
+      <h2 id="cs-cta-head" class="m-0 max-w-[16ch] text-h2">{s.cta.heading}</h2>
+      <p class="m-0 max-w-[40ch] text-lead text-ink-2">{s.cta.text}</p>
       <div class="mt-4 flex flex-wrap gap-2.5">
         {s.cta.action === 'audit' ? (
           <>
@@ -393,11 +390,6 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
     position: relative;
     overflow: hidden;
   }
-  @media (max-width: 767px) {
-    .cs-hero-band :global(.cs-field) {
-      opacity: 0.5;
-    }
-  }
   .cs-hero {
     position: relative;
     z-index: 1;
@@ -434,7 +426,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
     display: none;
   }
   .cs-hero-result {
-    font-size: var(--text-lede);
+    font-size: var(--text-body-lg);
     line-height: 1.35;
     font-weight: 500;
   }
@@ -479,7 +471,6 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
     gap: 2px;
   }
   .cs-strip dt {
-    font-family: var(--font-mono);
     font-size: var(--text-caption);
     color: var(--color-muted);
   }
@@ -489,7 +480,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
   }
   .cs-hero-context {
     margin: 0 0 var(--spacing-xs);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
     line-height: 1.5;
     color: var(--color-ink-2);
@@ -554,9 +545,9 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
   }
   .cs-num-fig {
     /* stays on one line in the narrowest cell: "1,071 → 0", "302 / 302" */
-    font-size: min(var(--text-case-figure), 19cqi);
-    line-height: var(--text-case-figure--line-height);
-    letter-spacing: var(--text-case-figure--letter-spacing);
+    font-size: min(var(--text-h2), 19cqi);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -580,8 +571,8 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
     border-radius: var(--radius-pill);
     background: var(--color-ink);
     color: var(--color-on-ink);
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
   }
   .cs-step--open {
     padding: var(--spacing-2xs) var(--spacing-xs);

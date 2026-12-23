@@ -32,7 +32,7 @@ function layout(edges: { from: string; to: string }[]) {
     <ul class="ch-surf">
       {b.items.map((it, k) => (
         <li style={`--i:${k}`}>
-          <span class="ch-surf-n font-mono text-caption text-ink-2">{String(k + 1).padStart(2, '0')}</span>
+          <span class="ch-surf-n text-caption text-ink-2">{String(k + 1).padStart(2, '0')}</span>
           <span class="text-body-lg">{it.name}</span>
           <span class="ch-surf-how caption-sm">{it.how}</span>
         </li>

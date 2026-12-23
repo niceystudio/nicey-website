@@ -18,9 +18,9 @@ const { heading, head, items } = Astro.props;
 
 <section aria-labelledby="decisions-head" class="container-page dc-wrap">
   {head ? (
-    <SectionHead id="decisions-head" caption={head.caption} class="mb-6" headingClass="max-w-[18ch]">{head.heading}</SectionHead>
+    <SectionHead id="decisions-head" caption={head.caption} headingClass="max-w-[18ch]">{head.heading}</SectionHead>
   ) : (
-    <h2 id="decisions-head" class="m-0 text-case-h2">{heading}</h2>
+    <h2 id="decisions-head" class="m-0 text-h2">{heading}</h2>
   )}
   <div class="dc panel" data-dc>
     <div class="dc-list" role="tablist" aria-label="Problems">
@@ -36,7 +36,7 @@ const { heading, head, items } = Astro.props;
             tabindex={i === 0 ? 0 : -1}
             data-dc-pick={i}
           >
-            <span class="font-mono text-caption text-ink-2">{String(i + 1).padStart(2, '0')}</span>
+            <span class="text-caption text-ink-2">{String(i + 1).padStart(2, '0')}</span>
             <span class="text-body">{it.title}</span>
             <i class="dc-prog" aria-hidden="true" />
           </button>
@@ -181,8 +181,8 @@ const { heading, head, items } = Astro.props;
   .dc-wrap {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    padding-top: var(--spacing-section);
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
   }
   .dc {
     display: grid;
@@ -558,7 +558,7 @@ const { heading, head, items } = Astro.props;
     gap: 8px;
     padding: 8px 0;
     border-top: 1px solid #f3f4f6;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 12px;
     color: #4b5563;
   }

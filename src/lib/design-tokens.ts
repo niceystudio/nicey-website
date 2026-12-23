@@ -88,11 +88,12 @@ export const byGroup = (g: Group) => tokens.filter((t) => t.group === g);
 
 /** colour tokens sorted into the families the brand page shows */
 export const colorFamilies: { title: string; note: string; match: RegExp }[] = [
+  { title: 'Brand', note: 'From Figma, the same day and night. The pale ones are never text on white.', match: /^--color-(navy|ice|pink)/ },
   { title: 'Page and ink', note: 'Backgrounds, text, rules.', match: /^--color-(page|surface|ink|muted|on-ink|line|dashed|cell|rule|dim)/ },
-  { title: 'Accent', note: 'One accent. Buttons, links, the system block, focus.', match: /^--color-(accent|on-accent|focus|hot)/ },
-  { title: 'Pastels', note: 'Pixel fields and markers. Never text.', match: /^--color-(sage|lavender|peach|butter|mauve|stone)$/ },
+  { title: 'Accent', note: 'Blue marks, pink warns. Both hold text on white.', match: /^--color-(accent|on-accent|focus|hot)/ },
+  { title: 'Markers', note: 'The brand tints under their old names, for case study data. Never text.', match: /^--color-(sage|lavender|peach|butter|mauve|stone)$/ },
   { title: 'Band', note: 'The dark band on case studies.', match: /^--color-(band|on-band)/ },
-  { title: 'Terminal', note: 'The terminal window, the same in both themes.', match: /^--color-term/ },
+  { title: 'Code window', note: 'The code window, the same in both themes.', match: /^--color-term/ },
 ];
 
 /** the JSON agents fetch at /tokens.json (W3C design-tokens shape: $value / $type, dark in $extensions) */

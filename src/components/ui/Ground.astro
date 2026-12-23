@@ -1,0 +1,38 @@
+---
+/**
+ * A still brand background by name. Fills its nearest positioned parent (give that `isolation: isolate`,
+ * `overflow: hidden` and a radius) and sits behind the content.
+ *
+ *   kind   sky      pale blue to near white. The quiet one: behind a window or a screenshot
+ *          ribbon   Ribbon.astro. Behind product shots
+ *          bands    Bands.astro. Wide panels and covers
+ *          tiles    Tiles.astro. Playful moments
+ *   tone   bands only: light (default) for navy text, dark for white text
+ *
+ * To make one move or change its settings, use that component itself. One background per view, never under a paragraph.
+ */
+import Bands from './Bands.astro';
+import Ribbon from './Ribbon.astro';
+import Tiles from './Tiles.astro';
+interface Props {
+  kind?: 'sky' | 'ribbon' | 'bands' | 'tiles';
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+const { kind = 'sky', tone = 'light', class: cls } = Astro.props;
+---
+
+{kind === 'bands' && <Bands tone={tone} class={cls} />}
+{kind === 'ribbon' && <Ribbon class={cls} />}
+{kind === 'tiles' && <Tiles class={cls} />}
+{kind === 'sky' && <div class:list={['ground', cls]} aria-hidden="true" />}
+
+<style>
+  .ground {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(#b9def8, #eef7fd);
+  }
+</style>

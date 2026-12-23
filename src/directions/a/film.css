@@ -6,11 +6,12 @@
   flex-direction: column;
   padding-top: 48px;
 }
-/* chapter bar: square mono tabs on the page, the active one filled while it plays */
+/* chapter bar: tabs on the page, the active one filled while it plays */
 .cw-bar {
   display: flex;
   border: 1px solid var(--a-rule);
   border-bottom: 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   background: var(--color-surface);
   overflow-x: auto;
   scrollbar-width: none;
@@ -27,7 +28,7 @@
   border-right: 1px solid var(--a-rule);
   background: transparent;
   color: var(--color-ink-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 13px;
   white-space: nowrap;
   cursor: pointer;
@@ -71,6 +72,7 @@
   padding: 40px;
   background: #e9ecf1;
   border: 1px solid var(--a-rule);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
 }
 @media (max-width: 1023px) {
   .cw-stage {
@@ -128,7 +130,7 @@
   box-shadow: 0 1px 2px rgba(31, 42, 61, 0.06);
 }
 .cw-name {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
   color: #6b7588;
   transition: color 200ms;

@@ -42,7 +42,7 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
     </span>
     <p class="sf-figure" aria-hidden="true"><span data-sf-fig>8</span><span class="sf-of"> rule sets</span></p>
     <p class="sr-only" aria-live="polite" data-sf-live>Before: 8 places, each with its own rules.</p>
-    <h3 class="m-0 mt-5 text-title">for the 8 places that can change a test’s status</h3>
+    <p class="m-0 mt-5 text-lead">for the 8 places that can change a test’s status</p>
     <p class="sf-note m-0 mt-3 max-w-[40ch] text-pretty text-ink-2" data-sf-note data-before={NOTE_BEFORE} data-after={NOTE_AFTER}>
       {NOTE_BEFORE}
     </p>
@@ -107,17 +107,17 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
   }
   .sf-figure {
     margin: var(--spacing-lg) 0 0 -0.04em;
-    font-size: min(clamp(72px, 8vw, 128px), 30cqi);
+    font-family: var(--font-display);
+    font-size: min(clamp(64px, 7vw, 112px), 30cqi);
     line-height: 0.9;
-    letter-spacing: -0.05em;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
+    font-weight: 400;
     white-space: nowrap;
   }
   .sf-of {
-    color: var(--color-muted);
+    margin-left: 0.15em;
+    color: var(--color-ink-2);
+    font-family: var(--font-sans);
     font-size: 0.3em;
-    letter-spacing: -0.02em;
   }
   .sf-seg {
     display: inline-flex;
@@ -132,7 +132,7 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
     border-radius: var(--radius-pill);
     background: transparent;
     color: var(--color-ink-2);
-    font-size: var(--text-label);
+    font-size: var(--text-body-sm);
     font-weight: 500;
     cursor: pointer;
     transition: transform 160ms var(--ease-out);
@@ -157,8 +157,14 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
     margin-inline: auto;
     height: auto;
     overflow: visible;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 12.5px;
+  }
+  /* on a phone the drawing shrinks, so its words are set larger to stay readable */
+  @container (max-width: 480px) {
+    .sf-svg {
+      font-size: 16px;
+    }
   }
   .sf-src rect {
     fill: var(--color-surface);

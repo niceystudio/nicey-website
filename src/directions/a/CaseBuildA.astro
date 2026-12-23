@@ -1,0 +1,18 @@
+---
+/** The last step of both design system case studies: how an agent goes from a spec to a screen, and what checks it. */
+import type { ChapterBlock } from '../../data/case-studies';
+import List from '../../components/ui/List.astro';
+import Steps from '../../components/ui/Steps.astro';
+
+interface Props {
+  flow: Extract<ChapterBlock, { kind: 'flow' }>;
+  check: Extract<ChapterBlock, { kind: 'checks' }>;
+}
+const { flow, check } = Astro.props;
+---
+
+<Steps layout="list" as="h4" items={flow.steps.map((x) => ({ name: x.name, text: x.text }))} />
+<div class="case-check">
+  <p class="caption m-0 text-ink-2">{check.title} · {check.subject} · {check.status}</p>
+  <List items={check.items.map((x) => `${x.value} ${x.label.toLowerCase()}`)} />
+</div>

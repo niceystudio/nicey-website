@@ -5,6 +5,7 @@
 import type { APIRoute } from 'astro';
 import { tokens, type Group } from '../lib/design-tokens';
 import { components, usedIn } from '../lib/design-components';
+import { RULES } from '../data/brand-rules';
 
 const titles: Record<Group, string> = {
   color: 'Colour',
@@ -27,7 +28,7 @@ export const GET: APIRoute = () => {
     '',
     '- Use a token for every colour, size, space, radius and shadow: `var(--token)` in CSS, or the Tailwind utility of the same name (`text-ink-2`, `bg-surface`, `p-md`). Never write a raw hex or px value the scale already has.',
     '- Use the components below instead of re-styling their classes. A call to action is always `<Button>`; a small label is always `<Label>`; a section always opens with `<SectionHead>`.',
-    '- Square corners, one accent, mono for labels and buttons, the pixel face for headlines.',
+    ...RULES.flatMap((r) => r.items.map((t) => `- ${t}`)),
     '- Changing a component or token changes every file listed under "Used in".',
     '',
     '## Components',

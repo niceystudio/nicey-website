@@ -1,0 +1,59 @@
+---
+/** Homepage packages: one card each, with the price and how long it takes. All facts come from src/data/packages.ts. */
+import { packages, packageHref } from '../../data/packages';
+import SectionHead from '../../components/SectionHead.astro';
+import Card from '../../components/ui/Card.astro';
+import Figure from '../../components/ui/Figure.astro';
+import Button from '../../components/ui/Button.astro';
+---
+
+<section id="packages" aria-labelledby="pb-head" class="container-page pb">
+  <SectionHead id="pb-head" caption="Packages">Fixed scope. Fixed price. Fixed date.</SectionHead>
+  <ul class="pb-cards" role="list">
+    {packages.map((p) => (
+      <li>
+        <Card title={p.name} href={packageHref(p.id)} tone={p.id === 'ai-ready-sprint' ? 'accent' : 'plain'}>
+          <p>{p.outcome}</p>
+          <Figure value={p.priceLabel} size="sm" class="pb-price">{p.per ? `per ${p.per}` : p.time}</Figure>
+        </Card>
+      </li>
+    ))}
+  </ul>
+  <Button href="/packages" variant="secondary" class="pb-all">Compare packages</Button>
+</section>
+
+<style>
+  .pb {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
+  }
+  .pb-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .pb-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .pb-cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--spacing-sm);
+    }
+  }
+  /* prices share one line across the row, however long the text above is */
+  .pb-cards :global(.pb-price) {
+    margin-top: auto;
+    padding-top: var(--spacing-lg);
+  }
+  .pb :global(.pb-all) {
+    align-self: flex-start;
+  }
+</style>

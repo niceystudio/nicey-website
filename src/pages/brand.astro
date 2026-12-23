@@ -14,7 +14,20 @@ import Button from '../components/ui/Button.astro';
 import Label from '../components/ui/Label.astro';
 import Terminal from '../components/ui/Terminal.astro';
 import Tabs from '../components/ui/Tabs.astro';
-import PixelFieldA from '../directions/a/PixelFieldA.astro';
+import Logo from '../components/ui/Logo.astro';
+import Light from '../components/ui/Light.astro';
+import Ground from '../components/ui/Ground.astro';
+import Tiles from '../components/ui/Tiles.astro';
+import Card from '../components/ui/Card.astro';
+import Figure from '../components/ui/Figure.astro';
+import List from '../components/ui/List.astro';
+import Steps from '../components/ui/Steps.astro';
+import Table from '../components/ui/Table.astro';
+import Stage from '../components/ui/Stage.astro';
+import Media from '../components/ui/Media.astro';
+import { designSystemsPage, productDesignPage } from '../data/service-pages';
+import { publishedCaseStudies, caseHref } from '../data/case-studies';
+import { RULES } from '../data/brand-rules';
 import { byGroup, colorFamilies, tokens } from '../lib/design-tokens';
 import { components, usedIn } from '../lib/design-components';
 
@@ -28,6 +41,16 @@ const shadows = byGroup('shadow');
 const ease = byGroup('ease');
 const file = (name: string) => components.find((c) => c.name === name)?.file;
 const use = Object.fromEntries(components.map((c) => [c.name, usedIn(c)]));
+const usedLine = (n: string) => (use[n].length ? `Used in ${use[n].length} files: ${use[n].join(' · ')}` : 'Not on a page yet');
+// real content for the examples
+const covers: Record<string, string> = {
+  'qbench-design-system': '/work/qbench/doc-cover.webp',
+  'qbench-status-workflows': '/work/qbench/status/01-draw.webp',
+  everbreed: '/work/everbreed/doc-cover.webp',
+};
+const cases = publishedCaseStudies.filter((c) => covers[c.slug]).slice(0, 3);
+const layers = designSystemsPage.article.sections.flatMap((s) => s.blocks).flatMap((b) => ('table' in b ? [b.table] : []))[0];
+const audit = designSystemsPage.offers.find((o) => o.id === 'free-audit-to-start')!;
 const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
 ---
 
@@ -40,34 +63,62 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
   <div class="dir-a">
     <Header variant="case" />
     <main id="main" tabindex="-1" class="br">
-      <div class="br-hero">
-      {/* the full-width pixel field, as on the other heroes (Goran 27 Nov) */}
-      <PixelFieldA mode="drift" fade="left" seed={19} class="br-hero-field" />
+      <div class="container-page">
+        <div class="br-hero">
+          <Light slide={-0.12} />
+          <h1 class="m-0 text-h1 br-h1">Design. Strategy. <span class="accent-word">Impact.</span></h1>
+          <Logo tone="color" size={96} class="br-hero-logo" />
+        </div>
+      </div>
       <section class="container-page br-intro">
-        <Label variant="section">Brand</Label>
-        <h1 class="m-0 br-h1">The system, all of it.</h1>
-        <p class="m-0 br-lede">
-          Every value here is read from <code>src/styles/global.css</code> and every component is the real one. Change
-          a token or a component and it changes here, on every page that uses it, and in what agents read.
+        <p class="m-0 text-lead br-lede">
+          The Nicey brand as the site uses it. Every value and component here is the real one, so a change in code
+          changes this page too.
         </p>
-        <p class="m-0 label-mono">Try it: “Change the style”, bottom right, repaints this page and every other.</p>
         <div class="br-links">
           <Button href="/brand.md" variant="secondary" size="sm">brand.md</Button>
           <Button href="/tokens.json" variant="secondary" size="sm">tokens.json</Button>
-          <span class="label-mono">{tokens.length} tokens · {components.length} components</span>
+          <span class="caption-sm text-muted">{tokens.length} tokens · {components.length} components</span>
         </div>
       </section>
-      </div>
+
+      {/* ---------- logo ---------- */}
+      <section class="container-page br-sec" aria-labelledby="br-logo">
+        <SectionHead id="br-logo">Logo</SectionHead>
+        <ul class="br-logos">
+          <li><div class="br-logo"><Logo tone="color" name size={72} label="Nicey logo with name, in colour" /></div><p class="m-0 caption text-ink-2">In colour on white, light grey and ice.</p></li>
+          <li><div class="br-logo br-logo--navy"><Logo tone="white" name size={72} label="Nicey logo with name, in white" /></div><p class="m-0 caption text-ink-2">White on navy, dark light and photos. The navy bar would disappear there.</p></li>
+          <li><div class="br-logo br-logo--ice"><Logo tone="color" size={72} label="Nicey mark in colour" /></div><p class="m-0 caption text-ink-2">The mark alone where the name is already said, down to 16px.</p></li>
+        </ul>
+      </section>
+
+      {/* ---------- backgrounds ---------- */}
+      <section class="container-page br-sec" aria-labelledby="br-light">
+        <SectionHead id="br-light">Light and backgrounds</SectionHead>
+        <ul class="br-lights">
+          <li class="br-wide"><div class="br-light br-light--wide"><Light /></div><p class="m-0 caption"><b>Light.</b> Moves slowly. Hero and closing section only.</p></li>
+          <li><div class="br-light"><Light tint="pink" slide={0.163} at={{ x: 0.77, y: 1 }} still /></div><p class="m-0 caption"><b>Pink light.</b> Product design and packages.</p></li>
+          <li><div class="br-light"><Ground kind="bands" tone="dark" /></div><p class="m-0 caption"><b>Bands, dark.</b> Covers and share images, white text.</p></li>
+          <li><div class="br-light"><Ground kind="bands" /></div><p class="m-0 caption"><b>Bands, light.</b> Wide panels, navy text.</p></li>
+          <li><div class="br-light"><Ground kind="ribbon" /></div><p class="m-0 caption"><b>Ribbon.</b> Behind product shots.</p></li>
+          <li><div class="br-light"><Tiles mode="mouse" /></div><p class="m-0 caption"><b>Tiles.</b> Turn near the mouse. Playful moments: events, the 404.</p></li>
+          <li><div class="br-light"><Ground kind="sky" /></div><p class="m-0 caption"><b>Sky.</b> The quiet one, behind windows and screenshots.</p></li>
+        </ul>
+        <div class="br-links"><Button href="/tools" variant="quiet">Open the tools</Button></div>
+      </section>
 
       {/* ---------- colour ---------- */}
       <section class="container-page br-sec" aria-labelledby="br-color">
-        <SectionHead id="br-color" caption="Colour">Colour</SectionHead>
+        <SectionHead id="br-color">Colour</SectionHead>
+        <div class="br-mix" aria-label="How much of each colour a page carries: mostly white, then navy, ice and a little pink" role="img">
+          <span style="flex:60;background:#ffffff"></span><span style="flex:20;background:var(--color-navy)"></span><span style="flex:14;background:var(--color-ice)"></span><span style="flex:6;background:var(--color-pink)"></span>
+        </div>
         {
           families.map((f) => (
             <div class="br-group">
               <div class="br-group-head">
                 <h3 class="m-0 br-h3">{f.title}</h3>
-                <p class="m-0 label-mono">{f.note}</p>
+                <p class="m-0 caption-sm text-muted">{f.note}</p>
               </div>
               <ul class="br-swatches">
                 {f.items.map((c) => (
@@ -88,7 +139,11 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
 
       {/* ---------- type ---------- */}
       <section class="container-page br-sec" aria-labelledby="br-type">
-        <SectionHead id="br-type" caption="Typography">Typography</SectionHead>
+        <SectionHead id="br-type">Typography</SectionHead>
+        <div class="br-spec">
+          <p class="m-0 text-display">We design brands that stand, and products that grow.</p>
+          <p class="m-0 text-lead text-ink-2">Systems, tokens and components that designers, engineers and coding agents read the same way.</p>
+        </div>
         <ul class="br-fonts">
           {
             fonts.map((f) => (
@@ -113,12 +168,8 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
                     {t.lineHeight && ` / ${t.lineHeight}`}
                   </span>
                 </div>
-                {/* the real utility class too, so the face the site pairs with it (pixel for h2, names…) shows here */}
-                <span
-                  class:list={['br-type-sample', `text-${t.name.replace('--text-', '')}`]}
-                  style={`font-size:var(${t.name});line-height:${t.lineHeight ?? 1.2};letter-spacing:${t.letterSpacing ?? 'normal'}`}
-                >
-                  Systems agents read
+                <span class={`br-type-sample text-${t.name.replace('--text-', '')} ${t.name === '--text-code' ? 'font-mono' : ''}`}>
+                  Systems that hold
                 </span>
               </li>
             ))
@@ -128,7 +179,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
 
       {/* ---------- space, shape, elevation, motion ---------- */}
       <section class="container-page br-sec" aria-labelledby="br-space">
-        <SectionHead id="br-space" caption="Spacing">Spacing</SectionHead>
+        <SectionHead id="br-space">Spacing</SectionHead>
         <ul class="br-space">
           {
             spacing.map((s) => (
@@ -140,14 +191,14 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
             ))
           }
         </ul>
-        <p class="m-0 label-mono br-foot">
+        <p class="m-0 caption-sm text-muted br-foot">
           The 3xs–3xl scale sits on the 4/8px grid. Section, gutter and cell are layout roles; they shrink on small
           screens.
         </p>
       </section>
 
       <section class="container-page br-sec" aria-labelledby="br-shape">
-        <SectionHead id="br-shape" caption="Shape · elevation · motion">Radius, shadow, easing</SectionHead>
+        <SectionHead id="br-shape">Radius, shadow, easing</SectionHead>
         <div class="br-tiles">
           {
             radius.map((r) => (
@@ -179,28 +230,48 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
             ))
           }
         </div>
-        <p class="m-0 label-mono br-foot">Square everywhere (Direction A). Only windows cast a shadow.</p>
+        <p class="m-0 caption-sm text-muted br-foot">Corners follow the logo. Only windows cast a shadow.</p>
+      </section>
+
+      {/* ---------- rules ---------- */}
+      <section class="container-page br-sec" aria-labelledby="br-rules">
+        <SectionHead id="br-rules">Rules</SectionHead>
+        <div class="br-rules">
+          {RULES.map((r) => (
+            <div>
+              <h3 class="m-0 br-h3">{r.title}</h3>
+              <ul>{r.items.map((t) => <li>{t}</li>)}</ul>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ---------- components ---------- */}
       <section class="container-page br-sec" aria-labelledby="br-comp">
-        <SectionHead id="br-comp" caption="Components">Components</SectionHead>
+        <SectionHead id="br-comp">Components</SectionHead>
 
         <article class="br-comp">
           <header class="br-comp-head">
             <h3 class="m-0 br-h3">Button</h3>
             <code class="br-val">{file('Button')}</code>
           </header>
-          <div class="br-demo">
-            <Button href="#br-comp">Primary</Button>
-            <Button href="#br-comp" variant="secondary">Secondary</Button>
-            <Button href="#br-comp" size="sm">Primary sm</Button>
-            <Button href="#br-comp" variant="secondary" size="sm">Secondary sm</Button>
+          <div class="br-btns">
+            <div class="br-btn-row">
+              <Button href="#br-comp">Book a call</Button>
+              <Button href="#br-comp" variant="secondary">Get a free audit</Button>
+              <Button href="#br-comp" variant="quiet">See the work</Button>
+            </div>
+            <div class="br-btn-row">
+              <Button href="#br-comp" size="sm">Book a call</Button>
+              <Button href="#br-comp" variant="secondary" size="sm">Get a free audit</Button>
+              <Button href="#br-comp" variant="quiet" size="sm">See the work</Button>
+            </div>
+            <div class="br-btn-row br-btn-row--navy">
+              <Button href="#br-comp" variant="on-band">Book a call</Button>
+              <Button href="#br-comp" variant="on-band-outline">Get a free audit</Button>
+            </div>
           </div>
-          <div class="br-demo br-demo--band">
-            <Button href="#br-comp" variant="on-band">On band</Button>
-            <Button href="#br-comp" variant="on-band-outline">On band outline</Button>
-          </div>
+          <p class="m-0 caption text-ink-2">Primary, secondary, quiet. Large is 52px, small is 44px. On navy: white, then outline.</p>
           <p class="m-0 br-used">Used in {use.Button.length} files: {use.Button.join(' · ')}</p>
         </article>
 
@@ -210,10 +281,8 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
             <code class="br-val">{file('Label')}</code>
           </header>
           <div class="br-demo br-demo--col">
-            <Label variant="section">section · a caption with the path prefix</Label>
-            <Label variant="caption">caption · a kicker</Label>
-            <Label variant="meta">meta · design system + product · lims</Label>
-            <Label variant="mono">mono · How it goes</Label>
+            <Label variant="caption">How it goes</Label>
+            <Label variant="meta">Design system + product · LIMS</Label>
           </div>
           <p class="m-0 br-used">Used in {use.Label.length} files: {use.Label.join(' · ')}</p>
         </article>
@@ -227,6 +296,118 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
             <SectionHead id="br-demo-head" caption="Section caption">A section heading.</SectionHead>
           </div>
           <p class="m-0 br-used">Used in {use.SectionHead.length} files: {use.SectionHead.join(' · ')}</p>
+        </article>
+
+        <article class="br-comp">
+          <header class="br-comp-head">
+            <h3 class="m-0 br-h3">Card</h3>
+            <code class="br-val">{file('Card')}</code>
+          </header>
+          <div class="br-sheet br-grid3">
+            {cases.map((c) => (
+              <Card as="h4" title={c.linkName} label={c.kicker} href={caseHref(c.slug)} go="Read the case study" image={{ src: covers[c.slug], width: 1600, height: 1000 }}>
+                <p>{c.statement}</p>
+              </Card>
+            ))}
+          </div>
+          <div class="br-sheet br-grid2">
+            <Card as="h4" title="You know what drifted and what to fix first." label="Free audit" tone="accent">
+              <Figure value="Free" size="sm">One week. We never edit your file.</Figure>
+              <List items={audit.youGet} size="sm" />
+              <Button slot="action" href="/#audit">Get a free audit</Button>
+            </Card>
+            <div class="br-pair">
+              <Card as="h4" title="Design systems" label="Service" href="/design-systems" go="See the service">
+                <p>Audit, tokens, components and AI-ready documentation.</p>
+              </Card>
+              <Card as="h4" title="Product design" label="Service" href="/product-design" go="See the service">
+                <p>Complex workflows designed on the system, with AI in the loop.</p>
+              </Card>
+            </div>
+          </div>
+          <p class="m-0 caption text-ink-2">With href the whole card is one link. With a button it is not. One accent card in a row at most.</p>
+          <p class="m-0 br-used">{usedLine('Card')}</p>
+        </article>
+
+        <article class="br-comp">
+          <header class="br-comp-head">
+            <h3 class="m-0 br-h3">Figure</h3>
+            <code class="br-val">{file('Figure')}</code>
+          </header>
+          <div class="br-sheet br-grid4">
+            {designSystemsPage.numbers!.items.map((n) => <Figure value={n.value}>{n.label}</Figure>)}
+          </div>
+          <div class="br-sheet br-grid4">
+            <Figure value="Free" size="sm">Inside a card, or beside text.</Figure>
+          </div>
+          <p class="m-0 br-used">{usedLine('Figure')}</p>
+        </article>
+
+        <article class="br-comp">
+          <header class="br-comp-head">
+            <h3 class="m-0 br-h3">List</h3>
+            <code class="br-val">{file('List')}</code>
+          </header>
+          <div class="br-sheet br-grid2">
+            <div class="br-stack"><Label as="p">Included</Label><List items={audit.youGet} /></div>
+            <div class="br-stack"><Label as="p">Not included</Label><List kind="out" items={['Changes to your file. We only read it.']} /></div>
+          </div>
+          <p class="m-0 br-used">{usedLine('List')}</p>
+        </article>
+
+        <article class="br-comp">
+          <header class="br-comp-head">
+            <h3 class="m-0 br-h3">Steps</h3>
+            <code class="br-val">{file('Steps')}</code>
+          </header>
+          <div class="br-sheet"><Steps as="h4" items={designSystemsPage.steps.items} /></div>
+          <div class="br-sheet"><Steps as="h4" layout="list" items={productDesignPage.steps.items} /></div>
+          <p class="m-0 caption text-ink-2">Row for short steps, list for longer text. A time can take the place of the number.</p>
+          <p class="m-0 br-used">{usedLine('Steps')}</p>
+        </article>
+
+        <article class="br-comp">
+          <header class="br-comp-head">
+            <h3 class="m-0 br-h3">Table</h3>
+            <code class="br-val">{file('Table')}</code>
+          </header>
+          <div class="br-sheet"><Table caption="What a design system holds" head={layers.head} rows={layers.rows} /></div>
+          <p class="m-0 br-used">{usedLine('Table')}</p>
+        </article>
+
+        <article class="br-comp">
+          <header class="br-comp-head">
+            <h3 class="m-0 br-h3">Stage</h3>
+            <code class="br-val">{file('Stage')}</code>
+          </header>
+          <div class="br-sheet">
+            <Stage align="bottom" width={960}>
+              <Media src="/work/everbreed/desktop-care.jpg" alt="Everbreed on desktop: the care and health records of a project" width={2160} height={2045} ratio="16 / 9" />
+            </Stage>
+          </div>
+          <div class="br-sheet br-grid2">
+            <Stage ground="ribbon" width={520}>
+              <Terminal src="button.md"><pre class="term-body term-cursor" tabindex="0" aria-label="button.md"><span class="term-ps">$</span> nicey read Button{'\n\n'}variant   primary | secondary{'\n'}size      sm | lg</pre></Terminal>
+            </Stage>
+            <Stage ground="bands" width={200} caption="Everbreed: the weekly care summary.">
+              <Media kind="screen" src="/work/everbreed/mobile-care.webm" poster="/work/everbreed/mobile-care.webp" alt="Everbreed app: the weekly care summary" width={393} height={852} />
+            </Stage>
+          </div>
+          <p class="m-0 caption text-ink-2">One thing on each. A screenshot can stand on the lower edge.</p>
+          <p class="m-0 br-used">{usedLine('Stage')}</p>
+        </article>
+
+        <article class="br-comp">
+          <header class="br-comp-head">
+            <h3 class="m-0 br-h3">Media</h3>
+            <code class="br-val">{file('Media')}</code>
+          </header>
+          <div class="br-sheet br-grid2">
+            <Media src="/work/qbench/product.webp" alt="QBench: a workflow drawn as connected statuses" width={976} height={600} ratio="16 / 10" caption="An image, cropped to 16:10." />
+            <Media kind="video" note="What should go here, in one or two sentences." ratio="16 / 10" caption="The place for a file we still have to make. Never on the live site." />
+          </div>
+          <p class="m-0 caption text-ink-2">Clips loop while they are on screen and have a pause button.</p>
+          <p class="m-0 br-used">{usedLine('Media')}</p>
         </article>
 
         <article class="br-comp">
@@ -249,31 +430,18 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
             <h3 class="m-0 br-h3">Terminal</h3>
             <code class="br-val">{file('Terminal')}</code>
           </header>
-          <div class="br-demo br-demo--stage">
-            <PixelFieldA mode="rings" seed={3} cx={0.8} cy={0.4} />
+          <div class="br-demo br-demo--stage" data-br-tabs>
+            <Ground kind="ribbon" />
             <Terminal src="button.md" tabsLabel="Example tabs" class="br-term">
               <Fragment slot="tabs">
                 <button type="button" role="tab" class="term-tab" aria-selected="true">Figma</button>
                 <button type="button" role="tab" class="term-tab" aria-selected="false">Tokens</button>
                 <button type="button" role="tab" class="term-tab" aria-selected="false">Agent</button>
               </Fragment>
-              <pre class="term-body term-cursor"><span class="term-ps">$</span> nicey read Button{'\n'}<span class="term-note"># one component, read the same way by people and agents</span>{'\n\n'}variant   primary | secondary{'\n'}size      sm | lg</pre>
+              <pre class="term-body term-cursor" tabindex="0" aria-label="button.md"><span class="term-ps">$</span> nicey read Button{'\n'}<span class="term-note"># one component, read the same way by people and agents</span>{'\n\n'}variant   primary | secondary{'\n'}size      sm | lg</pre>
             </Terminal>
           </div>
           <p class="m-0 br-used">Used in {use.Terminal.length} files: {use.Terminal.join(' · ')} · plus the QBench reader (term classes)</p>
-        </article>
-
-        <article class="br-comp">
-          <header class="br-comp-head">
-            <h3 class="m-0 br-h3">PixelField</h3>
-            <code class="br-val">{file('PixelFieldA')}</code>
-          </header>
-          <div class="br-fields">
-            <div class="br-field"><PixelFieldA mode="drift" seed={11} /><span class="label-mono">drift</span></div>
-            <div class="br-field"><PixelFieldA mode="rings" seed={5} cx={0.7} /><span class="label-mono">rings</span></div>
-            <div class="br-field"><PixelFieldA mode="drop" seed={9} cx={0.6} /><span class="label-mono">drop</span></div>
-          </div>
-          <p class="m-0 br-used">Used in {use.PixelFieldA.length} files: {use.PixelFieldA.join(' · ')}</p>
         </article>
 
         <article class="br-comp">
@@ -303,12 +471,125 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
   }
   .br-hero {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
+    aspect-ratio: 1200 / 560;
+    min-height: 360px;
+    width: 100%;
+    margin-top: var(--spacing-md);
+    padding: clamp(24px, 4vw, 56px);
+    border-radius: var(--radius-panel);
   }
-  @media (max-width: 767px) {
-    .br-hero :global(.br-hero-field) {
-      opacity: 0.5;
-    }
+  .br-hero > :not(:first-child) {
+    position: relative;
+    z-index: 1;
+  }
+  .br-hero :global(.br-hero-logo) {
+    position: absolute;
+    right: clamp(24px, 4vw, 56px);
+    bottom: clamp(24px, 4vw, 56px);
+  }
+  .br-logos,
+  .br-lights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: var(--spacing-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .br-logos > li,
+  .br-lights > li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+  .br-wide {
+    grid-column: 1 / -1;
+  }
+  .br-light--wide {
+    aspect-ratio: 1200 / 480 !important;
+  }
+  .br-lights b {
+    font-weight: 500;
+  }
+  .br-lights .caption {
+    color: var(--color-ink-2);
+  }
+  .br-mix {
+    display: flex;
+    height: clamp(120px, 18vw, 220px);
+    overflow: hidden;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-panel);
+  }
+  .br-spec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    padding-block: var(--spacing-md) var(--spacing-xl);
+  }
+  .br-spec > .text-display {
+    max-width: 15ch;
+    text-wrap: balance;
+  }
+  .br-spec > .text-lead {
+    max-width: 40ch;
+  }
+  .br-btns {
+    overflow: hidden;
+    border-radius: var(--radius-code);
+    background: var(--color-page);
+  }
+  .br-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-lg);
+  }
+  .br-btn-row + .br-btn-row:not(.br-btn-row--navy) {
+    padding-top: 0;
+  }
+  .br-btn-row--navy {
+    background: var(--color-navy);
+  }
+  .br-rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+    gap: var(--spacing-xl);
+  }
+  .br-rules ul {
+    display: flex;
+    flex-direction: column;
+    margin: var(--spacing-sm) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .br-rules li {
+    padding-block: var(--spacing-xs);
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-ink-2);
+  }
+  /* grounds are fixed, not themed: this shows which logo goes on which */
+  .br-logo {
+    display: grid;
+    place-items: center;
+    height: 260px;
+    border-radius: var(--radius-panel);
+    background: #f3f3f3;
+  }
+  .br-logo--ice {
+    background: var(--color-ice);
+  }
+  .br-logo--navy {
+    background: var(--color-navy);
+  }
+  .br-light {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1200 / 640;
+    border-radius: var(--radius-panel);
   }
   .br-intro {
     position: relative;
@@ -317,23 +598,14 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-md);
-    padding-block: var(--spacing-3xl) var(--spacing-2xl);
+    padding-block: var(--spacing-xl) var(--spacing-2xl);
   }
   .br-h1 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: var(--text-h1);
-    line-height: 1;
+    color: #ffffff;
   }
   .br-lede {
     max-width: 60ch;
-    font-size: var(--text-body-lg);
-    line-height: var(--text-body-lg--line-height);
     color: var(--color-ink-2);
-  }
-  .br-lede code {
-    font-family: var(--font-mono);
-    font-size: 0.9em;
   }
   .br-links {
     display: flex;
@@ -351,16 +623,16 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
   .br-h3 {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: var(--text-h3-card);
+    font-size: var(--text-h4);
     line-height: 1.1;
   }
   .br-name {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
     color: var(--color-ink);
   }
   .br-val {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
     color: var(--color-muted);
     overflow-wrap: anywhere;
@@ -401,6 +673,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     height: 72px;
     margin-bottom: var(--spacing-2xs);
     border: 1px solid var(--color-rule);
+    border-radius: var(--radius-code);
   }
 
   /* type */
@@ -417,7 +690,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     flex-direction: column;
     gap: var(--spacing-3xs);
     padding: var(--spacing-md);
-    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-code);
     background: var(--color-surface);
   }
   .br-font-sample {
@@ -444,6 +717,8 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     gap: var(--spacing-3xs);
   }
   .br-type-sample {
+    /* room for descenders: the figure sizes have a line height under 1 */
+    padding-bottom: 0.25em;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -483,7 +758,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     width: 100%;
     height: 96px;
     margin-bottom: var(--spacing-2xs);
-    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-code);
     background: var(--color-surface);
   }
   .br-shape--lift {
@@ -521,7 +796,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     flex-direction: column;
     gap: var(--spacing-md);
     padding: var(--spacing-lg);
-    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-panel);
     background: var(--color-surface);
   }
   .br-comp-head {
@@ -537,15 +812,45 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     align-items: center;
     gap: var(--spacing-xs);
   }
+  /* examples on the page's own ground, since these parts bring their own surface */
+  .br-sheet {
+    display: grid;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-code);
+    background: var(--color-page);
+  }
+  .br-grid2 {
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  }
+  .br-grid3 {
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  }
+  .br-grid4 {
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: var(--spacing-lg);
+  }
+  .br-pair {
+    display: grid;
+    gap: var(--spacing-md);
+  }
+  .br-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
   .br-demo--col {
     flex-direction: column;
     align-items: flex-start;
   }
   .br-demo--band {
     padding: var(--spacing-md);
+    border-radius: var(--radius-code);
     background: var(--color-band);
   }
   .br-demo--stage {
+    overflow: hidden;
+    border-radius: var(--radius-code);
     position: relative;
     isolation: isolate;
     justify-content: center;
@@ -557,27 +862,10 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     width: min(560px, 100%);
   }
   .br-used {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
     color: var(--color-muted);
     overflow-wrap: anywhere;
-  }
-  .br-fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: var(--spacing-sm);
-  }
-  .br-field {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    height: 160px;
-    padding: var(--spacing-xs);
-    border: 1px solid var(--color-rule);
-  }
-  .br-field > .label-mono {
-    position: relative;
-    z-index: 1;
   }
   .br-panel {
     display: grid;
@@ -585,7 +873,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
   }
   .br-panel > li {
     padding: var(--spacing-md);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-caption);
     color: var(--color-ink-2);
   }
@@ -601,7 +889,10 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     }
   }
   .br-tabs {
-    border: 1px solid var(--color-rule);
+    overflow: hidden;
+    padding: var(--spacing-xs) var(--spacing-md) var(--spacing-md);
+    border-radius: var(--radius-code);
+    background: var(--color-page);
   }
 </style>
 

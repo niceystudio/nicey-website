@@ -8,6 +8,8 @@
  * All motion is a whole number of turns of one phase (0..1), so every loop closes without a cut.
  */
 import { mulberry32 } from './pixel-field';
+import { loopVideo as recordLoop } from './loop-video';
+import { GRAIN, createShader, rgb } from './shader';
 
 export type Tint = 'blue' | 'pink';
 export type Pull = { x: number; y: number; dx: number; dy: number };
@@ -28,8 +30,10 @@ export type LightParams = {
   glow: number;
   /** 1 is the grain measured in the Figma image */
   grain: number;
-  /** seconds for one full loop */
+  /** seconds for one full loop at speed 1 */
   loop: number;
+  /** 1 is the default, 2 is twice as fast. The loop, and a video of it, gets shorter with it */
+  speed: number;
   /** where in the loop the picture is, 0..1 */
   phase: number;
   /** centre of the logo, as a fraction of the canvas */
@@ -58,6 +62,7 @@ export const BLUE_FRAME: LightParams = {
   glow: 1,
   grain: 1,
   loop: 20,
+  speed: 1,
   phase: 0,
   logo: { x: 1946 / FRAME.w, y: 973 / FRAME.h },
   glowOffset: { x: -99.3 / UNIT, y: 486 / UNIT },
@@ -91,9 +96,6 @@ const FOLDS = [
   [-0.2621, 0.0671, -0.4586, -0.5761, 0.486, 0.2337, 3.2482, 1.175],
 ];
 
-const VERTEX = `#version 300 es
-in vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }`;
-
 const FRAGMENT = `#version 300 es
 precision highp float;
 precision highp int;
@@ -108,12 +110,7 @@ uniform float uPhase, uAngle, uSlide, uGlowOn, uGrain;
 out vec4 color;
 const float TAU = 6.2831853;
 
-float hash(ivec2 p, int f) {
-  uvec3 v = uvec3(p.x, p.y, f) * uvec3(1597334677u, 3812015801u, 2798796415u);
-  uint n = (v.x ^ v.y ^ v.z) * 1597334677u;
-  n ^= n >> 15; n *= 2246822519u; n ^= n >> 13;
-  return float(n >> 8) / 16777215.;
-}
+${GRAIN}
 float grain(vec2 p, int f) {
   ivec2 i = ivec2(floor(p)); vec2 u = fract(p);
   return mix(mix(hash(i, f), hash(i + ivec2(1, 0), f), u.x),
@@ -170,8 +167,6 @@ void main() {
   color = vec4(c, 1.);
 }`;
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-
 /** the folds for a seed: position, angle, strength and the way each one moves */
 function arrange(seed: number) {
   const rand = mulberry32(seed || 1);
@@ -187,43 +182,12 @@ function arrange(seed: number) {
 export type Light = { canvas: HTMLCanvasElement; render: (p: LightParams, w: number, h: number, frame: number) => void };
 
 export function createLight(): Light {
-  const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
-  if (!gl) throw new Error('This tool needs WebGL 2, which this browser has turned off.');
-
-  const program = gl.createProgram()!;
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? 'Shader error');
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, 'a');
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-
-  const names = new Map<string, WebGLUniformLocation | null>();
-  const at = (n: string) => {
-    if (!names.has(n)) names.set(n, gl.getUniformLocation(program, n));
-    return names.get(n)!;
-  };
+  const { canvas, gl, at, size } = createShader(FRAGMENT);
 
   return {
     canvas,
     render(p, w, h, frame) {
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      if (gl.isContextLost()) throw new Error('The browser dropped the graphics context. Reload the page.');
-      // browsers quietly shrink a buffer they can't allocate, which would export a cropped picture
-      if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw new Error('This size is too big for this graphics card.');
-      gl.viewport(0, 0, w, h);
+      size(w, h);
       const folds = arrange(p.seed);
       const soft = p.softness;
       gl.uniform2f(at('uSize'), w, h);
@@ -280,14 +244,21 @@ export const toCurtain = (x: number, y: number) => ({ x: x * ASPECT, y });
 export const MAX_PULL = 0.45;
 
 // ---- the logo, from Figma (186:18), drawn as paths so it is sharp at any size ----
-const LOGO_BOX = 198.078;
-const LOGO = {
+export const LOGO_BOX = 198.078;
+export const LOGO = {
   bar: 'M198.117 154.099V165.654C198.128 169.913 197.298 174.133 195.676 178.071C194.053 182.009 191.67 185.588 188.662 188.604C185.654 191.619 182.081 194.012 178.147 195.644C174.213 197.276 169.996 198.117 165.737 198.117H163.481C153.946 198.111 144.804 194.321 138.061 187.58L39.0219 88.5413C37.8726 87.3363 36.3857 86.5072 34.7564 86.1629C33.1272 85.8186 31.432 85.9752 29.8934 86.612C28.3548 87.2489 27.0448 88.3363 26.1356 89.7313C25.2264 91.1264 24.7604 92.7638 24.7989 94.4286V99.0779L21.4976 95.7766C7.78111 82.0563 0.0644174 63.4571 0.0391677 44.0563L0.0391677 32.5018C0.0283117 28.2426 0.857839 24.0232 2.48023 20.0851C4.10263 16.147 6.48602 12.5677 9.49388 9.55216C12.5017 6.53664 16.075 4.14415 20.0089 2.51173C23.9428 0.879314 28.1602 0.0390487 32.4194 0.0390625L34.6752 0.0390625C44.2099 0.0448326 53.3524 3.83445 60.0952 10.5757L159.134 109.615C160.283 110.819 161.77 111.649 163.4 111.993C165.029 112.337 166.724 112.181 168.263 111.544C169.801 110.907 171.111 109.82 172.02 108.424C172.93 107.029 173.396 105.392 173.357 103.727V99.0779L176.658 102.379C190.375 116.1 198.092 134.699 198.117 154.099Z',
   shadeRight: 'M173.316 99.0391V103.688C173.326 105.276 172.877 106.833 172.023 108.173L176.618 113.235C189.846 128.163 197.437 147.248 198.076 167.183C198.076 166.688 198.076 166.193 198.076 165.698V154.061C198.051 134.66 190.334 116.061 176.618 102.34L173.316 99.0391Z',
   shadeLeft: 'M24.7968 99.1826L24.7968 94.5333C24.7874 92.9453 25.2364 91.3883 26.0898 90.049L21.4955 84.9871C8.26732 70.0587 0.676324 50.9742 0.0371206 31.0384C0.0371206 31.5336 0.0371207 32.0288 0.0371207 32.524L0.0371217 44.1611C0.0623729 63.5618 7.77907 82.161 21.4955 95.8813L24.7968 99.1826Z',
   blue: 'M91.2258 198.078H35.0763C25.7735 198.078 16.8517 194.382 10.2736 187.804C3.69552 181.226 0 172.305 0 163.002L0 44.0176C0.0252497 63.4183 7.74194 82.0175 21.4584 95.7378L100.772 175.051C102.663 176.937 103.951 179.341 104.474 181.96C104.996 184.579 104.729 187.294 103.707 189.76C102.684 192.227 100.952 194.334 98.7299 195.815C96.5079 197.296 93.896 198.084 91.2258 198.078Z',
   pink: 'M198.078 35.0763V154.06C198.053 134.66 190.336 116.06 176.62 102.34L97.3063 23.0266C95.4153 21.1412 94.1268 18.7367 93.6043 16.118C93.0818 13.4993 93.3488 10.7845 94.3715 8.31775C95.3941 5.85103 97.1263 3.74361 99.3484 2.26276C101.57 0.781917 104.182 0 106.853 0L163.002 0C172.305 0 181.227 3.69555 187.805 10.2736C194.383 16.8517 198.078 25.7735 198.078 35.0763Z',
 };
+// the one-colour bar is cut where the corners tuck under it, so the fold still shows without a second colour
+export const CUT_BAR =
+  'M735.597 540.961C745.131 540.967 754.275 544.756 761.018 551.497L860.056 650.536C861.205 651.741 862.692 652.571 864.321 652.915C865.95 653.26 867.646 653.103 869.185 652.466C870.723 651.829 872.033 650.742 872.942 649.347C873.207 648.941 873.433 648.513 873.621 648.071L877.58 652.433C890.808 667.361 898.399 686.446 899.038 706.381V694.892C899.038 694.935 899.039 694.979 899.039 695.022V706.576C899.05 710.835 898.22 715.055 896.598 718.992C894.975 722.93 892.592 726.51 889.584 729.526C886.576 732.541 883.003 734.933 879.069 736.566C875.135 738.198 870.917 739.038 866.658 739.038H864.402C854.868 739.033 845.725 735.243 838.982 728.502L739.944 629.463C738.795 628.258 737.308 627.43 735.679 627.085C734.05 626.741 732.354 626.898 730.815 627.534C729.277 628.171 727.967 629.259 727.058 630.654C726.467 631.559 726.064 632.567 725.864 633.618L723.27 630.76C709.714 615.462 701.843 595.973 700.961 575.573V573.424C700.95 569.165 701.78 564.945 703.402 561.007C705.025 557.069 707.408 553.489 710.416 550.474C713.424 547.459 716.997 545.066 720.931 543.434C724.864 541.801 729.082 540.961 733.341 540.961H735.597Z';
+// the name, and its place beside the mark, in units of a 134.27 mark (Figma 79:138)
+export const NAME = "M45.0972 83.122L12.0183 18.4521V83.122H0V3H17.8558L51.0492 67.6699V3H63.0675V83.122H45.0972ZM75.7904 0H88.1521V11.3556H75.7904V0ZM75.7904 19.0244H88.1521V83.122H75.7904V19.0244ZM160.348 56.2239C160.119 61.718 158.745 66.6398 156.227 70.9892C153.785 75.3387 150.352 78.7725 145.926 81.2906C141.5 83.7325 136.273 84.9534 130.245 84.9534C123.606 84.9534 117.807 83.5417 112.847 80.7183C107.963 77.8187 104.186 73.8126 101.515 68.7C98.8446 63.5875 97.5092 57.75 97.5092 51.1877C97.5092 44.549 98.8446 38.6734 101.515 33.5608C104.186 28.4483 107.963 24.4422 112.847 21.5425C117.807 18.6429 123.606 17.193 130.245 17.193C136.044 17.193 141.118 18.4903 145.468 21.0847C149.894 23.6028 153.366 26.9221 155.884 31.0427C158.478 35.087 159.89 39.4746 160.119 44.2056H147.07C146.918 41.6112 146.193 39.1312 144.896 36.7657C143.675 34.3239 141.843 32.3399 139.402 30.8138C137.036 29.2876 133.984 28.5246 130.245 28.5246C125.743 28.5246 122.004 29.5166 119.028 31.5005C116.052 33.4082 113.839 36.0789 112.389 39.5127C110.939 42.9465 110.214 46.8382 110.214 51.1877C110.214 57.6737 111.855 63.0533 115.136 67.3265C118.417 71.5234 123.453 73.6218 130.245 73.6218C134.213 73.6218 137.418 72.8206 139.859 71.2182C142.378 69.5394 144.247 67.3647 145.468 64.6939C146.689 62.0232 147.376 59.1999 147.528 56.2239H160.348ZM199.1 84.9534C192.461 84.9534 186.662 83.5417 181.702 80.7183C176.818 77.8187 173.041 73.8126 170.37 68.7C167.699 63.5875 166.364 57.75 166.364 51.1877C166.364 44.549 167.699 38.6734 170.37 33.5608C173.041 28.4483 176.818 24.4422 181.702 21.5425C186.662 18.6429 192.461 17.193 199.1 17.193C204.899 17.193 210.164 18.681 214.895 21.657C219.626 24.6329 223.251 28.9824 225.769 34.7054C228.287 40.3521 229.126 47.1816 228.287 55.1938H179.298C179.908 60.6878 181.854 65.1518 185.135 68.5856C188.417 72.0194 193.071 73.7363 199.1 73.7363C203.525 73.7363 207.035 72.7061 209.63 70.6459C212.301 68.5093 214.17 65.8767 215.238 62.7481H228.287C226.761 69.3868 223.441 74.7664 218.329 78.887C213.293 82.9312 206.883 84.9534 199.1 84.9534ZM199.1 28.4101C193.453 28.4101 189.027 29.9363 185.822 32.9885C182.617 36.0408 180.557 39.9706 179.641 44.7779H216.154C215.696 40.1995 214.018 36.346 211.118 33.2174C208.295 30.0126 204.288 28.4101 199.1 28.4101ZM251.779 83.122L231.176 19.0244H244.453L260.134 71.676L276.273 19.0244H289.551L268.948 83.122C267.269 88.3872 265.514 92.6985 263.683 96.056C261.928 99.4135 259.562 101.893 256.586 103.496C253.687 105.175 249.68 106.014 244.568 106.014H237.014V95.4837H244.453C247.201 95.4837 249.299 94.9114 250.749 93.7668C252.199 92.6985 253.343 91.2105 254.183 89.3028C255.022 87.4715 255.823 85.4112 256.586 83.122H251.779Z";
+/** where the name starts, right of the mark, in the same units */
+export const LOGO_NAME_AT = [194.27, 25.86] as const;
 let logoPaths: Record<keyof typeof LOGO, Path2D> | undefined;
 
 export const logoSize = (w: number, h: number) => (LOGO_BOX / UNIT) * Math.sqrt(w * h);
@@ -358,117 +329,6 @@ export function compose(light: Light, ctx: CanvasRenderingContext2D, p: LightPar
   if (p.logoOn) drawLogo(ctx, p, w, h);
 }
 
-// ---- video: every frame drawn and encoded in turn, so a slow computer takes longer instead of dropping frames ----
-const FPS = 30;
-
-const bytes = (...parts: (number[] | Uint8Array)[]) => {
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let at = 0;
-  for (const p of parts) {
-    out.set(p, at);
-    at += p.length;
-  }
-  return out;
-};
-const u16 = (...v: number[]) => v.flatMap((n) => [(n >>> 8) & 255, n & 255]);
-const u32 = (...v: number[]) => v.flatMap((n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
-const text = (s: string) => [...s].map((c) => c.charCodeAt(0));
-const box = (type: string, ...parts: (number[] | Uint8Array)[]) => {
-  const body = bytes(...parts);
-  return bytes(u32(body.length + 8), text(type), body);
-};
-
-/** the smallest MP4 that holds one silent H.264 track at a fixed frame rate */
-function mp4(w: number, h: number, avcC: Uint8Array, colr: number[], samples: { data: Uint8Array; key: boolean }[]): Blob {
-  const n = samples.length;
-  const matrix = u32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
-  const zeros = (k: number) => new Array(k).fill(0);
-  const ftyp = box('ftyp', text('isom'), u32(512), text('isomiso2avc1mp41'));
-  const moov = (offset: number) =>
-    box('moov',
-      box('mvhd', u32(0, 0, 0, FPS, n, 0x10000), u16(0x100), zeros(10), matrix, zeros(24), u32(2)),
-      box('trak',
-        box('tkhd', u32(3, 0, 0, 1, 0, n), zeros(16), matrix, u32(w * 65536, h * 65536)),
-        box('mdia',
-          box('mdhd', u32(0, 0, 0, FPS, n), u16(0x55c4, 0)),
-          box('hdlr', u32(0, 0), text('vide'), zeros(12), text('Light'), [0]),
-          box('minf',
-            box('vmhd', u32(1), zeros(8)),
-            box('dinf', box('dref', u32(0, 1), box('url ', u32(1)))),
-            box('stbl',
-              box('stsd', u32(0, 1),
-                box('avc1', zeros(6), u16(1), zeros(16), u16(w, h), u32(0x480000, 0x480000, 0), u16(1), zeros(32), u16(24, 0xffff),
-                  box('avcC', avcC), box('colr', text('nclx'), u16(...colr.slice(0, 3)), [colr[3]]))),
-              box('stts', u32(0, 1, n, 1)),
-              box('stss', u32(0, samples.filter((s) => s.key).length, ...samples.flatMap((s, i) => (s.key ? [i + 1] : [])))),
-              box('stsc', u32(0, 1, 1, n, 1)),
-              box('stsz', u32(0, 0, n, ...samples.map((s) => s.data.length))),
-              box('stco', u32(0, 1, offset)))))));
-  const head = ftyp.length + moov(0).length + 8;
-  const size = samples.reduce((s, x) => s + x.data.length, 0);
-  const parts = [ftyp, moov(head), bytes(u32(size + 8), text('mdat')), ...samples.map((s) => s.data)];
-  return new Blob(parts as BlobPart[], { type: 'video/mp4' });
-}
-
 /** one closed loop as an MP4. Returns null when `signal` cancels it. */
-export async function loopVideo(light: Light, p: LightParams, signal: AbortSignal, onProgress: (done: number) => void): Promise<Blob | null> {
-  if (!('VideoEncoder' in window)) throw new Error('This browser cannot make video. Use a current Chrome, Edge or Safari.');
-  const { w: width, h: height } = p;
-  const config: VideoEncoderConfig = {
-    codec: 'avc1.640033',
-    width,
-    height,
-    framerate: FPS,
-    bitrate: Math.round(width * height * FPS * 0.25), // high, or the grain turns to mush
-    avc: { format: 'avc' },
-  };
-  if (!(await VideoEncoder.isConfigSupported(config)).supported) throw new Error('This browser cannot make a video in this size. Try a smaller format.');
-
-  const samples: { data: Uint8Array; key: boolean }[] = [];
-  let decoder: VideoDecoderConfig | undefined;
-  let failure: Error | undefined;
-  let last = -1;
-  const encoder = new VideoEncoder({
-    output(chunk, meta) {
-      decoder ??= meta?.decoderConfig;
-      if (chunk.timestamp <= last) failure ??= new Error('The encoder returned frames out of order.');
-      last = chunk.timestamp;
-      const data = new Uint8Array(chunk.byteLength);
-      chunk.copyTo(data);
-      samples.push({ data, key: chunk.type === 'key' });
-    },
-    error: (e) => (failure ??= e),
-  });
-  try {
-    encoder.configure(config);
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d', { alpha: false })!;
-    const total = Math.round(p.loop * FPS);
-    for (let i = 0; i < total; i++) {
-      // a new grain every third frame, as on screen
-      compose(light, ctx, { ...p, phase: (p.phase + i / total) % 1 }, Math.floor(i / 3) + 1);
-      const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
-      encoder.encode(frame, { keyFrame: i % (FPS * 2) === 0 });
-      frame.close();
-      onProgress((i + 1) / total);
-      do await new Promise((next) => setTimeout(next));
-      while (encoder.encodeQueueSize > 4 && !failure && !signal.aborted);
-      if (failure) throw failure;
-      if (signal.aborted) return null;
-    }
-    await encoder.flush();
-    if (failure) throw failure;
-    if (samples.length !== total || !decoder?.description) throw new Error('The encoder dropped frames. Try a smaller format.');
-  } finally {
-    if (encoder.state !== 'closed') encoder.close();
-  }
-  const d = decoder.description;
-  const avcC = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d.slice(0));
-  // say which blue is meant, so players don't shift the colours
-  const c = decoder.colorSpace;
-  const code = (v: string | null | undefined) =>
-    ({ rgb: 0, bt709: 1, bt470bg: 5, smpte170m: 6, 'iec61966-2-1': 13 })[v ?? 'bt709'] ?? 1;
-  return mp4(width, height, avcC, [code(c?.primaries), code(c?.transfer), code(c?.matrix), c?.fullRange ? 0x80 : 0], samples);
-}
+export const loopVideo = (light: Light, p: LightParams, signal: AbortSignal, onProgress: (done: number) => void) =>
+  recordLoop(p, signal, onProgress, (ctx, phase, frame) => compose(light, ctx, { ...p, phase }, frame));
