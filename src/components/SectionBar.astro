@@ -97,6 +97,11 @@ const pages = [
     white-space: nowrap;
     cursor: pointer;
   }
+  /* a long name is cut off here; the menu shows it in full */
+  .sb-toggle [data-sb-current] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .sb-toggle svg {
     flex: none;
     transition: transform 200ms var(--ease-out);
@@ -164,7 +169,7 @@ const pages = [
   }
   @media (max-width: 374px) {
     .sb-toggle {
-      width: 136px;
+      width: clamp(136px, 100vw - 204px, 176px);
     }
   }
   @media (prefers-reduced-motion: reduce) {
