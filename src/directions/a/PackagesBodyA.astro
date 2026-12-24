@@ -16,7 +16,7 @@ import PackagesHeroA from './PackagesHeroA.astro';
 import BookCallA from './BookCallA.astro';
 
 type P = (typeof packages)[number];
-// what you end with, the price and the time are in the list right above
+// what you end with, the price and the time are in the timeline right above
 const rows: [string, (p: P) => string][] = [
   ['For', (p) => p.for],
   ['Payment', (p) => p.payment],
