@@ -1,11 +1,12 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
-import { SITE } from '../lib/site';
+import { GTM_ID, SITE } from '../lib/site';
 import '@fontsource-variable/geist-mono';
 import '@fontsource/stack-sans-headline/400.css';
 import '@fontsource/pt-serif/latin-400-italic.css';
 import '../styles/global.css';
 import textLatin from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import ConsentBar from '../components/ui/ConsentBar.astro';
 import { links } from '../data/links';
 import { founder } from '../data/people';
 import geistMonoLatin from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
@@ -34,6 +35,8 @@ const slug = new URL(canonical).pathname.slice(1).replaceAll('/', '-') || 'home'
 const { ogImage = noindex ? undefined : `/share/${slug}.jpg` } = Astro.props;
 const ogImageUrl = ogImage && new URL(ogImage, (Astro.site ?? SITE)).href;
 const siteUrl = (Astro.site ?? SITE).href;
+// only the live site counts visits, not previews, local builds or Lighthouse
+const gtm = process.env.VERCEL_ENV === 'production' ? GTM_ID : undefined;
 // who we are, said the same way as the footer and the home page; sameAs = the profiles in links.ts
 const org = {
   '@context': 'https://schema.org',
@@ -52,15 +55,6 @@ const org = {
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Google Tag Manager (GTM-TRJD9GKN) -->
-    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-TRJD9GKN"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      // the standard GTM start event: without it the container's page view triggers never fire
-      dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
@@ -107,5 +101,6 @@ const org = {
   </head>
   <body>
     <slot />
+    <ConsentBar gtm={gtm} />
   </body>
 </html>
