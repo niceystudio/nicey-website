@@ -1,0 +1,201 @@
+---
+/**
+ * The top of /packages: a price list (Goran, 24 Dec). The three parts of the headline are the column headings, and the
+ * packages are the rows under them. A short band of the pink light, edge to edge, carries the headline and the
+ * navigation (<Header overlay />). Under 1024px the headline stacks and price and time share one line.
+ * The other pages use PageHeroA.
+ *
+ * Same folds as PageHeroA, slid so the headings stay readable over the whole loop. Measure the contrast again when
+ * changing them.
+ */
+import { packages } from '../../data/packages';
+import { links } from '../../data/links';
+import Button from '../../components/ui/Button.astro';
+import Light from '../../components/ui/Light.astro';
+
+const folds = { tint: 'pink' as const, seed: 83294, softness: 0.5, glow: 0, loop: 20, pulls: [{ x: 1.007, y: 0.387, dx: -0.26, dy: 0.127 }] };
+---
+
+<section id="all" class="ph" aria-label="The packages">
+  <div class="ph-top">
+    <Light {...folds} slide={-0.74} angle={-20} class="ph-light-wide" />
+    <Light {...folds} slide={-0.7} angle={-15} class="ph-light-narrow" />
+    <div class="container-page ph-in">
+      <h1 class="ph-h text-h1 m-0"><span>Fixed scope.</span>{' '}<span>Fixed price.</span>{' '}<span>Fixed date.</span></h1>
+      <div class="ph-intro">
+        <p class="ph-lede m-0">Four ways to work with us. Most teams start with the free audit.</p>
+        <div class="ph-ctas">
+          <Button variant="on-band" href={links.startAudit} target="_blank" rel="noopener">Get a free audit<span class="sr-only"> (opens in a new tab)</span></Button>
+          <Button variant="on-band-outline" href={links.bookCall} target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container-page">
+    <ul class="ph-list" role="list">
+      {packages.map((p) => (
+        <li class="ph-row">
+          <div class="ph-what">
+            <p class="ph-name m-0"><a href={`#${p.id}`}>{p.name}</a></p>
+            <p class="ph-out m-0">{p.outcome}</p>
+          </div>
+          <p class="ph-price m-0"><span class="sr-only">Price: </span>{p.priceLabel}{p.per && <span class="ph-per"> per {p.per}</span>}</p>
+          <p class="ph-time m-0"><span class="sr-only">Time: </span>{p.time}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ph {
+    padding-bottom: var(--spacing-section);
+  }
+  /* 80px is the navigation that lies on it */
+  .ph-top {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-top: calc(80px + var(--spacing-lg));
+    color: var(--color-on-band);
+  }
+  /* the page focus ring is too dark to see on the light */
+  .ph-top :global(a:focus-visible) {
+    outline-color: var(--color-on-band);
+  }
+  .ph-top :global(.ph-light-wide) {
+    display: none;
+  }
+  .ph-in {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    padding-bottom: var(--spacing-lg);
+  }
+  .ph-h span {
+    display: block;
+    white-space: nowrap;
+  }
+  .ph-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-lg);
+  }
+  .ph-lede {
+    max-width: 34ch;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    font-weight: var(--text-lead--font-weight);
+    letter-spacing: var(--text-lead--letter-spacing);
+    text-wrap: pretty;
+  }
+  .ph-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+
+  .ph-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ph-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--spacing-sm) var(--spacing-md);
+    align-items: baseline;
+    padding-block: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-line-strong);
+    color: var(--color-ink);
+  }
+  .ph-what {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3xs);
+  }
+  .ph-name,
+  .ph-price,
+  .ph-time {
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+  }
+  .ph-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* the whole row is the link */
+  .ph-name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .ph-name a:focus-visible {
+    outline: none;
+  }
+  .ph-row:has(a:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .ph-row:hover .ph-name a {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 6px;
+    }
+  }
+  .ph-out {
+    max-width: 46ch;
+    font-size: var(--text-body);
+    line-height: var(--text-lead--line-height);
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .ph-per {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    color: var(--color-ink-2);
+  }
+
+  @media (min-width: 1024px) {
+    .ph-top :global(.ph-light-wide) {
+      display: block;
+    }
+    .ph-top :global(.ph-light-narrow) {
+      display: none;
+    }
+    .ph-top {
+      padding-top: calc(80px + var(--spacing-xl));
+    }
+    /* the headline sits on the lower edge, right above the columns it names */
+    .ph-in {
+      flex-direction: column-reverse;
+      gap: var(--spacing-2xl);
+      padding-bottom: var(--spacing-md);
+    }
+    .ph-intro {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+    .ph-h,
+    .ph-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--spacing-lg);
+    }
+    /* three across, so one step down */
+    .ph-h {
+      font-size: var(--text-h2);
+      line-height: var(--text-h2--line-height);
+    }
+    .ph-what {
+      grid-column: auto;
+    }
+  }
+</style>
