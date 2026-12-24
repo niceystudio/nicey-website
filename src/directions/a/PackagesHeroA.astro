@@ -1,7 +1,7 @@
 ---
 /**
  * The top of /packages: a price list (Goran, 24 Dec). The three parts of the headline are the column headings, and the
- * packages are the rows under them. A short band of the pink light, edge to edge, carries the headline and the
+ * packages are the rows under them. A short band of the blue light, edge to edge, carries the headline and the
  * navigation (<Header overlay />). Under 1024px the headline stacks and price and time share one line.
  * The other pages use PageHeroA.
  *
@@ -13,12 +13,12 @@ import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
 import Light from '../../components/ui/Light.astro';
 
-const folds = { tint: 'pink' as const, seed: 83294, softness: 0.5, glow: 0, loop: 20, pulls: [{ x: 1.007, y: 0.387, dx: -0.26, dy: 0.127 }] };
+const folds = { tint: 'blue' as const, seed: 83294, softness: 0.5, glow: 0, loop: 20, pulls: [{ x: 1.007, y: 0.387, dx: -0.26, dy: 0.127 }] };
 ---
 
 <section id="all" class="ph" aria-label="The packages">
   <div class="ph-top">
-    <Light {...folds} slide={-0.74} angle={-20} class="ph-light-wide" />
+    <Light {...folds} slide={-0.77} angle={-20} class="ph-light-wide" />
     <Light {...folds} slide={-0.7} angle={-15} class="ph-light-narrow" />
     <div class="container-page ph-in">
       <h1 class="ph-h text-h1 m-0"><span>Fixed scope.</span>{' '}<span>Fixed price.</span>{' '}<span>Fixed date.</span></h1>
