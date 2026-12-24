@@ -20,7 +20,7 @@ type Chapters = NonNullable<CaseStudy['chapters']>;
  * Copy is a draft from the case study's own facts; Goran + Predrag polish it.
  */
 export function qbenchChaptersA(chapters: Chapters): Chapters {
-  const [audit, oneFile, tokens, ...rest] = chapters;
+  const [audit, oneFile, tokens, states, ...rest] = chapters;
   const chain = tokens.blocks.find((b) => b.kind === 'chain');
   return [
     {
@@ -86,6 +86,8 @@ export function qbenchChaptersA(chapters: Chapters): Chapters {
         },
       ].filter(Boolean) as Chapters[number]['blocks'],
     },
+    // the demo beside this step is the Input reader (QBenchWork)
+    { ...states, lede: 'Pick a state to see the field, and what an agent reads for it.' },
     ...rest,
   ];
 }

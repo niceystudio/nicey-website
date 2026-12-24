@@ -1,0 +1,190 @@
+---
+/**
+ * One token, three places that use it: pick a value for the QBench primary button and every screen follows.
+ * The token, the three values and the wording on the pieces are the real ones from QBench V2; the pieces are redrawn.
+ * No script: the pieces read --btn, and the picked radio sets it. Out of the Markdown twins (data-md-skip).
+ */
+interface Props {
+  caption: string;
+  class?: string;
+}
+const { caption, class: cls } = Astro.props;
+const token = 'button/surface/solid/primary/default';
+const values = [
+  { name: 'primitives/primary/600', hex: '#4074c7' },
+  { name: 'primitives/primary/800', hex: '#244d9e' },
+  { name: 'primitives/primary/900', hex: '#1b3c7d' },
+];
+const current = 1;
+---
+
+<figure class:list={['tc', cls]} data-md-skip>
+  <div class="tc-box">
+    <fieldset class="tc-pick">
+      <legend class="caption-sm">Change the token</legend>
+      <p class="tc-token m-0">{token.split('/').map((p, i) => <>{i > 0 && <>/<wbr /></>}{p}</>)}</p>
+      <div class="tc-values">
+        {
+          values.map((v, i) => (
+            <label class="tc-value">
+              <input type="radio" name="tc-value" value={v.hex} checked={i === current} class={`tc-radio tc-radio--${i}`} />
+              <i style={`background:${v.hex}`} aria-hidden="true" />
+              <span>{v.name}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <div class="tc-screens" role="img" aria-label="Three pieces of QBench: the workflow editor, the settings of a move and the sign-off step. The primary button in each takes the color you pick.">
+      <div class="tc-piece tc-row">
+        <span class="tc-name">Test-1</span>
+        <span class="tc-btn">Publish Workflow</span>
+      </div>
+      <div class="tc-piece">
+        <span class="tc-name">Transition Configuration</span>
+        <span class="tc-field">Submit for review</span>
+        <span class="tc-btn">Save</span>
+      </div>
+      <div class="tc-piece">
+        <span class="tc-name">Complete Required Actions</span>
+        <span class="tc-row tc-end">
+          <span class="tc-btn tc-btn--quiet">Back</span>
+          <span class="tc-btn">Submit</span>
+        </span>
+      </div>
+    </div>
+  </div>
+  <figcaption class="caption">{caption}</figcaption>
+</figure>
+
+<style>
+  .tc {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin: 0;
+    container-type: inline-size;
+  }
+  .tc-box {
+    --btn: #244d9e;
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--radius-code);
+    background: var(--color-surface);
+  }
+  .tc-box:has(.tc-radio--0:checked) {
+    --btn: #4074c7;
+  }
+  .tc-box:has(.tc-radio--2:checked) {
+    --btn: #1b3c7d;
+  }
+  .tc-pick {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-width: 0;
+    margin: 0;
+    padding: var(--spacing-md);
+    border: 0;
+  }
+  .tc-pick legend {
+    float: left;
+    padding: 0;
+    color: var(--color-ink-2);
+  }
+  .tc-token {
+    font-size: var(--text-body);
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+  .tc-values {
+    display: flex;
+    flex-direction: column;
+  }
+  .tc-value {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 44px;
+    font-size: var(--text-body-sm);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .tc-value input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-ink);
+    cursor: inherit;
+  }
+  .tc-value i {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px var(--color-image-outline);
+  }
+  /* the product keeps its own light look in both themes */
+  .tc-screens {
+    display: grid;
+    gap: var(--spacing-xs);
+    align-content: center;
+    padding: var(--spacing-md);
+    background: #eff3f8;
+    color: #1f2a3d;
+  }
+  .tc-piece {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm);
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .tc-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-xs);
+  }
+  .tc-end {
+    justify-content: flex-end;
+  }
+  .tc-name {
+    font-weight: 600;
+  }
+  .tc-field {
+    padding: 7px 12px;
+    border: 1px solid #e3e7ee;
+    border-radius: 6px;
+  }
+  .tc-btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: var(--btn);
+    color: #ffffff;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    transition: background-color 200ms var(--ease-out);
+  }
+  .tc-btn--quiet {
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px #e3e7ee;
+    color: #1f2a3d;
+  }
+  @container (min-width: 600px) {
+    .tc-box {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tc-btn {
+      transition: none;
+    }
+  }
+</style>

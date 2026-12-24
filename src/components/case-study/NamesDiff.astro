@@ -16,6 +16,8 @@ interface Props {
   lines?: [string, string, string][];
   before?: State;
   after?: State;
+  /** the window under the text: for lines too long to stand beside it */
+  stacked?: boolean;
 }
 const qbench: [string, string][] = [
   ['text/default', 'var(--text-default)'],
@@ -45,6 +47,7 @@ const {
     note: 'In V2 every variable carries its web code name, so designers, developers and agents use the same word.',
     more: '+ 549 more · all named',
   },
+  stacked = false,
 } = Astro.props;
 const pad = Math.max(...lines.map(([n]) => n.length)) + 4;
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -61,7 +64,7 @@ const body =
 const figs = JSON.stringify({ before, after });
 ---
 
-<div class="nd" data-nd data-nd-figs={figs} data-state="0">
+<div class:list={['nd', stacked && 'nd--stacked']} data-nd data-nd-figs={figs} data-state="0">
   <div class="nd-copy">
     <span class="caption nd-cap">{cap}</span>
     <p class="nd-figure" aria-hidden="true">
@@ -89,6 +92,9 @@ const figs = JSON.stringify({ before, after });
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 1px;
     background: var(--color-line);
+  }
+  .nd--stacked {
+    grid-template-columns: minmax(0, 1fr);
   }
   .nd > * {
     background: var(--color-surface);
@@ -143,11 +149,13 @@ const figs = JSON.stringify({ before, after });
   .nd-tabs {
     display: inline-flex;
     border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
   }
   .nd-tabs button {
     min-height: var(--hit-min);
     padding: 0 var(--spacing-xs);
     border: 0;
+    border-radius: var(--radius-pill);
     background: transparent;
     color: var(--color-ink-2);
     font-family: var(--font-sans);
@@ -208,6 +216,12 @@ const figs = JSON.stringify({ before, after });
     display: block;
   }
   @media (max-width: 899px) {
+    .nd {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* the same when it sits in a narrow column */
+  @container (max-width: 700px) {
     .nd {
       grid-template-columns: minmax(0, 1fr);
     }

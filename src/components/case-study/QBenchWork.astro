@@ -140,7 +140,6 @@ const tabList = [
   {
     !bare && (
       <figcaption class="qw-cap">
-        <span class="qw-cap-k">Fig 01</span>
         <span>People see five fields. An agent reads five sets of props and tokens, and picks the right one without guessing.</span>
       </figcaption>
     )
@@ -152,7 +151,7 @@ const tabList = [
      the stage on the surface in a 1px rule, the picked state in accent text, the window is the shared Terminal */
   .qw-mono {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
   /* label and sentence share one baseline, the sentence wraps under itself (case study only) */
   .qw-cap {
@@ -163,16 +162,6 @@ const tabList = [
     font-size: var(--text-body-sm);
     line-height: 1.5;
     color: var(--color-ink-2);
-  }
-  .qw-cap-k {
-    flex: none;
-    font-family: var(--font-sans);
-    font-size: 11px;
-    color: var(--color-muted);
-  }
-  .qw-cap-k::before {
-    content: '//\00a0';
-    color: var(--color-accent);
   }
   .qw-stage--bare {
     width: 100%;
@@ -229,8 +218,8 @@ const tabList = [
     gap: 6px;
     padding: var(--spacing-sm);
     border-radius: 10px;
-    /* the product's cards: warm grey in both themes, so they stand out from the white stage; fields stay white */
-    background: #f3f0e9;
+    /* the product's own light page colour, in both themes; fields stay white */
+    background: #e9eef5;
     color: #1f2a3d;
     font-size: var(--text-caption);
     outline: 2px solid transparent;
@@ -301,6 +290,18 @@ const tabList = [
   }
   .qw[data-readers] .qw-agent-out {
     min-height: calc(13 * 1.7em + 32px);
+  }
+  /* in a column: five fields as three and two, or two by two */
+  @container (max-width: 800px) {
+    .qw-stage:not(.qw-stage--bare) .qw-states {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--spacing-md);
+    }
+  }
+  @container (max-width: 480px) {
+    .qw-stage:not(.qw-stage--bare) .qw-states {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   @media (max-width: 600px) {
     .qw-stage {

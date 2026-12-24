@@ -6,7 +6,7 @@
  */
 import { founder } from './people';
 
-/** a photo, video, screen recording or diagram still to make (MediaSlot.astro) */
+/** a photo, video, screen recording or diagram still to make (ui/Media.astro without a src) */
 export interface MediaSpec {
   kind: 'photo' | 'video' | 'screen' | 'diagram';
   /** CSS aspect-ratio, e.g. '16 / 9' */
@@ -23,7 +23,9 @@ export type Block =
   | { list: string[]; ordered?: boolean }
   | { table: { caption?: string; head: string[]; rows: string[][] } }
   | { callout: string }
-  | { media: MediaSpec };
+  | { media: MediaSpec }
+  /** the live token demo (TokenChange.astro) */
+  | { tokenChange: { caption: string } };
 
 export interface ArticleSection {
   /** anchor id; stable, so links from elsewhere keep working */

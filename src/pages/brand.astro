@@ -17,6 +17,7 @@ import Tabs from '../components/ui/Tabs.astro';
 import Logo from '../components/ui/Logo.astro';
 import Light from '../components/ui/Light.astro';
 import Ground from '../components/ui/Ground.astro';
+import Tiles from '../components/ui/Tiles.astro';
 import Card from '../components/ui/Card.astro';
 import Figure from '../components/ui/Figure.astro';
 import List from '../components/ui/List.astro';
@@ -100,10 +101,10 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
           <li><div class="br-light"><Ground kind="bands" tone="dark" /></div><p class="m-0 caption"><b>Bands, dark.</b> Covers and share images, white text.</p></li>
           <li><div class="br-light"><Ground kind="bands" /></div><p class="m-0 caption"><b>Bands, light.</b> Wide panels, navy text.</p></li>
           <li><div class="br-light"><Ground kind="ribbon" /></div><p class="m-0 caption"><b>Ribbon.</b> Behind product shots.</p></li>
-          <li><div class="br-light"><Ground kind="tiles" /></div><p class="m-0 caption"><b>Tiles.</b> Playful moments: events, the 404.</p></li>
+          <li><div class="br-light"><Tiles mode="mouse" /></div><p class="m-0 caption"><b>Tiles.</b> Turn near the mouse. Playful moments: events, the 404.</p></li>
           <li><div class="br-light"><Ground kind="sky" /></div><p class="m-0 caption"><b>Sky.</b> The quiet one, behind windows and screenshots.</p></li>
         </ul>
-        <div class="br-links"><Button href="/studio/light" variant="quiet">Open the light tool</Button></div>
+        <div class="br-links"><Button href="/tools" variant="quiet">Open the tools</Button></div>
       </section>
 
       {/* ---------- colour ---------- */}
@@ -386,7 +387,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
           </div>
           <div class="br-sheet br-grid2">
             <Stage ground="ribbon" width={520}>
-              <Terminal src="button.md"><pre class="term-body term-cursor"><span class="term-ps">$</span> nicey read Button{'\n\n'}variant   primary | secondary{'\n'}size      sm | lg</pre></Terminal>
+              <Terminal src="button.md"><pre class="term-body term-cursor" tabindex="0" aria-label="button.md"><span class="term-ps">$</span> nicey read Button{'\n\n'}variant   primary | secondary{'\n'}size      sm | lg</pre></Terminal>
             </Stage>
             <Stage ground="bands" width={200} caption="Everbreed: the weekly care summary.">
               <Media kind="screen" src="/work/everbreed/mobile-care.webm" poster="/work/everbreed/mobile-care.webp" alt="Everbreed app: the weekly care summary" width={393} height={852} />
@@ -429,7 +430,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
             <h3 class="m-0 br-h3">Terminal</h3>
             <code class="br-val">{file('Terminal')}</code>
           </header>
-          <div class="br-demo br-demo--stage">
+          <div class="br-demo br-demo--stage" data-br-tabs>
             <Ground kind="ribbon" />
             <Terminal src="button.md" tabsLabel="Example tabs" class="br-term">
               <Fragment slot="tabs">
@@ -437,7 +438,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
                 <button type="button" role="tab" class="term-tab" aria-selected="false">Tokens</button>
                 <button type="button" role="tab" class="term-tab" aria-selected="false">Agent</button>
               </Fragment>
-              <pre class="term-body term-cursor"><span class="term-ps">$</span> nicey read Button{'\n'}<span class="term-note"># one component, read the same way by people and agents</span>{'\n\n'}variant   primary | secondary{'\n'}size      sm | lg</pre>
+              <pre class="term-body term-cursor" tabindex="0" aria-label="button.md"><span class="term-ps">$</span> nicey read Button{'\n'}<span class="term-note"># one component, read the same way by people and agents</span>{'\n\n'}variant   primary | secondary{'\n'}size      sm | lg</pre>
             </Terminal>
           </div>
           <p class="m-0 br-used">Used in {use.Terminal.length} files: {use.Terminal.join(' · ')} · plus the QBench reader (term classes)</p>

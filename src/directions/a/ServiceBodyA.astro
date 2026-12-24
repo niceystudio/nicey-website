@@ -8,7 +8,7 @@
  * The page shell (Base, header, footer) is ServicePageA; the Markdown twin renders this component alone.
  */
 import type { ServicePage } from '../../data/service-pages';
-import { publishedCaseStudies, caseHref } from '../../data/case-studies';
+import { publishedCaseStudies, caseCovers, caseHref } from '../../data/case-studies';
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
 import Card from '../../components/ui/Card.astro';
@@ -27,11 +27,6 @@ interface Props {
   page: ServicePage;
 }
 const { page: p } = Astro.props;
-const covers: Record<string, string> = {
-  'qbench-design-system': '/work/qbench/doc-cover.webp',
-  'qbench-status-workflows': '/work/qbench/status/01-draw.webp',
-  everbreed: '/work/everbreed/doc-cover.webp',
-};
 const work = p.work.slugs
   .map((slug) => publishedCaseStudies.find((c) => c.slug === slug))
   .filter((c): c is NonNullable<typeof c> => !!c);
@@ -74,7 +69,7 @@ const other = p.slug === 'design-systems'
           )}
           {o.proof && (
             <Figure value={o.proof.value} size="sm">
-              {o.proof.caption} {o.proof.href && <a href={o.proof.href}>Seen at {o.proof.source}</a>}
+              {o.proof.caption}{' '}{o.proof.href && <a href={o.proof.href}>Seen at {o.proof.source}</a>}
             </Figure>
           )}
           {o.cta && <Button href={o.cta.href} variant="secondary" size="sm" class="sv-offer-cta">{o.cta.label}</Button>}
@@ -107,7 +102,7 @@ const other = p.slug === 'design-systems'
     {
       work.map((c) => (
         <li>
-          <Card title={c.linkName} label={c.kicker} href={caseHref(c.slug)} go="Read the case study" image={{ src: covers[c.slug], width: 1600, height: 1000 }}>
+          <Card title={c.linkName} label={c.kicker} href={caseHref(c.slug)} go="Read the case study" image={{ src: caseCovers[c.slug], width: 1600, height: 1000 }}>
             <p>{c.statement}</p>
           </Card>
         </li>
@@ -263,6 +258,8 @@ const other = p.slug === 'design-systems'
   }
   .sv-other a {
     color: var(--color-ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-line-strong);
     text-underline-offset: 4px;
   }
 </style>

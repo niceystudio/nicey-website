@@ -1,0 +1,158 @@
+---
+/**
+ * Bands: upright columns of soft colour, for daylight and for night. Drag a column to move it, or its edge to widen it.
+ * The engine is src/lib/bands-field.ts, the page around it src/components/studio/Tool.astro.
+ *
+ * Unlisted: not in the nav, noindex. A studio tool, like /studio/light.
+ */
+import Tool from '../../components/studio/Tool.astro';
+---
+
+<Tool
+  name="Bands"
+  intro="Drag a column to move it. Drag its edge to make it wider or narrower."
+  alt="Preview: upright columns of soft colour"
+  description="Studio tool: shape, animate and export the Nicey bands."
+>
+  <Fragment slot="actions">
+    <button type="button" id="new">New order</button>
+    <button type="button" id="figma">Figma order</button>
+  </Fragment>
+
+  <fieldset>
+    <legend>Colour</legend>
+    <div class="choices" role="radiogroup" aria-label="Tone">
+      <label><input type="radio" name="tone" value="light" /> Light</label>
+      <label><input type="radio" name="tone" value="dark" /> Dark</label>
+    </div>
+    <label>Softness <output></output><input type="range" name="softness" min="0.3" max="3" step="0.05" /></label>
+    <label>Grain <output></output><input type="range" name="grain" min="0" max="4" step="0.1" /></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Movement</legend>
+    <label>Sideways <output></output><input type="range" name="travel" min="0" max="1.2" step="0.05" /></label>
+    <label>Up and down <output></output><input type="range" name="climb" min="0" max="2" step="0.05" /></label>
+    <label>Speed <output></output><input type="range" name="speed" min="0.25" max="3" step="0.05" /></label>
+  </fieldset>
+</Tool>
+
+<script>
+  import { BANDS, createBands, frameWidth, restEdges, arrange, type Bands, type BandsParams } from '../../lib/bands-field';
+  import { MARKS, headlineBox, limit, openStudio, type Marks } from '../../lib/studio';
+
+  type P = BandsParams & Marks;
+  const MIN = 40; // narrowest column, in Figma px
+  let bands: Bands | undefined;
+  let checking = 0;
+
+  const tool = openStudio<P>({
+    name: 'bands',
+    defaults: { ...BANDS, ...MARKS },
+    clean(raw, p) {
+      p.seed = Math.round(limit(raw.seed, 0, 99999, 0));
+      const inner = arrange(p.tone, p.seed).length - 1;
+      const e = raw.edges;
+      if (Array.isArray(e) && e.length === inner && e.every((v, i) => typeof v === 'number' && v >= 0 && v <= 1 && (!i || v >= e[i - 1]))) p.edges = e;
+    },
+    draw(ctx, p, frame) {
+      const { width: w, height: h } = ctx.canvas;
+      bands ??= createBands();
+      bands.render(p, w, h, frame);
+      ctx.drawImage(bands.canvas, 0, 0);
+    },
+    dark: (p) => p.tone === 'dark',
+    changed(p) {
+      // the two tones have different columns
+      if (p.edges.length && p.edges.length !== arrange(p.tone, p.seed).length - 1) p.edges = [];
+      clearTimeout(checking);
+      checking = window.setTimeout(check, 400);
+    },
+    props: (p) => ({ tone: p.tone, moving: true }),
+  });
+  const { p, canvas } = tool;
+
+  /** says so when the headline is hard to read somewhere in the loop: under 3 to 1 on more than a tenth of its box */
+  const WARNING = 'The headline is hard to read in part of the loop. Try a new order, or drag the bright column away.';
+  function check() {
+    const note = document.getElementById('note')!;
+    if (tool.busy()) return;
+    if (hardToRead()) tool.say(WARNING);
+    else if (note.textContent === WARNING) tool.say('');
+  }
+  function hardToRead(): boolean {
+    if (!bands || !p.headline.trim()) return false;
+    const c = document.createElement('canvas');
+    c.width = 160;
+    c.height = Math.max(8, Math.round((160 * p.h) / p.w));
+    const ctx = c.getContext('2d', { alpha: false, willReadFrequently: true })!;
+    const box = headlineBox(ctx, p);
+    if (!box) return false;
+    const linear = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const light = (r: number, g: number, b: number) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+    const ink = p.tone === 'dark' ? 1 : light(8, 27, 48);
+    for (let phase = 0; phase < 1; phase += 0.125) {
+      bands.render({ ...p, phase, grain: 0 }, c.width, c.height, 0);
+      ctx.drawImage(bands.canvas, 0, 0);
+      const { data } = ctx.getImageData(Math.floor((c.width - box.w) / 2), Math.floor((c.height - box.h) / 2), Math.max(1, Math.ceil(box.w)), Math.max(1, Math.ceil(box.h)));
+      let bad = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const l = light(data[i], data[i + 1], data[i + 2]);
+        if ((Math.max(l, ink) + 0.05) / (Math.min(l, ink) + 0.05) < 3) bad++;
+      }
+      if (bad > data.length / 40) return true;
+    }
+    return false;
+  }
+
+  document.getElementById('new')!.onclick = () => {
+    tool.change(() => {
+      p.edges = [];
+      // skip orders that would lose the headline
+      for (let tries = 0; tries < 20; tries++) {
+        p.seed = 1 + Math.floor(Math.random() * 99998);
+        if (!hardToRead()) break;
+      }
+    });
+  };
+  document.getElementById('figma')!.onclick = () => {
+    tool.change(() => Object.assign(p, { seed: 0, edges: [], phase: 0 }));
+    tool.play(false);
+    tool.say('This is the Figma frame. Press Play to set it moving.');
+  };
+
+  // ---- dragging: near an edge moves that edge, elsewhere the whole column ----
+  let drag: { first: number; last: number; x: number; from: number[] } | null = null;
+  const grip = (x: number) => {
+    const edges = restEdges(p);
+    const near = edges.reduce((b, e, i) => (Math.abs(e - x) < Math.abs(edges[b] - x) ? i : b), 0);
+    if (Math.abs(edges[near] - x) * canvas.clientWidth < 14) return { first: near, last: near };
+    const band = edges.filter((e) => e < x).length;
+    return { first: Math.max(0, band - 1), last: Math.min(edges.length - 1, band) };
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button || tool.busy() || drag) return;
+    // columns stop where they rest while you drag, so the edge is where you see it
+    tool.play(false);
+    p.phase = 0;
+    const { x } = tool.point(e);
+    tool.begin();
+    drag = { ...grip(x), x, from: restEdges(p) };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const { x } = tool.point(e);
+    if (!drag) {
+      const g = grip(x);
+      canvas.classList.toggle('across', g.first === g.last);
+      return;
+    }
+    const min = MIN / frameWidth(p.tone);
+    const lo = (drag.from[drag.first - 1] ?? 0) + min - drag.from[drag.first];
+    const hi = (drag.from[drag.last + 1] ?? 1) - min - drag.from[drag.last];
+    const by = Math.min(Math.max(hi, 0), Math.max(Math.min(lo, 0), x - drag.x));
+    p.edges = drag.from.map((v, i) => (i >= drag!.first && i <= drag!.last ? v + by : v));
+    tool.update();
+  });
+  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, () => (drag = null));
+</script>

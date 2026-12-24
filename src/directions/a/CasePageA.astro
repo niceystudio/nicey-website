@@ -1,0 +1,232 @@
+---
+/**
+ * A case study page: the shell and the sections every case study shares.
+ *   hero on the light → the project (facts, story, numbers) → slot: what is particular to this project
+ *   → working together → questions → call on the light → more case studies
+ *
+ * `sections` names the slot's own sections for the section bar, by id. Data: src/data/case-studies.ts.
+ * The m key swaps the page for its Markdown twin (MachineView).
+ */
+import './a.css';
+import { SITE } from '../../lib/site';
+import { caseMarkdown } from '../../lib/case-markdown';
+import { caseCovers, caseHref, getCaseStudy, hasGap, nextPublished, type CaseStudy } from '../../data/case-studies';
+import { founder } from '../../data/people';
+import type { Tint } from '../../lib/light-field';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import SectionBar from '../../components/SectionBar.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Faq from '../../components/Faq.astro';
+import MachineView from '../../components/case-study/MachineView.astro';
+import Card from '../../components/ui/Card.astro';
+import Figure from '../../components/ui/Figure.astro';
+import PageHeroA from './PageHeroA.astro';
+import BookCallA from './BookCallA.astro';
+
+interface Props {
+  study: CaseStudy;
+  /** blue for design systems, pink for product design */
+  tint: Tint;
+  image: { src: string; alt: string; width: number; height: number; ratio?: string };
+  sections: { id: string; label: string }[];
+}
+const { study: s, tint, image, sections } = Astro.props;
+const c = s.client!;
+const mdHref = `${caseHref(s.slug)}.md`;
+const pageUrl = new URL(caseHref(s.slug), Astro.site ?? SITE).href;
+const answered = s.faq?.filter((f) => !hasGap(f.a)) ?? [];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: `${s.name}: ${s.statement}`,
+      description: s.lede,
+      url: pageUrl,
+      about: s.kicker.replace('Case study · ', '').split(' · '),
+      author: founder,
+      mainEntityOfPage: pageUrl,
+    },
+    ...(answered.length
+      ? [{ '@type': 'FAQPage', mainEntity: answered.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]
+      : []),
+  ],
+};
+// the other study for the same client first, then the next one
+const more = [c.related && getCaseStudy(c.related.slug), nextPublished(s.slug)].filter((x): x is CaseStudy => !!x);
+const story = [
+  { h: 'Overview', ps: c.overview.slice(0, 1) },
+  { h: 'The challenge', ps: c.challenge },
+  { h: 'The result', ps: c.results },
+];
+const team = [
+  { h: 'Working together', b: s.together },
+  { h: 'What changed for the team', b: s.changed },
+];
+---
+
+<Base title={`${s.linkName} case study · Nicey`} description={s.lede} markdownHref={mdHref} jsonLd={jsonLd} ogType="article">
+  <div class="dir-a">
+    <Header variant="case" overlay />
+    <SectionBar
+      sections={[
+        { id: 'project', label: 'The project' },
+        ...sections,
+        { id: 'team', label: 'The team' },
+        ...(answered.length ? [{ id: 'questions', label: 'Questions' }] : []),
+        { id: 'call', label: 'Book a call' },
+        { id: 'more', label: 'More case studies' },
+      ]}
+    />
+    <main id="main" tabindex="-1" data-human>
+      <PageHeroA label={s.kicker.replace('Case study', s.name)} title={s.statement} lede={s.lede} tint={tint} image={image} />
+
+      <section id="project" aria-labelledby="project-head" class="container-page cp-sec">
+        <h2 id="project-head" class="sr-only">The project</h2>
+        <div class="cp-project">
+          <dl class="cp-facts m-0">
+            {c.facts.filter((f) => f.term !== 'Result').map((f) => (
+              <div>
+                <dt class="caption text-ink-2">{f.term}</dt>
+                <dd class="m-0">{f.detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <div class="cp-story">
+            {story.map((b) => (
+              <div class="cp-story-block">
+                <h3 class="m-0 text-h3">{b.h}</h3>
+                {b.ps.map((p) => <p class="m-0">{p}</p>)}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="cp-nums">
+          {s.numbers.map((n) => <Figure value={n.value}>{n.label}</Figure>)}
+        </div>
+      </section>
+
+      <slot />
+
+      <section id="team" aria-label="Working together and what changed" class="container-page cp-sec">
+        <div class="cp-team">
+          {team.map(({ h, b }) => (
+            <div class="cp-team-col">
+              <h2 class="m-0 text-h3">{h}</h2>
+              <p class="m-0">{b.text}</p>
+              {!hasGap(b.collect.text) && <p class="cp-collect m-0">{b.collect.text}</p>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {answered.length > 0 && <Faq items={answered} heading="About this project" id="questions" />}
+      <BookCallA tint={tint} />
+
+      <section id="more" aria-labelledby="more-head" class="container-page cp-sec">
+        <SectionHead id="more-head">More case studies</SectionHead>
+        <ul class="cp-more" role="list">
+          {more.map((m) => (
+            <li>
+              <Card title={m.linkName} label={m.kicker} href={caseHref(m.slug)} go="Read the case study" image={{ src: caseCovers[m.slug], width: 1600, height: 1000 }}>
+                <p>{m.statement}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+    <div class="cp-machine"><MachineView markdown={caseMarkdown(s, pageUrl)} mdHref={mdHref} /></div>
+    <SiteFooter mdHref={mdHref} directionA />
+  </div>
+</Base>
+
+<style>
+  .cp-sec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
+  }
+
+  /* ---------- the project ---------- */
+  .cp-project {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-xl);
+  }
+  .cp-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    align-content: start;
+    gap: var(--spacing-md);
+  }
+  .cp-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3xs);
+  }
+  .cp-story {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+  }
+  .cp-story-block,
+  .cp-team-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+  .cp-story-block p,
+  .cp-team-col p {
+    max-width: 60ch;
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .cp-nums {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: var(--spacing-xl) var(--spacing-md);
+    padding-top: var(--spacing-xl);
+    border-top: 1px solid var(--color-line-strong);
+  }
+  @media (min-width: 1024px) {
+    .cp-project {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: var(--spacing-3xl);
+    }
+    .cp-facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- the team, more ---------- */
+  .cp-team,
+  .cp-more {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-xl) var(--spacing-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    .cp-team,
+    .cp-more {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .cp-team-col .cp-collect {
+    color: var(--color-ink);
+  }
+
+  /* the Markdown view has no light at the top, and the navigation on it is white */
+  .cp-machine:has([data-mv-page]:not([hidden])) {
+    padding-top: 80px;
+    background: linear-gradient(var(--color-navy) 80px, transparent 80px);
+  }
+</style>

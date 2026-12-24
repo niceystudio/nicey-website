@@ -1,0 +1,102 @@
+---
+/**
+ * Tiles: the logo's rounded squares, turning near the mouse. Click one to take it out, click the gap to put it back.
+ * The engine is src/lib/tiles-field.ts, the page around it src/components/studio/Tool.astro.
+ *
+ * Unlisted: not in the nav, noindex. A studio tool, like /studio/light.
+ */
+import Tool from '../../components/studio/Tool.astro';
+---
+
+<Tool
+  name="Tiles"
+  intro="Move the mouse to turn the tiles. Click one to take it out, click the gap to put it back."
+  alt="Preview: a grid of rounded squares on a pale sky, turning near the mouse"
+  description="Studio tool: shape, animate and export the Nicey tiles."
+>
+  <Fragment slot="actions">
+    <button type="button" id="fill">Fill all</button>
+    <button type="button" id="gaps">Figma gaps</button>
+  </Fragment>
+
+  <fieldset>
+    <legend>Turning</legend>
+    <div class="choices" role="radiogroup" aria-label="What turns the tiles">
+      <label><input type="radio" name="mode" value="mouse" /> With the mouse</label>
+      <label><input type="radio" name="mode" value="loop" /> On its own</label>
+      <label><input type="radio" name="mode" value="still" /> Still</label>
+    </div>
+    <label>Turn near the mouse <output></output><input type="range" name="turn" min="-90" max="90" step="1" data-unit="°" /></label>
+    <label>Turn all tiles <output></output><input type="range" name="rest" min="-45" max="45" step="1" data-unit="°" /></label>
+    <label>Reach, in tiles <output></output><input type="range" name="reach" min="1" max="8" step="0.5" /></label>
+    <label>Trail, in seconds at speed 1 <output></output><input type="range" name="trail" min="0.1" max="2" step="0.1" /></label>
+    <label>Speed <output></output><input type="range" name="speed" min="0.25" max="3" step="0.05" /></label>
+    <label class="check"><input type="checkbox" name="hold" /> Keep the turn when the mouse leaves</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Grid</legend>
+    <label>Tile size <output></output><input type="range" name="size" min="120" max="480" step="10" /></label>
+    <label>Gap <output></output><input type="range" name="gap" min="0" max="60" step="1" /></label>
+    <label>Corners <output></output><input type="range" name="corner" min="0" max="50" step="1" data-unit="%" /></label>
+  </fieldset>
+</Tool>
+
+<script>
+  import { MARKS, limit, openStudio, type Marks } from '../../lib/studio';
+  import { FIGMA_GAPS, TILES, createTiles, toCell, type Cell, type TilesParams } from '../../lib/tiles-field';
+
+  type P = TilesParams & Marks & { hold: boolean };
+  const tiles = createTiles();
+  const settled = createTiles(); // exports have their own, so they never catch a tile halfway
+  let pointer: Cell | null = null;
+  const cells = (v: unknown): Cell[] =>
+    Array.isArray(v) ? v.slice(0, 1000).filter((c) => Array.isArray(c) && c.length === 2 && c.every((n) => Number.isInteger(n) && Math.abs(n) < 100)).map((c) => [c[0], c[1]]) : [];
+
+  const tool = openStudio<P>({
+    name: 'tiles',
+    defaults: { ...TILES, ...MARKS, hold: false },
+    clean(raw, p) {
+      p.removed = cells(raw.removed);
+      if (p.hold && Array.isArray(raw.at)) p.at = [limit(raw.at[0], -99, 99, 0), limit(raw.at[1], -99, 99, 0)];
+    },
+    draw(ctx, p, _frame, dt, exporting) {
+      if (exporting) return settled.draw(ctx, p, Infinity, null);
+      return tiles.draw(ctx, p, dt, pointer, pointer && (pointer.map((n) => Math.round(n) || 0) as Cell));
+    },
+    hasLoop: (p) => p.mode === 'loop',
+    noVideo: 'For a video, let the tiles turn on their own: Turning, On its own.',
+    changed(p) {
+      if (!p.hold) p.at = null;
+      (document.getElementById('fill') as HTMLButtonElement).disabled = tool?.busy() || !p.removed.length;
+    },
+    props: (p) => ({ mode: p.mode, hold: undefined, at: p.at ?? undefined }),
+  });
+  const { p, canvas } = tool;
+  canvas.classList.add('point', 'scrolls');
+
+  const cell = (e: PointerEvent | MouseEvent): Cell => {
+    const at = tool.point(e);
+    return toCell(p, at.x * p.w, at.y * p.h, p.w, p.h);
+  };
+  const follow = (e: PointerEvent) => {
+    pointer = cell(e);
+    if (p.hold) p.at = pointer;
+    tool.redraw();
+  };
+  canvas.addEventListener('pointermove', follow);
+  canvas.addEventListener('pointerdown', follow);
+  for (const end of ['pointerleave', 'pointercancel'] as const)
+    canvas.addEventListener(end, () => {
+      pointer = null;
+      tool.update();
+    });
+  canvas.addEventListener('click', (e) => {
+    if (tool.busy()) return;
+    const [x, y] = cell(e).map((n) => Math.round(n) || 0);
+    const without = p.removed.filter((c) => c[0] !== x || c[1] !== y);
+    tool.change(() => (p.removed = without.length < p.removed.length ? without : [...p.removed, [x, y]]));
+  });
+  document.getElementById('fill')!.onclick = () => tool.change(() => (p.removed = []));
+  document.getElementById('gaps')!.onclick = () => tool.change(() => (p.removed = FIGMA_GAPS));
+</script>

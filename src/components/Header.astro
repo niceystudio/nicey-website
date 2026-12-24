@@ -9,8 +9,9 @@ interface Props {
   variant?: 'home' | 'case';
   /** where "home" is: '/' on the site; can be overridden */
   home?: string;
-  /** lies on the light at the top of the page, in white, and scrolls away with it (homepage; SectionBar takes over) */
-  overlay?: boolean;
+  /** lies on the light at the top of the page, in white, and scrolls away with it (SectionBar takes over).
+   *  'pale': the same on a pale ground, in navy in both themes (404) */
+  overlay?: boolean | 'pale';
 }
 const { variant = 'home', home = '/', overlay = false } = Astro.props;
 
@@ -31,9 +32,9 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
 ---
 
 <a href="#main" class="skip-link pill pill-ink pill-sm">Skip to content</a>
-<header class:list={['site-head', overlay ? 'site-head--overlay' : 'border-b border-line']} data-site-head>
+<header class:list={['site-head', overlay ? 'site-head--overlay' : 'border-b border-line', overlay === 'pale' && 'site-head--pale']} data-site-head>
   <nav aria-label="Main" class="head-nav container-page py-4">
-    <a href={home === '/' ? links.home : home} class="hit head-logo"><Logo name tone={overlay ? 'white' : 'auto'} size={32} label="Nicey, home" /></a>
+    <a href={home === '/' ? links.home : home} class="hit head-logo"><Logo name tone={overlay === 'pale' ? 'color' : overlay ? 'white' : 'auto'} size={32} label="Nicey, home" /></a>
     <!-- desktop: everything on one row -->
     <!-- desktop: links in the middle, Free audit + theme on the right (Emir, 12 Nov) -->
     <div class="head-row head-links text-body-sm">
@@ -108,6 +109,11 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     inset-inline: 0;
     background: none;
   }
+  /* a.css blurs what is behind the navigation; on the tiles that shows as a band */
+  .site-head.site-head--pale {
+    background: none;
+    backdrop-filter: none !important;
+  }
   /* the row, not the phone menu below it: the menu keeps the page's own colours */
   .site-head--overlay .head-nav {
     --color-ink: var(--color-on-band);
@@ -116,6 +122,14 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     --color-line-strong: color-mix(in srgb, var(--color-on-band) 32%, transparent);
     --color-surface-hover: color-mix(in srgb, var(--color-on-band) 12%, transparent);
     --color-focus: var(--color-on-band);
+  }
+  .site-head--pale .head-nav {
+    --color-ink: var(--color-navy);
+    --color-ink-2: var(--color-navy);
+    --color-on-ink: #ffffff;
+    --color-line-strong: color-mix(in srgb, var(--color-navy) 32%, transparent);
+    --color-surface-hover: color-mix(in srgb, var(--color-navy) 8%, transparent);
+    --color-focus: var(--color-navy);
   }
   .head-nav {
     display: grid;

@@ -1,0 +1,30 @@
+---
+/**
+ * One step of a case study: what we did on the left, the proof on the right.
+ *
+ *   chapter   the step from case-studies.ts: kicker, heading, lede and its numbers
+ *   above     numbers the page already showed, so they are not repeated here
+ *   slot      the demo, table or screens
+ */
+import type { Chapter } from '../../data/case-studies';
+import Figure from '../../components/ui/Figure.astro';
+import './case-a.css';
+
+interface Props {
+  chapter: Chapter;
+  above?: string[];
+}
+const { chapter: c, above = [] } = Astro.props;
+---
+
+<li class="case-step">
+  <div class="case-text">
+    <p class="caption m-0 text-ink-2">{c.kicker}</p>
+    <h3 class="m-0 text-h3">{c.heading}</h3>
+    <p class="m-0 text-ink-2">{c.lede}</p>
+    {c.proof?.filter((p) => !above.includes(p.value)).map((p) => (
+      <Figure value={p.value} size="sm">{p.caption}</Figure>
+    ))}
+  </div>
+  <div class="case-show"><slot /></div>
+</li>
