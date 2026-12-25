@@ -78,6 +78,9 @@ export const BLUE_FRAME: LightParams = {
   pulls: [],
 };
 
+/** the light as the site uses it, blue or pink: Goran's settings from /studio/light */
+export const SITE_LIGHT = { seed: 0, angle: 0, slide: 0, softness: 0.69, waves: 1, glow: 0, grain: 1.7, loop: 20, speed: 2 };
+
 export const PINK_FRAME: LightParams = {
   ...BLUE_FRAME,
   tint: 'pink',

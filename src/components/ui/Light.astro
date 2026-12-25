@@ -11,7 +11,11 @@
  *   loop    seconds for one loop at speed 1
  *   speed   1 (default); 2 is twice as fast
  *   pulls   curtain drags from the tool, copied as they are
+ *   grain   as in the tool
  *   still   one frame, no motion
+ *
+ * On the site it takes {...SITE_LIGHT}, the same everywhere. White text on it gets the class `light-shade`: a soft dark
+ * patch behind the words, because the bright folds pass under them. `--shade` is its colour, `--shade-strength` how much.
  *
  * It draws only while on screen, at 30 frames a second, and holds still under reduced motion. Until it is ready, or
  * without WebGL, a plain gradient in the same colours stands in.
@@ -30,12 +34,13 @@ interface Props {
   loop?: number;
   speed?: number;
   pulls?: Pull[];
+  grain?: number;
   still?: boolean;
   class?: string;
 }
-const { tint = 'blue', tone = 'dark', seed = 0, slide = 0, angle = 0, softness = 1, waves = 1, glow = 1, at = { x: 0.77, y: 1.14 }, loop = 24, speed = 1, pulls = [], still = false, class: cls } = Astro.props;
+const { tint = 'blue', tone = 'dark', seed = 0, slide = 0, angle = 0, softness = 1, waves = 1, glow = 1, at = { x: 0.77, y: 1.14 }, loop = 24, speed = 1, pulls = [], grain = 1, still = false, class: cls } = Astro.props;
 const r = rampOf({ tint, tone });
-const params = { ...BLUE_FRAME, tint, tone, seed, slide, angle, softness, waves, glow, loop, speed, pulls, logo: at, glowOffset: { x: 0, y: 0 } };
+const params = { ...BLUE_FRAME, tint, tone, seed, slide, angle, softness, waves, glow, loop, speed, pulls, grain, logo: at, glowOffset: { x: 0, y: 0 } };
 ---
 
 <div
@@ -58,6 +63,21 @@ const params = { ...BLUE_FRAME, tint, tone, seed, slide, angle, softness, waves,
   /* the gradient would show as a thin line at the edge of the drawing */
   .light-bg[data-live] {
     background: none !important;
+  }
+  /* a wide blur, so it reads as part of the light and never as a box */
+  :global(.light-shade) {
+    --shade-blur: clamp(40px, 6vw, 88px);
+    position: relative;
+  }
+  :global(.light-shade)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-0.7 * var(--shade-blur)) calc(-1 * var(--shade-blur));
+    background: var(--shade, #022742);
+    opacity: var(--shade-strength, 0.8);
+    filter: blur(var(--shade-blur));
+    pointer-events: none;
   }
   .light-bg :global(canvas) {
     display: block;

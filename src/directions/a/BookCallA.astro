@@ -2,34 +2,30 @@
 /**
  * Direction A: "Book a call" with Goran, right after the free audit (Emir 23 Nov). Our own design, no embedded
  * scheduler: the button opens the booking page (links.bookCall, the cal.com intro the live site uses) in a new tab.
- * The closing section, so it sits on the moving light: other folds and a slower loop than the hero. The words stay in
- * the light's dark part for the whole loop: check the contrast again when changing its settings.
+ * It sits on the same moving light as the hero, with a soft shade behind the words: check the contrast over the whole
+ * loop again when changing either.
  * Copy is rough (Goran + Predrag polish).
  */
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
 import Light from '../../components/ui/Light.astro';
-import type { Tint } from '../../lib/light-field';
+import { RAMPS, SITE_LIGHT, type Tint } from '../../lib/light-field';
 
 interface Props {
   /** the same light as the page's hero */
   tint?: Tint;
 }
 const { tint = 'blue' } = Astro.props;
-// the light starts lower on narrow screens, where the words fill the width
-const folds = { tint, seed: 24, angle: -30, softness: 0.2, waves: 6, glow: 0, loop: 36, speed: 2 };
 ---
 
-<section id="call" aria-labelledby="call-head" class="bc">
-  <Light {...folds} slide={-0.42} class="bc-light-wide" />
-  <Light {...folds} slide={-0.68} class="bc-light-mid" />
-  <Light {...folds} slide={-0.86} class="bc-light-narrow" />
+<section id="call" aria-labelledby="call-head" class="bc" style={`--shade:${RAMPS[tint][2]}`}>
+  <Light tint={tint} {...SITE_LIGHT} />
   <div class="container-page bc-in">
-    <div class="bc-who">
+    <div class="bc-who light-shade">
       <img class="bc-photo" src="/team/goran.jpg" alt="Goran, founder of Nicey" width="400" height="400" loading="lazy" decoding="async" />
       <p class="bc-names m-0"><span class="bc-name">Goran</span><span class="bc-role">Founder, Nicey</span></p>
     </div>
-    <div class="bc-text">
+    <div class="bc-text light-shade">
       <h2 id="call-head" class="text-h2 m-0">Rather talk it through first?</h2>
       <p class="text-body-lg m-0">Book a short intro call. Bring your Figma file or just the question.</p>
     </div>
@@ -51,25 +47,9 @@ const folds = { tint, seed: 24, angle: -30, softness: 0.2, waves: 6, glow: 0, lo
     padding-block: var(--spacing-3xl);
     color: var(--color-on-band);
   }
-  .bc :global(.bc-light-mid),
-  .bc :global(.bc-light-narrow) {
-    display: none;
-  }
-  @media (max-width: 1023px) {
-    .bc :global(.bc-light-wide) {
-      display: none;
-    }
-    .bc :global(.bc-light-mid) {
-      display: block;
-    }
-  }
-  @media (max-width: 767px) {
-    .bc :global(.bc-light-mid) {
-      display: none;
-    }
-    .bc :global(.bc-light-narrow) {
-      display: block;
-    }
+  /* the words lie on the palest part here */
+  .bc-text {
+    --shade-strength: 0.88;
   }
   .bc-in {
     position: relative;

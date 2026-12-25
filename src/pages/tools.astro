@@ -12,6 +12,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import Button from '../components/ui/Button.astro';
 import Bands from '../components/ui/Bands.astro';
 import Light from '../components/ui/Light.astro';
+import { SITE_LIGHT } from '../lib/light-field';
 import Ribbon from '../components/ui/Ribbon.astro';
 import Tiles from '../components/ui/Tiles.astro';
 
@@ -39,7 +40,7 @@ const tools = [
         {tools.map((t) => (
           <li class="tl-tool">
             <div class="tl-pic">
-              {t.id === 'light' && <Light softness={0.6} waves={3} speed={2} />}
+              {t.id === 'light' && <Light {...SITE_LIGHT} />}
               {t.id === 'bands' && <Bands moving />}
               {t.id === 'ribbon' && <Ribbon moving />}
               {t.id === 'tiles' && <Tiles mode="mouse" />}
