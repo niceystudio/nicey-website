@@ -109,7 +109,7 @@ export const components: Component[] = [
     name: 'Light',
     file: 'src/components/ui/Light.astro',
     what: 'The brand light as a moving background. Fills its positioned parent, draws only on screen, holds still under reduced motion. Shape it in /studio/light.',
-    api: ["tint: 'blue' | 'pink'", "tone: 'dark' (default) for white text | 'light', the white version, for navy text", 'seed, slide, angle, softness, glow, speed, loop: as in the tool', 'at: { x, y } centre of the white glow', 'still: one frame'],
+    api: ["tint: 'blue' | 'pink'", "tone: 'dark' (default) for white text | 'light', the white version, for navy text", 'seed, slide, angle, softness, waves, glow, speed, loop: as in the tool', 'at: { x, y } centre of the white glow', 'still: one frame'],
   },
   {
     name: 'Tiles',

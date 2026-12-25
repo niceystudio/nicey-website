@@ -12,9 +12,9 @@
  *            Cropped to 16 / 9; give it a `ratio` when it is lower than that and has to show whole
  *   slot     the actions, one or two <Button>s (on-band, on-band-outline)
  *
- * The folds are Goran's from /studio/light (83294, glow off, one pull), sharper. They are turned so the words get the
- * dark side: once for wide screens, once for narrow ones, where the text fills the width. Check the contrast of the
- * words over the whole loop again when changing them.
+ * The folds are Goran's from /studio/light (83294, glow off, one pull), sharp, with many waves and twice as fast. They
+ * are turned so the words get the dark side: for wide screens, for tablets, and for phones, where the text fills the
+ * width. Check the contrast of the words over the whole loop again when changing them.
  */
 import Light from '../../components/ui/Light.astro';
 import Media from '../../components/ui/Media.astro';
@@ -29,21 +29,22 @@ interface Props {
   image?: { src: string; alt: string; width: number; height: number; ratio?: string };
 }
 const { label, title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
-const folds = { tint, seed: 83294, softness: 0.5, glow: 0, loop: 20, pulls: [{ x: 1.007, y: 0.387, dx: -0.26, dy: 0.127 }] };
+const folds = { tint, seed: 83294, softness: 0.2, waves: 6, glow: 0, loop: 20, speed: 2, pulls: [{ x: 1.007, y: 0.387, dx: -0.26, dy: 0.127 }] };
 // without a screen, or above a low one (`ratio` set), the words fill more of the height, so the light starts lower.
 // Case studies (`label`) have a longer lede, so theirs starts a little lower too
-const turn = image?.ratio
-  ? { wide: { slide: -0.4, angle: -45 }, narrow: { slide: -0.48, angle: -15 } }
+const slide = image?.ratio
+  ? { wide: -0.36, mid: -0.46, narrow: -0.72 }
   : image && label
-  ? { wide: { slide: -0.24, angle: -30 }, narrow: { slide: -0.4, angle: -15 } }
+  ? { wide: -0.32, mid: -0.42, narrow: -0.7 }
   : image
-  ? { wide: { slide: -0.16, angle: -30 }, narrow: { slide: -0.36, angle: -15 } }
-  : { wide: { slide: -0.5, angle: -45 }, narrow: { slide: -0.7, angle: -15 } };
+  ? { wide: -0.28, mid: -0.36, narrow: -0.64 }
+  : { wide: -0.48, mid: -0.54, narrow: -0.84 };
 ---
 
 <section class:list={['ha', !image && 'ha--plain']}>
-  <Light {...folds} {...turn.wide} class="ha-light-wide" />
-  <Light {...folds} {...turn.narrow} class="ha-light-narrow" />
+  <Light {...folds} angle={-55} slide={slide.wide} class="ha-light-wide" />
+  <Light {...folds} angle={-40} slide={slide.mid} class="ha-light-mid" />
+  <Light {...folds} angle={-40} slide={slide.narrow} class="ha-light-narrow" />
   <div class="container-page ha-in">
     {label && <p class="ha-label caption m-0">{label}</p>}
     <h1 class:list={['m-0 text-balance whitespace-pre-line', size === 'display' ? 'text-display max-w-[14ch]' : 'text-h1 max-w-[18ch]']}>{title}</h1>
@@ -111,6 +112,7 @@ const turn = image?.ratio
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
+  .ha :global(.ha-light-mid),
   .ha :global(.ha-light-narrow) {
     display: none;
   }
@@ -118,11 +120,19 @@ const turn = image?.ratio
     .ha :global(.ha-light-wide) {
       display: none;
     }
-    .ha :global(.ha-light-narrow) {
+    .ha :global(.ha-light-mid) {
       display: block;
     }
     .ha {
       padding-top: calc(80px + var(--spacing-xl));
+    }
+  }
+  @media (max-width: 767px) {
+    .ha :global(.ha-light-mid) {
+      display: none;
+    }
+    .ha :global(.ha-light-narrow) {
+      display: block;
     }
   }
   /* on a phone the screen keeps a readable size and runs off the right edge */

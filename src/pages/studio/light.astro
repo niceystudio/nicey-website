@@ -67,7 +67,8 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}.ligh
       <fieldset>
         <legend>Curtain</legend>
         <label>Angle <output></output><input type="range" name="angle" min="-45" max="45" step="1" /></label>
-        <label>Softness <output></output><input type="range" name="softness" min="0.5" max="2" step="0.01" /></label>
+        <label>Softness <output></output><input type="range" name="softness" min="0.2" max="2" step="0.01" /></label>
+        <label>Waves <output></output><input type="range" name="waves" min="0" max="8" step="0.1" /></label>
         <label>Slide <output></output><input type="range" name="slide" min="-0.4" max="0.5" step="0.001" /></label>
         <label>Seed (0 is the Figma pose)<input type="number" name="seed" min="0" max="99999" step="1" /></label>
       </fieldset>
@@ -130,7 +131,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}.ligh
   const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
   // ---- settings: anything pasted or stored is checked against the controls' own limits ----
-  const SLIDERS = ['glow', 'grain', 'speed', 'angle', 'softness', 'slide'] as const;
+  const SLIDERS = ['glow', 'grain', 'speed', 'angle', 'softness', 'waves', 'slide'] as const;
   const num = (v: unknown, lo: number, hi: number, or: number) =>
     typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or;
   function clean(raw: any): LightParams {

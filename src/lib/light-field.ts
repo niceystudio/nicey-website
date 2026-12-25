@@ -27,6 +27,8 @@ export type LightParams = {
   angle: number;
   /** multiplies the width of every fold; 1 is the Figma image */
   softness: number;
+  /** how much the folds wave along their length, standing and moving; 1 is the Figma image */
+  waves: number;
   /** slides the curtain up; the two Figma frames crop the same image at different heights */
   slide: number;
   /** strength of the white glow behind the logo; 1 is Figma */
@@ -62,6 +64,7 @@ export const BLUE_FRAME: LightParams = {
   seed: 0,
   angle: 0,
   softness: 1,
+  waves: 1,
   slide: 0,
   glow: 1,
   grain: 1,
@@ -117,7 +120,7 @@ uniform vec4 uPull[${MAX_PULLS}];
 uniform int uPulls, uFrame;
 uniform vec3 uRamp[17];
 uniform vec2 uGlow;
-uniform float uPhase, uAngle, uSlide, uGlowOn, uGrain;
+uniform float uPhase, uWaves, uAngle, uSlide, uGlowOn, uGrain;
 out vec4 color;
 const float TAU = 6.2831853;
 
@@ -154,6 +157,9 @@ void main() {
     float d = dot(p, vec2(-dir.y, dir.x)) + a.w * along * along;
     d += .045 * (cos(turn) - cos(rest));                                     // the fold drifts
     d += .03 * (sin(along * w.z - turn) - sin(along * w.z - rest));          // and ripples along its length
+    // more waves: the same ripple, taller, and a finer one that is there from the first frame
+    float more = uWaves - 1.;
+    d += more * (.03 * (sin(along * w.z - turn) - sin(along * w.z - rest)) + .028 * sin(along * w.z * 2.3 - turn + rest));
     float across = d / (d > 0. ? b.x : b.y);
     float len = along / b.w;
     s += b.z * (1. + .18 * (sin(turn + 1.) - sin(rest + 1.))) * exp(-across * across - len * len);
@@ -213,6 +219,7 @@ export function createLight(): Light {
       const unit = Math.sqrt(w * h);
       gl.uniform2f(at('uGlow'), p.logo.x * w + p.glowOffset.x * unit, p.logo.y * h + p.glowOffset.y * unit);
       gl.uniform1f(at('uPhase'), p.phase);
+      gl.uniform1f(at('uWaves'), p.waves);
       gl.uniform1f(at('uAngle'), (p.angle * Math.PI) / 180);
       gl.uniform1f(at('uSlide'), p.slide);
       gl.uniform1f(at('uGlowOn'), p.glow);

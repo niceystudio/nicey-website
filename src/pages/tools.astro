@@ -39,7 +39,7 @@ const tools = [
         {tools.map((t) => (
           <li class="tl-tool">
             <div class="tl-pic">
-              {t.id === 'light' && <Light />}
+              {t.id === 'light' && <Light softness={0.6} waves={3} speed={2} />}
               {t.id === 'bands' && <Bands moving />}
               {t.id === 'ribbon' && <Ribbon moving />}
               {t.id === 'tiles' && <Tiles mode="mouse" />}

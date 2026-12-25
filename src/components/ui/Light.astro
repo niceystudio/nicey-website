@@ -6,7 +6,7 @@
  *   tint    blue (default) or pink
  *   tone    dark (default) for white text · light, white with the folds in soft colour, for navy text
  *   seed    0 is the Figma pose; other numbers are other folds
- *   slide, angle, softness   as in the tool
+ *   slide, angle, softness, waves   as in the tool
  *   glow    0 to 1, the white glow; `at` is its centre as a fraction of the box
  *   loop    seconds for one loop at speed 1
  *   speed   1 (default); 2 is twice as fast
@@ -24,6 +24,7 @@ interface Props {
   slide?: number;
   angle?: number;
   softness?: number;
+  waves?: number;
   glow?: number;
   at?: { x: number; y: number };
   loop?: number;
@@ -32,9 +33,9 @@ interface Props {
   still?: boolean;
   class?: string;
 }
-const { tint = 'blue', tone = 'dark', seed = 0, slide = 0, angle = 0, softness = 1, glow = 1, at = { x: 0.77, y: 1.14 }, loop = 24, speed = 1, pulls = [], still = false, class: cls } = Astro.props;
+const { tint = 'blue', tone = 'dark', seed = 0, slide = 0, angle = 0, softness = 1, waves = 1, glow = 1, at = { x: 0.77, y: 1.14 }, loop = 24, speed = 1, pulls = [], still = false, class: cls } = Astro.props;
 const r = rampOf({ tint, tone });
-const params = { ...BLUE_FRAME, tint, tone, seed, slide, angle, softness, glow, loop, speed, pulls, logo: at, glowOffset: { x: 0, y: 0 } };
+const params = { ...BLUE_FRAME, tint, tone, seed, slide, angle, softness, waves, glow, loop, speed, pulls, logo: at, glowOffset: { x: 0, y: 0 } };
 ---
 
 <div

@@ -16,10 +16,14 @@ interface Props {
   tint?: Tint;
 }
 const { tint = 'blue' } = Astro.props;
+// the light starts lower on narrow screens, where the words fill the width
+const folds = { tint, seed: 24, angle: -30, softness: 0.2, waves: 6, glow: 0, loop: 36, speed: 2 };
 ---
 
 <section id="call" aria-labelledby="call-head" class="bc">
-  <Light tint={tint} seed={24} slide={-0.5} angle={-30} softness={0.5} glow={0} loop={36} />
+  <Light {...folds} slide={-0.42} class="bc-light-wide" />
+  <Light {...folds} slide={-0.68} class="bc-light-mid" />
+  <Light {...folds} slide={-0.86} class="bc-light-narrow" />
   <div class="container-page bc-in">
     <div class="bc-who">
       <img class="bc-photo" src="/team/goran.jpg" alt="Goran, founder of Nicey" width="400" height="400" loading="lazy" decoding="async" />
@@ -46,6 +50,26 @@ const { tint = 'blue' } = Astro.props;
     margin-bottom: var(--spacing-section);
     padding-block: var(--spacing-3xl);
     color: var(--color-on-band);
+  }
+  .bc :global(.bc-light-mid),
+  .bc :global(.bc-light-narrow) {
+    display: none;
+  }
+  @media (max-width: 1023px) {
+    .bc :global(.bc-light-wide) {
+      display: none;
+    }
+    .bc :global(.bc-light-mid) {
+      display: block;
+    }
+  }
+  @media (max-width: 767px) {
+    .bc :global(.bc-light-mid) {
+      display: none;
+    }
+    .bc :global(.bc-light-narrow) {
+      display: block;
+    }
   }
   .bc-in {
     position: relative;
