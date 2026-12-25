@@ -194,7 +194,7 @@ export const designSystemsArticle: Article = {
           ordered: true,
         },
         {
-          p: 'When a bug appears during the pilot, we fix the model, not the screen. That rule is what keeps the system from drifting again on the second feature.',
+          p: 'When a bug appears during the pilot, we fix the model, not the screen. That rule is what keeps the system from drifting again on the second feature. It is also how we run every migration as a <a href="/">design systems agency</a>: the product never stops shipping.',
         },
       ],
     },

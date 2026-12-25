@@ -185,7 +185,7 @@ export const productDesignArticle: Article = {
           ],
         },
         {
-          p: 'Most projects start with a design system audit, because it shows what the new screens can stand on. It is free and read-only: <a href="/#audit">get the audit</a> or book a short intro call to talk about a specific workflow.',
+          p: 'Nicey is a <a href="/">design systems agency</a> first, and most projects start with a design system audit: it shows what the new screens can stand on. It is free and read-only: <a href="/#audit">get the audit</a> or book a short intro call to talk about a specific workflow.',
         },
       ],
     },
