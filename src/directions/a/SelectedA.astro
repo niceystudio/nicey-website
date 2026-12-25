@@ -1,35 +1,42 @@
 ---
 /**
- * Direction A: the band after the ASCII band. 19 Nov (Goran via Emir): not a case-study list — the same square tiles,
- * filled with the logos of companies we have worked with (taken from nicey.studio, our own live site; SVGs in
- * /public/logos). Logos are one colour (ink; inverted in the dark theme).
+ * Direction A: the band after the ASCII band. 19 Nov (Goran via Emir): not a case-study list — the logos of
+ * companies we have worked with (taken from nicey.studio, our own live site; SVGs in /public/logos). Logos are one
+ * colour (ink; inverted in the dark theme).
+ * 24 Dec (Goran): no tiles and no lines. The logos stand on the page in equal cells, over a soft ice light that
+ * follows the mouse. The logos hold still. On touch and under reduced motion the light holds still too.
  * Not links: the case studies live in Work, so no numbers and no hover (23 Nov interface review: accent-on-hover means
  * "clickable" everywhere else on the page).
  */
-// w = h × the SVG's aspect ratio, so the browser reserves the space (Lighthouse: unsized images).
-// heights are optical (Emir, 20 Nov audit): Colgate and UNIDO read smaller than the rest at the same height
+// Sized to look equally heavy, not equally tall: the wider or denser a logo, the lower it stands (same square root of
+// box × ink; Colgate and Samsung Food stop at 164 wide, UNIDO at 190 for its small words).
+// Order: in a row of five the narrow ones stand outside and the wide ones second and fourth, so both halves match.
+// Still to come: QBench, Finiti Legal, Central, Truely. A last row that is not full stands in the middle.
 const logos = [
-  { name: 'Rakuten', src: '/logos/rakuten.svg', h: 30, w: 101 },
-  { name: 'Colgate-Palmolive', src: '/logos/colgate.svg', h: 28, w: 214 },
-  { name: 'Samsung Food', src: '/logos/samsung-food.svg', h: 24, w: 176 },
-  { name: 'UNIDO', src: '/logos/unido.svg', h: 44, w: 248 },
-  { name: 'Omnisafe', src: '/logos/omnisafe.svg', h: 22, w: 125 },
-  { name: 'FLYR', src: '/logos/flyr.svg', h: 20, w: 85 },
-  { name: 'Stripe', src: '/logos/stripe.svg', h: 30, w: 72 },
-  { name: 'Repocket', src: '/logos/repocket.svg', h: 26, w: 110 },
+  { name: 'Rakuten', src: '/logos/rakuten.svg', w: 104, h: 31 },
+  { name: 'Colgate-Palmolive', src: '/logos/colgate.svg', w: 164, h: 21 },
+  { name: 'Clerky', src: '/logos/clerky.svg', w: 138, h: 25 },
+  { name: 'Samsung Food', src: '/logos/samsung-food.svg', w: 164, h: 22 },
+  { name: 'Stripe', src: '/logos/stripe.svg', w: 87, h: 36 },
+  { name: 'FLYR', src: '/logos/flyr.svg', w: 119, h: 28 },
+  { name: 'UNIDO', src: '/logos/unido.svg', w: 190, h: 34 },
+  { name: 'Geonode', src: '/logos/geonode.svg', w: 130, h: 26 },
+  { name: 'Omnisafe', src: '/logos/omnisafe.svg', w: 145, h: 25 },
+  { name: 'Repocket', src: '/logos/repocket.svg', w: 129, h: 31 },
 ];
 ---
 
-<section class="sa" aria-labelledby="sa-head">
+<section class="sa" aria-labelledby="sa-head" data-sa>
+  <div class="sa-sky" aria-hidden="true"><div class="sa-light" data-sa-light></div></div>
   <div class="container-page">
     <div class="sa-top">
       <h2 id="sa-head" class="caption m-0 text-ink-2">Teams we have worked with</h2>
     </div>
-    <ul class="panel sa-row">
+    <ul class="sa-row">
       {
         logos.map((l) => (
           <li class="sa-tile">
-            <img src={l.src} alt={l.name} width={l.w} height={l.h} style={`height:${l.h}px`} />
+            <img src={l.src} alt={l.name} width={l.w} height={l.h} style={`--w:${l.w}px`} />
           </li>
         ))
       }
@@ -40,42 +47,109 @@ const logos = [
 <style>
   /* the page's one rhythm: every section ends on pb-section (it doubled up with Services' top padding before) */
   .sa {
-    padding: var(--spacing-2xl) 0 var(--spacing-section);
+    position: relative;
+    isolation: isolate;
+    /* the cells bring space of their own, above and below the logos */
+    padding: var(--spacing-2xl) 0 calc(var(--spacing-section) - var(--spacing-lg));
   }
   .sa-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--spacing-sm);
-    margin-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-2xs);
+  }
+  /* the light fades out before the edges of the section, so it never ends in a line */
+  .sa-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 70%, transparent);
+  }
+  /* --x and --y: the middle of the light, from the top left of the section */
+  .sa-light {
+    --light: var(--color-ice);
+    --size: clamp(420px, 56vw, 760px);
+    position: absolute;
+    top: calc(var(--size) / -2);
+    left: calc(var(--size) / -2);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--light), color-mix(in srgb, var(--light) 45%, transparent) 45%, transparent);
+    opacity: 0.75;
+    transform: translate(var(--x, 64vw), var(--y, 240px));
+  }
+  /* ice this thin turns grey on the dark page */
+  :global(:root[data-theme='dark']) .sa-light {
+    --light: var(--color-navy-2);
+    opacity: 1;
   }
   .sa-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --cols: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .sa-tile {
     display: flex;
+    flex: 0 0 calc(100% / var(--cols));
     align-items: center;
     justify-content: center;
-    min-height: 136px;
-    padding: var(--spacing-lg) var(--spacing-md);
+    height: 96px;
+    padding-inline: var(--spacing-2xs);
   }
+  /* --k: the size of every logo together */
   .sa-tile img {
+    --k: 0.9;
     display: block;
-    width: auto;
-    max-width: 78%;
+    width: calc(var(--w) * var(--k));
+    max-width: 100%;
+    height: auto;
     filter: grayscale(1) brightness(0);
     opacity: 0.72;
   }
   :global(:root[data-theme='dark']) .sa-tile img {
     filter: grayscale(1) brightness(0) invert(1);
   }
-  @media (max-width: 767px) {
+  @media (min-width: 768px) {
     .sa-row {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      --cols: 5;
     }
+    .sa-tile img {
+      --k: 0.7;
+    }
+  }
+  @media (min-width: 1000px) {
     .sa-tile {
-      min-height: 112px;
+      height: 120px;
+    }
+    .sa-tile img {
+      --k: 1;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .sa-light {
+      transition: transform 900ms var(--ease-out);
     }
   }
 </style>
+
+<script>
+  // the light goes to the mouse and stays where it left
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-sa]').forEach((root) => {
+    const light = root.querySelector<HTMLElement>('[data-sa-light]')!;
+    root.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse' || calm.matches) return;
+        const box = root.getBoundingClientRect();
+        light.style.setProperty('--x', `${e.clientX - box.left}px`);
+        light.style.setProperty('--y', `${e.clientY - box.top}px`);
+      },
+      { passive: true },
+    );
+  });
+</script>
