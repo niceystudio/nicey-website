@@ -60,7 +60,7 @@ export interface ServicePage {
 export const designSystemsPage: ServicePage = {
   slug: 'design-systems',
   // ~60 characters with the query first, so Google shows it whole (SEO plan, Phase 1)
-  metaTitle: 'Design system agency: audit, tokens, AI-ready docs · Nicey',
+  metaTitle: 'Design Systems: Audit, Tokens & AI-Ready Docs · Nicey',
   metaDescription:
     'Design systems people and coding agents read the same way: audit, tokens, components from Figma to code and AI-ready docs. Start with a free audit.',
   caption: 'Design systems',
