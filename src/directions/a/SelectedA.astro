@@ -5,22 +5,48 @@
  * colour (ink; inverted in the dark theme).
  * 24 Dec (Goran): no tiles and no lines. The logos stand on the page in equal cells, over a soft ice light that
  * follows the mouse. The logos hold still. On touch and under reduced motion the light holds still too.
- * Not links: the case studies live in Work, so no numbers and no hover (23 Nov interface review: accent-on-hover means
- * "clickable" everywhere else on the page).
+ * 25 Dec (Goran): a logo with a published case study is a link to it, with a small plus beside it. On hover or focus the
+ * plus becomes what we did, the logo turns full ink and the light settles behind it. Without a mouse there is no hover,
+ * so the words "Case study" always show. The other logos are not links and don't react.
  */
+import { links } from '../../data/links';
+
+interface Logo {
+  name: string;
+  src: string;
+  w: number;
+  h: number;
+  /** only with a published case study: where it is, and what we did (the same words as the row in WorkA) */
+  study?: { href: string; did: string };
+}
+
 // Sized to look equally heavy, not equally tall: the wider or denser a logo, the lower it stands (same square root of
 // box × ink; Colgate and Samsung Food stop at 164 wide, UNIDO at 190 for its small words).
-// Order: in a row of five the narrow ones stand outside and the wide ones second and fourth, so both halves match.
-// Still to come: QBench, Finiti Legal, Central, Truely. A last row that is not full stands in the middle.
-const logos = [
-  { name: 'Rakuten', src: '/logos/rakuten.svg', w: 104, h: 31 },
+// Order: in a row of four the narrow ones stand outside and the wide ones in the middle, so both halves match.
+// Still to come: Finiti Legal, Central, Truely. A last row that is not full stands in the middle.
+const logos: Logo[] = [
+  {
+    name: 'QBench',
+    src: '/logos/qbench.webp',
+    w: 132,
+    h: 33,
+    study: { href: links.work.qbench, did: 'Design system + product' },
+  },
   { name: 'Colgate-Palmolive', src: '/logos/colgate.svg', w: 164, h: 21 },
-  { name: 'Clerky', src: '/logos/clerky.svg', w: 138, h: 25 },
   { name: 'Samsung Food', src: '/logos/samsung-food.svg', w: 164, h: 22 },
+  { name: 'Rakuten', src: '/logos/rakuten.svg', w: 104, h: 31 },
   { name: 'Stripe', src: '/logos/stripe.svg', w: 87, h: 36 },
+  { name: 'Clerky', src: '/logos/clerky.svg', w: 138, h: 25 },
+  {
+    name: 'Everbreed',
+    src: '/logos/everbreed.webp',
+    w: 156,
+    h: 25,
+    study: { href: links.work.everbreed, did: 'Design system + product' },
+  },
+  { name: 'Geonode', src: '/logos/geonode.svg', w: 130, h: 26 },
   { name: 'FLYR', src: '/logos/flyr.svg', w: 119, h: 28 },
   { name: 'UNIDO', src: '/logos/unido.svg', w: 190, h: 34 },
-  { name: 'Geonode', src: '/logos/geonode.svg', w: 130, h: 26 },
   { name: 'Omnisafe', src: '/logos/omnisafe.svg', w: 145, h: 25 },
   { name: 'Repocket', src: '/logos/repocket.svg', w: 129, h: 31 },
 ];
@@ -36,7 +62,23 @@ const logos = [
       {
         logos.map((l) => (
           <li class="sa-tile">
-            <img src={l.src} alt={l.name} width={l.w} height={l.h} style={`--w:${l.w}px`} />
+            {l.study ? (
+              <a href={l.study.href} class="sa-link" data-sa-link>
+                <span class="sr-only">{l.name}: {l.study.did}. Case study</span>
+                <span class="sa-mark" aria-hidden="true">
+                  <img src={l.src} alt="" width={l.w} height={l.h} style={`--w:${l.w}px`} />
+                  <span class="sa-plus" />
+                  <span class="sa-did caption-sm">
+                    {l.study.did} <span class="arr">→</span>
+                  </span>
+                  <span class="sa-tap caption-sm">
+                    Case study <span class="arr">→</span>
+                  </span>
+                </span>
+              </a>
+            ) : (
+              <img src={l.src} alt={l.name} width={l.w} height={l.h} style={`--w:${l.w}px`} />
+            )}
           </li>
         ))
       }
@@ -113,9 +155,79 @@ const logos = [
   :global(:root[data-theme='dark']) .sa-tile img {
     filter: grayscale(1) brightness(0) invert(1);
   }
+  /* the whole cell is the link */
+  .sa-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-code);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .sa-link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    /* outside the cell: on a tablet the words are as wide as the cell */
+    outline-offset: 4px;
+  }
+  .sa-link img {
+    transition: opacity 200ms var(--ease-out);
+  }
+  .sa-mark {
+    position: relative;
+  }
+  /* outside the top right corner, so the logo stays in the middle of its cell */
+  .sa-plus {
+    position: absolute;
+    bottom: calc(100% + var(--spacing-3xs));
+    left: calc(100% + var(--spacing-3xs));
+    width: 9px;
+    height: 9px;
+    background:
+      linear-gradient(currentcolor, currentcolor) center / 100% 1px no-repeat,
+      linear-gradient(currentcolor, currentcolor) center / 1px 100% no-repeat;
+  }
+  .sa-did,
+  .sa-tap {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .sa-did {
+    bottom: calc(100% + var(--spacing-2xs));
+    visibility: hidden;
+  }
+  .sa-tap {
+    top: calc(100% + var(--spacing-2xs));
+    color: var(--color-ink-2);
+  }
+  /* with a mouse: the plus, and the words on hover. They change places at once, the words don't move in */
+  @media (hover: hover) and (pointer: fine) {
+    .sa-tap {
+      display: none;
+    }
+    .sa-link:is(:hover, :focus-visible) img {
+      opacity: 1;
+    }
+    .sa-link:is(:hover, :focus-visible) .sa-did {
+      visibility: visible;
+    }
+    .sa-link:is(:hover, :focus-visible) .sa-plus {
+      visibility: hidden;
+    }
+  }
+  @media not all and (hover: hover) and (pointer: fine) {
+    .sa-plus,
+    .sa-did {
+      display: none;
+    }
+  }
   @media (min-width: 768px) {
     .sa-row {
-      --cols: 5;
+      --cols: 4;
     }
     .sa-tile img {
       --k: 0.7;
@@ -137,19 +249,32 @@ const logos = [
 </style>
 
 <script>
-  // the light goes to the mouse and stays where it left
+  // the light goes to the mouse and stays where it left; on a logo with a case study it settles behind the logo
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLElement>('[data-sa]').forEach((root) => {
     const light = root.querySelector<HTMLElement>('[data-sa-light]')!;
+    const go = (x: number, y: number) => {
+      const box = root.getBoundingClientRect();
+      light.style.setProperty('--x', `${x - box.left}px`);
+      light.style.setProperty('--y', `${y - box.top}px`);
+    };
+    const settle = (link: Element) => {
+      const cell = link.getBoundingClientRect();
+      go(cell.left + cell.width / 2, cell.top + cell.height / 2);
+    };
     root.addEventListener(
       'pointermove',
       (e) => {
         if (e.pointerType !== 'mouse' || calm.matches) return;
-        const box = root.getBoundingClientRect();
-        light.style.setProperty('--x', `${e.clientX - box.left}px`);
-        light.style.setProperty('--y', `${e.clientY - box.top}px`);
+        const link = (e.target as Element).closest('[data-sa-link]');
+        if (link) settle(link);
+        else go(e.clientX, e.clientY);
       },
       { passive: true },
     );
+    root.addEventListener('focusin', (e) => {
+      const link = (e.target as Element).closest('[data-sa-link]');
+      if (link?.matches(':focus-visible') && !calm.matches) settle(link);
+    });
   });
 </script>
