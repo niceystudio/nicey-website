@@ -28,14 +28,29 @@ import BookCallA from './BookCallA.astro';
 import ArticleA from './ArticleA.astro';
 import { homeArticle } from '../../data/articles/home';
 import { articleLd } from '../../data/article-types';
+import { homeFaqs } from '../../data/home-faq';
 
 const pageUrl = new URL('/', (Astro.site ?? SITE)).href;
-const jsonLd = { '@context': 'https://schema.org', '@graph': [articleLd(homeArticle, pageUrl)] };
+// 25 Dec (SEO): the homepage owns "design systems agency"; /design-systems owns "design systems"
+const title = 'Design Systems Agency for AI-Ready Products · Nicey';
+const description =
+  'Nicey is a design systems agency. We turn drifted UI into one system of tokens, components and docs that designers, engineers and coding agents share.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'Nicey Studio', url: pageUrl, description, inLanguage: 'en' },
+    {
+      '@type': 'FAQPage',
+      mainEntity: homeFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+    articleLd(homeArticle, pageUrl),
+  ],
+};
 ---
 
 <Base
-  title="Nicey · Design systems people and agents read the same way"
-  description="We turn years of drifted UI into one system: tokens, components and documentation that a designer, an engineer and a coding agent understand the same way. Product design when you need the screens too."
+  title={title}
+  description={description}
   markdownHref="/index.md"
   jsonLd={jsonLd}
 >

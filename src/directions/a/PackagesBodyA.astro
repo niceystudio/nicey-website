@@ -4,9 +4,7 @@
  * Data: src/data/packages.ts. The Markdown twin (/packages.md) renders this component alone.
  */
 import { packages, pricingRules, packageFaq } from '../../data/packages';
-import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
-import Card from '../../components/ui/Card.astro';
 import Figure from '../../components/ui/Figure.astro';
 import Label from '../../components/ui/Label.astro';
 import List from '../../components/ui/List.astro';
@@ -14,42 +12,19 @@ import Steps from '../../components/ui/Steps.astro';
 import Table from '../../components/ui/Table.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import Faq from '../../components/Faq.astro';
-import PageHeroA from './PageHeroA.astro';
+import PackagesHeroA from './PackagesHeroA.astro';
 import BookCallA from './BookCallA.astro';
 
 type P = (typeof packages)[number];
-const price = (p: P) => (p.per ? `${p.priceLabel} per ${p.per}` : p.priceLabel);
-// what you end with is on the cards right above
+// what you end with, the price and the time are in the timeline right above
 const rows: [string, (p: P) => string][] = [
   ['For', (p) => p.for],
-  ['Time', (p) => p.time],
-  ['Price', price],
   ['Payment', (p) => p.payment],
   ['Needs first', (p) => p.needsFirst],
 ];
 ---
 
-<PageHeroA
-  title={'Fixed scope.\nFixed price.\nFixed date.'}
-  lede="Four ways to work with us. Each one says what you get, how long it takes and what it costs. Most teams start with the free audit."
-  tint="pink"
->
-  <Button variant="on-band" href={links.startAudit} target="_blank" rel="noopener">Get a free audit<span class="sr-only"> (opens in a new tab)</span></Button>
-  <Button variant="on-band-outline" href={links.bookCall} target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
-</PageHeroA>
-
-<section id="all" class="container-page pk-sec" aria-label="The packages">
-  <ul class="pk-cards" role="list">
-    {packages.map((p) => (
-      <li>
-        <Card title={p.name} as="h2" href={`#${p.id}`} tone={p.id === 'ai-ready-sprint' ? 'accent' : 'plain'}>
-          <p>{p.outcome}</p>
-          <Figure value={p.priceLabel} size="sm" class="pk-price">{p.per ? `per ${p.per}` : p.time}</Figure>
-        </Card>
-      </li>
-    ))}
-  </ul>
-</section>
+<PackagesHeroA />
 
 <section id="compare" class="container-page pk-sec" aria-labelledby="pk-cmp-h">
   <SectionHead id="pk-cmp-h">Side by side.</SectionHead>
@@ -97,7 +72,7 @@ const rows: [string, (p: P) => string][] = [
 </section>
 
 <Faq items={packageFaq} heading="Questions about packages" id="packages-faq" />
-<BookCallA tint="pink" />
+<BookCallA />
 
 <style>
   .pk-sec {
@@ -106,31 +81,6 @@ const rows: [string, (p: P) => string][] = [
     gap: var(--spacing-xl);
     padding-bottom: var(--spacing-section);
   }
-  .pk-cards {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-md);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  @media (min-width: 640px) {
-    .pk-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 1100px) {
-    .pk-cards {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--spacing-sm);
-    }
-  }
-  /* prices share one line across the row, however long the text above is */
-  .pk-cards :global(.pk-price) {
-    margin-top: auto;
-    padding-top: var(--spacing-lg);
-  }
-
   /* ---------- one package: who and how much on the left, what on the right ---------- */
   .pk-details {
     padding-bottom: var(--spacing-section);

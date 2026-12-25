@@ -88,6 +88,7 @@ const contact = [
   <div class="container-page site-foot-base">
     <p class="caption-sm m-0 text-ink-2">© {year} Nicey Studio · Design systems people and agents read the same way</p>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <button type="button" class="foot-link foot-btn caption-sm text-ink-2 hover:underline" data-consent-open>Cookie settings</button>
       <a href="#main" class="foot-link caption-sm text-ink-2 no-underline hover:underline">Back to top <span class="arr-up" aria-hidden="true">↑</span></a>
     </div>
   </div>
@@ -124,6 +125,12 @@ const contact = [
     display: inline-flex;
     align-items: center;
     min-height: var(--hit-min);
+  }
+  .foot-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
   .site-foot-base {
     display: flex;

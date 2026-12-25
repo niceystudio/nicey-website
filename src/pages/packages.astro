@@ -48,7 +48,8 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <div class="dir-a">
-    <Header variant="case" overlay />
+    {/* in a box of its own the navigation scrolls away with the page, and SectionBar takes over as on the other pages */}
+    <div><Header variant="case" /></div>
     <SectionBar
       sections={[
         { id: 'all', label: 'All packages' },

@@ -1,0 +1,222 @@
+---
+/**
+ * Asks before Google Analytics loads: one terminal line, bottom left, on every page (Base.astro).
+ * Quiet on purpose: it waits until the visitor has scrolled past the first screen, blocks nothing, and the cursor
+ * blinks three times. Yes and no look the same.
+ *
+ * Nothing from Google loads before a yes. The answer stays in this browser (localStorage 'nicey-consent').
+ * A button with [data-consent-open] opens the bar again (the footer's "Cookie settings").
+ *
+ *   gtm   the Google Tag Manager container. Leave it out and the bar still works, but loads nothing (previews, tests)
+ */
+interface Props {
+  gtm?: string;
+}
+const { gtm } = Astro.props;
+---
+
+<div class="cb" role="region" aria-label="Analytics cookies" data-consent data-gtm={gtm} data-md-skip hidden>
+  <span class="cb-mark" aria-hidden="true">›</span>
+  <span class="cb-ask" data-consent-ask>
+    <span><span class="cb-long">allow </span><span class="cb-kind">analytics </span>cookies?</span>
+    <i class="cb-cursor" aria-hidden="true"></i>
+    <button type="button" data-consent-answer="granted"><span class="cb-key" aria-hidden="true">y</span> yes</button>
+    <button type="button" data-consent-answer="denied"><span class="cb-key" aria-hidden="true">n</span> no</button>
+  </span>
+  <span class="cb-said" role="status" data-consent-said></span>
+</div>
+
+<style>
+  .cb {
+    position: fixed;
+    left: var(--spacing-md);
+    bottom: var(--spacing-md);
+    z-index: 45; /* under the open phone menu */
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2xs);
+    min-height: var(--hit-min);
+    padding: 0 4px 0 14px;
+    border: 1px solid var(--color-term-light);
+    border-radius: var(--radius-pill);
+    background: var(--color-term);
+    color: var(--color-term-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    white-space: nowrap;
+  }
+  .cb[hidden],
+  .cb-ask[hidden] {
+    display: none;
+  }
+  .cb-ask {
+    display: flex;
+    align-items: center;
+  }
+  .cb-mark,
+  .cb-key {
+    color: var(--color-term-accent);
+  }
+  .cb-cursor {
+    width: 7px;
+    height: 14px;
+    margin-inline: var(--spacing-2xs);
+    background: var(--color-term-accent);
+    animation: cb-blink 1s steps(1) 3;
+  }
+  @keyframes cb-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .cb-said:not(:empty) {
+    padding-right: 10px;
+  }
+  .cb button {
+    min-height: var(--hit-min);
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-chip);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .cb button:focus-visible {
+    outline: 2px solid var(--color-term-accent);
+    outline-offset: -4px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cb button:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  @media (max-width: 639px) {
+    .cb {
+      left: var(--spacing-sm);
+      bottom: var(--spacing-sm);
+    }
+    .cb-long {
+      display: none;
+    }
+  }
+  /* the smallest phones: still one line */
+  @media (max-width: 359px) {
+    .cb-kind {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cb-cursor {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  type Answer = 'granted' | 'denied';
+  const KEY = 'nicey-consent';
+  const bar = document.querySelector<HTMLElement>('[data-consent]')!;
+  const ask = bar.querySelector<HTMLElement>('[data-consent-ask]')!;
+  const said = bar.querySelector<HTMLElement>('[data-consent-said]')!;
+  const w = window as unknown as { dataLayer?: unknown[] } & Record<string, unknown>;
+  let loaded = false;
+  let opener: HTMLElement | null = null;
+  let closing = 0;
+
+  // Google reads its commands from the arguments object, so this can't be an arrow function
+  function gtag(..._command: unknown[]) {
+    (w.dataLayer ??= []).push(arguments);
+  }
+
+  /** Google Analytics' cookies: _ga, and _ga_<id> for each property */
+  const cookies = () => document.cookie.split('; ').map((c) => c.split('=')[0]).filter((n) => /^_ga(_|$)/.test(n));
+  const switches = new Set<string>(); // Google's own off switches, kept because the cookies that name them get deleted
+  function setStopped(off: boolean) {
+    for (const n of cookies()) if (n.startsWith('_ga_')) switches.add(`ga-disable-G-${n.slice(4)}`);
+    for (const name of switches) w[name] = off;
+  }
+
+  function start() {
+    setStopped(false);
+    if (loaded) return gtag('consent', 'update', { analytics_storage: 'granted' });
+    if (!bar.dataset.gtm) return;
+    loaded = true;
+    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    gtag('js', new Date());
+    // the standard GTM start event: without it the container's page view triggers never fire
+    w.dataLayer!.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtm.js?id=${bar.dataset.gtm}`;
+    document.head.append(s);
+  }
+
+  function stop() {
+    if (loaded) gtag('consent', 'update', { analytics_storage: 'denied' });
+    setStopped(true);
+    const host = location.hostname.replace(/^www\./, '');
+    for (const name of cookies())
+      for (const domain of ['', `; domain=${host}`]) document.cookie = `${name}=; path=/; max-age=0${domain}`;
+  }
+
+  function open() {
+    clearTimeout(closing);
+    said.textContent = '';
+    ask.hidden = false;
+    bar.hidden = false;
+  }
+
+  function answer(a: Answer) {
+    try {
+      localStorage.setItem(KEY, a);
+    } catch {}
+    removeEventListener('scroll', onScroll);
+    if (a === 'granted') start();
+    else stop();
+    const hadFocus = bar.contains(document.activeElement);
+    ask.hidden = true;
+    said.textContent = a === 'granted' ? 'thanks, saved' : 'ok, no cookies';
+    if (hadFocus) opener?.focus({ preventScroll: true });
+    opener = null;
+    closing = window.setTimeout(() => (bar.hidden = true), 1600);
+  }
+
+  bar.querySelectorAll<HTMLElement>('[data-consent-answer]').forEach((b) =>
+    b.addEventListener('click', () => answer(b.dataset.consentAnswer as Answer)),
+  );
+  // y and n only while the bar has focus, so they never get in the way of the page or a screen reader
+  bar.addEventListener('keydown', (e) => {
+    if (ask.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'y') answer('granted');
+    if (e.key === 'n') answer('denied');
+  });
+  document.querySelectorAll<HTMLElement>('[data-consent-open]').forEach((b) =>
+    b.addEventListener('click', () => {
+      open();
+      opener = b;
+      bar.querySelector<HTMLElement>('button')!.focus({ preventScroll: true });
+    }),
+  );
+
+  /** past most of the first screen, so the bar never sits on the hero */
+  function onScroll() {
+    if (scrollY < innerHeight * 0.6) return;
+    removeEventListener('scroll', onScroll);
+    if (bar.hidden) open();
+  }
+
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem(KEY);
+  } catch {}
+  if (stored === 'granted') start();
+  else {
+    stop(); // also clears cookies set before the site asked
+    if (stored !== 'denied') {
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+  }
+</script>

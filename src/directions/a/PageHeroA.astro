@@ -1,7 +1,7 @@
 ---
 /**
  * The top of a page on the moving light, edge to edge, with the navigation lying on it (<Header overlay />).
- * Used by the homepage, the service pages and /packages.
+ * Used by the homepage, the service pages and the case studies. /packages has its own, PackagesHeroA.
  *
  *   label    a small line above it: the client and the kind of work, on case studies
  *   title    the h1; a line break in it is kept
@@ -10,6 +10,7 @@
  *   tint     blue (default) or pink
  *   image    a screen that stands on the lower edge; without it the light just ends.
  *            Cropped to 16 / 9; give it a `ratio` when it is lower than that and has to show whole
+ *   slot "screen"   takes the place of the plain image, when the screen does something (still pass image)
  *   slot     the actions, one or two <Button>s (on-band, on-band-outline)
  *
  * The light is Goran's setting from /studio/light (SITE_LIGHT), the same on every page. Its bright folds pass behind
@@ -39,7 +40,7 @@ const { label, title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
       <p class="ha-lede m-0">{lede}</p>
       {Astro.slots.has('default') && <div class="ha-ctas"><slot /></div>}
     </div>
-    {image && <Media ratio="16 / 9" {...image} eager class="ha-shot" />}
+    <slot name="screen">{image && <Media ratio="16 / 9" {...image} eager class="ha-shot" />}</slot>
   </div>
 </section>
 
