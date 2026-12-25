@@ -12,10 +12,13 @@ import { loopVideo as recordLoop } from './loop-video';
 import { GRAIN, createShader, rgb } from './shader';
 
 export type Tint = 'blue' | 'pink';
+export type LightTone = 'dark' | 'light';
 export type Pull = { x: number; y: number; dx: number; dy: number };
 
 export type LightParams = {
   tint: Tint;
+  /** dark is the Figma frame, for white text. light is white with the folds in soft colour, for navy text */
+  tone: LightTone;
   w: number;
   h: number;
   /** 0 is the Figma pose; any other number is a new arrangement of the same folds */
@@ -54,6 +57,7 @@ export const MAX_PULLS = 8;
 
 export const BLUE_FRAME: LightParams = {
   tint: 'blue',
+  tone: 'dark',
   ...FRAME,
   seed: 0,
   angle: 0,
@@ -84,6 +88,13 @@ export const RAMPS: Record<Tint, string[]> = {
   blue: '#00070c #001421 #022742 #0f3956 #1e4968 #2d5979 #3c6a8a #4b7a9b #5b8aac #6a9abc #7caacc #8cbada #9dc9e9 #b0d9f6 #c9e6fa #e6f3fd #f3fafe'.split(' '),
   pink: '#0e0109 #260219 #480730 #5c1542 #6e2453 #7f3363 #914374 #a25284 #b36195 #c371a5 #d382b5 #e193c4 #efa4d3 #fcb6e2 #fecdec #ffe8f6 #fff4fb'.split(' '),
 };
+
+/** the white version: white in the light and in the depth of the folds, colour only where one turns into the other */
+const WHITE_RAMPS: Record<Tint, string[]> = {
+  blue: '#ffffff #f0f8fe #e1f1fc #d2eafa #c3e3f9 #b7ddf7 #abd6f4 #9fd0f2 #acd6f4 #b9ddf6 #c6e4f8 #d4eaf9 #e1f0fb #eef7fd #f4fafe #f9fcfe #ffffff'.split(' '),
+  pink: '#ffffff #fff5fb #ffeaf7 #ffe0f3 #ffd6ef #fecceb #fcc3e6 #fbb9e2 #fcc2e6 #fcccea #fdd5ee #fedef2 #fee8f6 #fff1fa #fff6fc #fffafd #ffffff'.split(' '),
+};
+export const rampOf = (p: { tint: Tint; tone: LightTone }) => (p.tone === 'light' ? WHITE_RAMPS : RAMPS)[p.tint];
 
 /** offset, slope across, slope down: dark at the top, light at the bottom */
 const BASE = [-3.0189, 0.4379, 4.3391];
@@ -198,7 +209,7 @@ export function createLight(): Light {
       const pulls = p.pulls.slice(-MAX_PULLS);
       gl.uniform1i(at('uPulls'), pulls.length);
       if (pulls.length) gl.uniform4fv(at('uPull'), pulls.flatMap((u) => [u.x, u.y, u.dx, u.dy]));
-      gl.uniform3fv(at('uRamp'), RAMPS[p.tint].flatMap(rgb));
+      gl.uniform3fv(at('uRamp'), rampOf(p).flatMap(rgb));
       const unit = Math.sqrt(w * h);
       gl.uniform2f(at('uGlow'), p.logo.x * w + p.glowOffset.x * unit, p.logo.y * h + p.glowOffset.y * unit);
       gl.uniform1f(at('uPhase'), p.phase);
@@ -214,6 +225,7 @@ export function createLight(): Light {
 
 /** true when the tagline would sit on light at some point in the loop, where white type disappears */
 export function taglineLost(light: Light, p: LightParams): boolean {
+  if (p.tone === 'light') return false; // navy type reads on every step of the white ramp
   const w = 120;
   const h = Math.round((w * p.h) / p.w);
   const c = document.createElement('canvas');
@@ -293,7 +305,7 @@ function drawLogo(ctx: CanvasRenderingContext2D, p: LightParams, w: number, h: n
 
 export const TAGLINE_FONTS = ["400 84px 'Stack Sans Headline'", "italic 400 90px 'PT Serif'"];
 
-function drawTagline(ctx: CanvasRenderingContext2D, w: number, h: number) {
+function drawTagline(ctx: CanvasRenderingContext2D, w: number, h: number, color: string) {
   const k = Math.sqrt(w * h) / UNIT;
   const run = (text: string, font: string, spacing: number) => ({ text, font, spacing: `${spacing * k}px` });
   const runs = [
@@ -301,7 +313,7 @@ function drawTagline(ctx: CanvasRenderingContext2D, w: number, h: number) {
     run('Impact.', `italic 400 ${89.69 * k}px 'PT Serif', serif`, -0.03 * 89.69),
   ];
   ctx.save();
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = color;
   ctx.textBaseline = 'alphabetic';
   const widths = runs.map((r) => {
     ctx.font = r.font;
@@ -325,7 +337,7 @@ export function compose(light: Light, ctx: CanvasRenderingContext2D, p: LightPar
   const { width: w, height: h } = ctx.canvas;
   light.render(p, w, h, frame);
   ctx.drawImage(light.canvas, 0, 0);
-  if (p.taglineOn) drawTagline(ctx, w, h);
+  if (p.taglineOn) drawTagline(ctx, w, h, p.tone === 'light' ? '#081b30' : '#ffffff');
   if (p.logoOn) drawLogo(ctx, p, w, h);
 }
 
