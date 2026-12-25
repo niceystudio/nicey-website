@@ -12,11 +12,12 @@ import SiteFooter from '../components/SiteFooter.astro';
 import Button from '../components/ui/Button.astro';
 import Bands from '../components/ui/Bands.astro';
 import Light from '../components/ui/Light.astro';
+import { SITE_LIGHT } from '../lib/light-field';
 import Ribbon from '../components/ui/Ribbon.astro';
 import Tiles from '../components/ui/Tiles.astro';
 
 const tools = [
-  { id: 'light', name: 'Light', what: 'A moving curtain of light, in blue or pink. For heroes, launch posts and covers with one short line.', hand: 'Drag the logo to move the light, drag the curtain to fold it.' },
+  { id: 'light', name: 'Light', what: 'A moving curtain of light, dark or white, in blue or pink. For heroes, launch posts and covers with one short line.', hand: 'Drag the logo to move the light, drag the curtain to fold it.' },
   { id: 'bands', name: 'Bands', what: 'Upright columns of soft colour, light or dark. For wide covers, slides and quotes.', hand: 'Drag a column to move it or make it wider.' },
   { id: 'ribbon', name: 'Ribbon', what: 'Two strips of glass across a clear sky. For product shots, with room for a screen or the logo.', hand: 'Drag a strip to slide it across.' },
   { id: 'tiles', name: 'Tiles', what: 'The logo’s squares in a grid, turning near the mouse. For playful moments: events, hiring, the 404.', hand: 'Move the mouse to turn them, click one to take it out.' },
@@ -39,7 +40,7 @@ const tools = [
         {tools.map((t) => (
           <li class="tl-tool">
             <div class="tl-pic">
-              {t.id === 'light' && <Light />}
+              {t.id === 'light' && <Light {...SITE_LIGHT} />}
               {t.id === 'bands' && <Bands moving />}
               {t.id === 'ribbon' && <Ribbon moving />}
               {t.id === 'tiles' && <Tiles mode="mouse" />}

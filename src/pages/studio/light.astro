@@ -4,7 +4,7 @@
  * mark always sits in light. Drag anywhere else to pull the curtain.
  *
  * The engine is src/lib/light-field.ts. The page has no palette of its own: ground, type and tracks are steps of the
- * light's own colour ramp, so switching blue to pink changes the room too.
+ * light's own colour ramp, so switching blue to pink, or dark to white, changes the room too.
  *
  * Unlisted: not in the nav, noindex. A studio tool, like /studio/field.
  */
@@ -13,18 +13,23 @@ import '@fontsource/pt-serif/latin-400-italic.css';
 import '../../styles/studio.css';
 import Base from '../../layouts/Base.astro';
 import { FORMATS } from '../../data/formats';
-import { RAMPS, type Tint } from '../../lib/light-field';
+import { RAMPS, rampOf, type Tint } from '../../lib/light-field';
 
 const room = (t: Tint) => {
   const r = RAMPS[t];
   return `--ground:${r[0]};--raised:${r[1]};--rule:${r[4]};--quiet:${r[11]};--text:${r[16]};--track:linear-gradient(90deg,${r.join(',')})`;
 };
-const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
+// the white light: a white room, type and lines from the same tint
+const whiteRoom = (t: Tint) => {
+  const r = RAMPS[t];
+  return `--ground:#ffffff;--raised:#ffffff;--rule:${r[11]};--quiet:${r[4]};--text:#081b30;--track:linear-gradient(90deg,${rampOf({ tint: t, tone: 'light' }).slice(0, 8).join(',')},${r[8]})`;
+};
+const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}.light[data-tone=light]{${whiteRoom('blue')}}.light[data-tone=light][data-tint=pink]{${whiteRoom('pink')}}`;
 ---
 
 <Base title="Light · Nicey Studio" description="Studio tool: shape, animate and export the Nicey light." noindex>
   <style is:inline set:html={css} />
-  <main class="light studio" id="light" data-tint="blue">
+  <main class="light studio" id="light" data-tint="blue" data-tone="dark">
     <header>
       <h1>Light</h1>
       <p>Drag the logo to move the light. Drag anywhere else to pull the curtain. <a href="/tools">All tools</a></p>
@@ -46,6 +51,10 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
 
       <fieldset>
         <legend>Light</legend>
+        <div class="tints" role="radiogroup" aria-label="Tone">
+          <label><input type="radio" name="tone" value="dark" checked /> Dark</label>
+          <label><input type="radio" name="tone" value="light" /> White</label>
+        </div>
         <div class="tints" role="radiogroup" aria-label="Colour">
           <label><input type="radio" name="tint" value="blue" checked /> Blue</label>
           <label><input type="radio" name="tint" value="pink" /> Pink</label>
@@ -58,7 +67,8 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
       <fieldset>
         <legend>Curtain</legend>
         <label>Angle <output></output><input type="range" name="angle" min="-45" max="45" step="1" /></label>
-        <label>Softness <output></output><input type="range" name="softness" min="0.5" max="2" step="0.01" /></label>
+        <label>Softness <output></output><input type="range" name="softness" min="0.2" max="2" step="0.01" /></label>
+        <label>Waves <output></output><input type="range" name="waves" min="0" max="8" step="0.1" /></label>
         <label>Slide <output></output><input type="range" name="slide" min="-0.4" max="0.5" step="0.001" /></label>
         <label>Seed (0 is the Figma pose)<input type="number" name="seed" min="0" max="99999" step="1" /></label>
       </fieldset>
@@ -121,11 +131,12 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
   const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
   // ---- settings: anything pasted or stored is checked against the controls' own limits ----
-  const SLIDERS = ['glow', 'grain', 'speed', 'angle', 'softness', 'slide'] as const;
+  const SLIDERS = ['glow', 'grain', 'speed', 'angle', 'softness', 'waves', 'slide'] as const;
   const num = (v: unknown, lo: number, hi: number, or: number) =>
     typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or;
   function clean(raw: any): LightParams {
     const d = clone(raw?.tint === 'pink' ? PINK_FRAME : BLUE_FRAME);
+    if (raw?.tone === 'light') d.tone = 'light';
     if (!raw || typeof raw !== 'object') return d;
     for (const k of SLIDERS) d[k] = num(raw[k], Number(f[k].min), Number(f[k].max), d[k]);
     d.seed = Math.round(num(raw.seed, 0, 99999, d.seed));
@@ -205,6 +216,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
   // ---- controls ----
   function sync() {
     f.tint.value = p.tint;
+    f.tone.value = p.tone;
     for (const k of SLIDERS) f[k].value = String(p[k]);
     f.seed.value = String(p.seed);
     f.logoX.value = String(p.logo.x);
@@ -220,6 +232,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
     });
     f.speed.closest('label').querySelector('output').textContent = speedText(p);
     root.dataset.tint = p.tint;
+    root.dataset.tone = p.tone;
     byId('play').textContent = playing ? 'Pause' : 'Play';
     byId('unpull').disabled = recording || !p.pulls.length;
     resize();
@@ -229,6 +242,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
   form.addEventListener('submit', (e) => e.preventDefault());
   form.addEventListener('input', () => {
     p.tint = f.tint.value;
+    p.tone = f.tone.value;
     for (const k of SLIDERS) p[k] = Number(f[k].value);
     p.seed = Math.round(num(f.seed.valueAsNumber, 0, 99999, p.seed));
     p.logo = { x: Number(f.logoX.value), y: Number(f.logoY.value) };
@@ -239,10 +253,10 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
   });
 
   const startFrom = (frame: LightParams) => {
-    p = { ...clone(frame), w: p.w, h: p.h, loop: p.loop, speed: p.speed };
+    p = { ...clone(frame), w: p.w, h: p.h, loop: p.loop, speed: p.speed, tone: p.tone };
     playing = false;
     sync();
-    say('This is the Figma frame. Press Play to set it moving.');
+    say(`This is the Figma frame${p.tone === 'light' ? ' in white' : ''}. Press Play to set it moving.`);
   };
   byId('blue-frame').onclick = () => startFrom(BLUE_FRAME);
   byId('pink-frame').onclick = () => startFrom(PINK_FRAME);
@@ -323,7 +337,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}`;
   canvas.addEventListener('pointercancel', drop);
 
   // ---- export ----
-  const fileName = (w: number, h: number, ext: string) => `nicey-light-${p.tint}-${w}x${h}-s${p.seed}.${ext}`;
+  const fileName = (w: number, h: number, ext: string) => `nicey-light-${p.tint}${p.tone === 'light' ? '-white' : ''}-${w}x${h}-s${p.seed}.${ext}`;
   function download(blob: Blob, name: string) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

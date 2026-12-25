@@ -13,13 +13,12 @@
  *   slot "screen"   takes the place of the plain image, when the screen does something (still pass image)
  *   slot     the actions, one or two <Button>s (on-band, on-band-outline)
  *
- * The folds are Goran's from /studio/light (83294, glow off, one pull), sharper. They are turned so the words get the
- * dark side: once for wide screens, once for narrow ones, where the text fills the width. Check the contrast of the
- * words over the whole loop again when changing them.
+ * The light is Goran's setting from /studio/light (SITE_LIGHT), the same on every page. Its bright folds pass behind
+ * the words, so those carry a soft shade: check the contrast over the whole loop again when changing either.
  */
 import Light from '../../components/ui/Light.astro';
 import Media from '../../components/ui/Media.astro';
-import type { Tint } from '../../lib/light-field';
+import { RAMPS, SITE_LIGHT, type Tint } from '../../lib/light-field';
 
 interface Props {
   label?: string;
@@ -30,25 +29,14 @@ interface Props {
   image?: { src: string; alt: string; width: number; height: number; ratio?: string };
 }
 const { label, title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
-const folds = { tint, seed: 83294, softness: 0.5, glow: 0, loop: 20, pulls: [{ x: 1.007, y: 0.387, dx: -0.26, dy: 0.127 }] };
-// without a screen, or above a low one (`ratio` set), the words fill more of the height, so the light starts lower.
-// Case studies (`label`, not the homepage hero) have a longer lede, so theirs starts a little lower too
-const turn = image?.ratio
-  ? { wide: { slide: -0.4, angle: -45 }, narrow: { slide: -0.48, angle: -15 } }
-  : image && label && size !== 'display'
-  ? { wide: { slide: -0.24, angle: -30 }, narrow: { slide: -0.4, angle: -15 } }
-  : image
-  ? { wide: { slide: -0.16, angle: -30 }, narrow: { slide: -0.36, angle: -15 } }
-  : { wide: { slide: -0.5, angle: -45 }, narrow: { slide: -0.7, angle: -15 } };
 ---
 
-<section class:list={['ha', !image && 'ha--plain']}>
-  <Light {...folds} {...turn.wide} class="ha-light-wide" />
-  <Light {...folds} {...turn.narrow} class="ha-light-narrow" />
+<section class:list={['ha', !image && 'ha--plain']} style={`--shade:${RAMPS[tint][2]}`}>
+  <Light tint={tint} {...SITE_LIGHT} />
   <div class="container-page ha-in">
-    {label && <p class="ha-label caption m-0">{label}</p>}
-    <h1 class:list={['m-0 text-balance whitespace-pre-line', size === 'display' ? 'text-display max-w-[14ch]' : 'text-h1 max-w-[18ch]']}>{title}</h1>
-    <div class="ha-aside">
+    {label && <p class="ha-label caption m-0 light-shade">{label}</p>}
+    <h1 class:list={['ha-title light-shade m-0 text-balance whitespace-pre-line', size === 'display' ? 'text-display max-w-[14ch]' : 'text-h1 max-w-[18ch]']}>{title}</h1>
+    <div class="ha-aside light-shade">
       <p class="ha-lede m-0">{lede}</p>
       {Astro.slots.has('default') && <div class="ha-ctas"><slot /></div>}
     </div>
@@ -66,6 +54,22 @@ const turn = image?.ratio
     padding-top: calc(80px + var(--spacing-3xl));
     color: var(--color-on-band);
   }
+  /* the navigation lies on the light too */
+  .ha::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 160px;
+    background: linear-gradient(var(--shade), transparent);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .ha-title,
+  .ha-label {
+    width: fit-content;
+    --shade-strength: 0.48;
+  }
   .ha-in {
     position: relative;
     z-index: 1;
@@ -80,6 +84,7 @@ const turn = image?.ratio
   /* under the headline: the lede, then the one action right below it on the same left edge
      (Emir 24 Nov: the button sat too far from the text at the right edge) */
   .ha-aside {
+    width: fit-content;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -112,16 +117,7 @@ const turn = image?.ratio
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
-  .ha :global(.ha-light-narrow) {
-    display: none;
-  }
   @media (max-width: 1023px) {
-    .ha :global(.ha-light-wide) {
-      display: none;
-    }
-    .ha :global(.ha-light-narrow) {
-      display: block;
-    }
     .ha {
       padding-top: calc(80px + var(--spacing-xl));
     }

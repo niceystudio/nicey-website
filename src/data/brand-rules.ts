@@ -23,7 +23,7 @@ export const RULES: { title: string; items: string[] }[] = [
     items: [
       'One moving thing per view. The moving light is for the hero and the closing section, the tiles turn near the mouse on the 404. Next to a demo or a clip the background stands still.',
       'One background per view, and never under a paragraph.',
-      'Headlines on the light sit in its dark part in white, or in its pale part in navy. Never across the edge.',
+      'Headlines on the dark light sit in its dark part in white, or in its pale part in navy. Never across the edge. On the white light text is always navy.',
     ],
   },
   {
