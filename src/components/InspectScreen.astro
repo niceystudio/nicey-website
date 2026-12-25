@@ -267,15 +267,16 @@ const place = ([x, y, w, h, r = 0]: number[]) =>
     tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
     tabKeys(tabs, show);
 
-    // once, when most of the screen is in view
+    // once, when enough of the screen is in view: on a phone the left part is cut off, so only half of it ever shows
     const stage = root.querySelector<HTMLElement>('[data-is-stage]')!;
     const seen = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (entries) => {
+        // a busy page can send "out" and "in" together
+        if (!entries.some((e) => e.isIntersecting)) return;
         stage.dataset.blink = '';
         seen.disconnect();
       },
-      { threshold: 0.6 },
+      { threshold: 0.4 },
     );
     seen.observe(stage);
 
