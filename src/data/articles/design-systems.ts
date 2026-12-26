@@ -10,7 +10,7 @@ export const designSystemsArticle: Article = {
   caption: 'Field guide',
   title: 'Design systems for people and agents: a field guide',
   lede: 'What a design system is, why it drifts, and what it takes for designers, engineers and coding agents to read it the same way. Written from the audits and builds we run every week.',
-  updated: '2026-11-26',
+  updated: '2026-12-26',
   author: founder.name,
   about: ['Design systems', 'Design tokens', 'Figma variables', 'Component libraries', 'AI-ready design systems', 'Design system audit'],
   sections: [
@@ -30,7 +30,7 @@ export const designSystemsArticle: Article = {
               ['Tokens', 'Named values: colour, type, spacing, radius, elevation, motion', '<code>color.accent</code>, <code>space.md</code>'],
               ['Components', 'Reusable UI built only from tokens, with every state and property', 'Button, Input, Table, Dialog'],
               ['Patterns', 'Components combined to solve recurring problems', 'Filters, empty states, multi-step forms'],
-              ['Documentation', 'What each part is, when to use it, what it must never do', 'A context file per component'],
+              ['Documentation', 'What each part is, when to use it, what it must never do', 'One line in Figma, the contract in code'],
               ['Governance', 'Who changes what, how changes are reviewed and released', 'A monthly review, a changelog'],
             ],
           },
@@ -87,7 +87,7 @@ export const designSystemsArticle: Article = {
         },
         {
           callout:
-            'Run the four checks on your own file in a few minutes: paste the <a href="/ai-ready.md">self-check prompt</a> into your coding agent. It reads your Figma locally and sends nothing to us.',
+            'Run these checks, and the rest of our five pillars, on your own file in a few minutes: paste the <a href="/ai-ready.md">self-check prompt</a> into your coding agent. It only reads your Figma file, and nothing is sent to us.',
         },
       ],
     },
@@ -156,20 +156,18 @@ export const designSystemsArticle: Article = {
       id: 'how-to-audit-a-design-system',
       title: 'How to audit your design system',
       answer:
-        'Audit a design system against a fixed checklist, with counts rather than opinions. We score seven pillars as pass, partial or fail, give a count for each (for example “41 of 52 components”) and name the examples that fail.',
+        'Audit a design system against a fixed checklist, with counts rather than opinions. We score five pillars as pass, partial or fail, give a count for each (for example “41 of 52 components”) and name the examples that fail.',
       blocks: [
         {
           table: {
-            caption: 'The seven pillars',
+            caption: 'The five pillars',
             head: ['Pillar', 'What we look at'],
             rows: [
-              ['Token metadata', 'Narrowed scopes; a unique code name on every variable'],
-              ['Token binding', 'Fills, strokes, spacing, radius and effects bound to variables, not typed in'],
-              ['Interaction states', 'Focus and pressed states on every interactive component'],
-              ['Component API', 'One state axis name and one size scale across the library'],
-              ['Elevation & effects', 'Shadows and effects from styles or variables'],
-              ['AI readiness', 'Descriptions, semantic binding, declared slots, token descriptions'],
-              ['Design ↔ code sync', 'With repo access: code tokens match Figma, no raw values in code'],
+              ['Figma inspect', 'Fills, strokes, spacing, radius, shadows and effects bound to variables or styles, not typed in'],
+              ['Agentic readiness', 'Descriptions on components and tokens, semantic binding, declared slots'],
+              ['Conventions', 'Narrowed scopes; a unique code name on every variable'],
+              ['Component API', 'One state axis name and one size scale across the library; focus and pressed states on every interactive component'],
+              ['Zero drift', 'With repo access: code tokens match Figma, no raw values in code'],
             ],
           },
         },
@@ -205,14 +203,14 @@ export const designSystemsArticle: Article = {
         'After the build, your team owns the system with the documentation, review cadence and tooling we set up. A named owner, a monthly review and a changelog are the minimum. If you would rather not staff it yet, we stay on as your systems partner on a monthly retainer.',
       blocks: [
         {
-          p: 'A design system is a product with internal users. It needs someone to triage requests, decide what becomes a component, and keep the context files current as the product changes. Without that, even a well-built system starts drifting within a year.',
+          p: 'A design system is a product with internal users. It needs someone to triage requests, decide what becomes a component, and keep the descriptions and contracts current as the product changes. Without that, even a well-built system starts drifting within a year.',
         },
         {
           list: [
             'A contribution path: how a new pattern moves from one screen into the library.',
             'A monthly review of drift numbers from the same audit that started the project.',
             'Release notes that designers, engineers and agents all read.',
-            'Context files updated in the same change as the component, never later.',
+            'Descriptions and contracts updated in the same change as the component, never later.',
           ],
         },
       ],

@@ -1,4 +1,5 @@
 /** The site index for agents, served at /llms.txt. (The homepage's machine view shows /index.md.) */
+import { links } from '../data/links';
 import { publishedCaseStudies, caseHref } from '../data/case-studies';
 
 export function siteMarkdown(base: URL): string {
@@ -21,6 +22,7 @@ export function siteMarkdown(base: URL): string {
     `- [Product design](${abs('/product-design.md')}): product and UX design, design engineering, AI workflows in delivery; with a guide to product design with AI in the loop`,
     `- [Packages](${abs('/packages.md')}): fixed scope, price and timeline: free audit, AI-ready sprint, AI feature on your system, systems partner`,
     `- [Free audit](${abs('/#audit')}): share your Figma file; get a score per pillar, the top findings, and what to fix first`,
+    `- [Book a call](${links.bookCall}), or write to ${links.email}`,
     '',
     '## Design system',
     '',

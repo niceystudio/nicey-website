@@ -14,7 +14,7 @@ export const homeFaqs = [
   },
   {
     q: 'How does this work with our coding agents?',
-    a: 'Every token and component gets a context file your agents read. Their screens pass the same review as your team’s.',
+    a: 'Every token and component gets one line in Figma and its contract in code. One rules file tells your agents how to use them. Their screens pass the same review as your team’s.',
   },
   {
     q: 'Who maintains the system after you leave?',

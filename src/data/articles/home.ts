@@ -11,7 +11,7 @@ export const homeArticle: Article = {
   caption: 'Field guide',
   title: 'What a design systems agency does, and when you need one',
   lede: 'A plain guide to hiring outside help for your design system and product design: what the work includes, the signs it is time, how coding agents change the brief, and how to pick a partner.',
-  updated: '2026-11-26',
+  updated: '2026-12-26',
   author: founder.name,
   about: ['Design systems agency', 'Design systems', 'Product design', 'AI-ready design systems', 'Design tokens'],
   sections: [
@@ -129,9 +129,9 @@ export const homeArticle: Article = {
             head: ['Step', 'What we do', 'What you get'],
             rows: [
               ['01 Drift', 'Read the Figma file, compiled CSS and source; list every value the product uses.', 'A drift map: what exists, what it should be, where design and code disagree.'],
-              ['02 Audit', 'Score the system on seven pillars, including what an agent needs.', 'A score per pillar, the findings, and a roadmap.'],
+              ['02 Audit', 'Score the system on five pillars, including what an agent needs.', 'A score per pillar, the findings, and a roadmap.'],
               ['03 System', 'One token model; components in Figma and code built against it.', 'One source of truth, in light, dark and brand modes.'],
-              ['04 Context', 'A context file for every token and component.', 'Documentation people and coding agents read the same way.'],
+              ['04 Context', 'One line in Figma for every token and component, the contract in code.', 'Documentation people and coding agents read the same way.'],
               ['05 Proof', 'Build one real surface through the system, gated on defects.', 'A before and after report as the delivery document.'],
             ],
           },
@@ -167,10 +167,10 @@ export const homeArticle: Article = {
         'Send us your Figma file and you get a score per pillar, the top findings and what to fix first. It is free, read-only, and we never edit your file. Or let your own coding agent run the same checks first.',
       blocks: [
         {
-          p: 'The audit looks at seven pillars: token metadata, token binding, interaction states, component API, elevation and effects, AI readiness, and design-to-code sync when we have repo access. You get the report, then a call to walk through it.',
+          p: 'The audit looks at five pillars: Figma inspect (values bound to tokens), agentic readiness, conventions, component API with every state, and zero drift between design and code when we have repo access. You get the report, then a call to walk through it.',
         },
         {
-          p: 'Prefer to check on your own first? Paste the <a href="/ai-ready.md">self-check prompt</a> into Claude Code, Cursor or any agent with Figma access. It reads your file locally and nothing is sent to us. When you are ready, <a href="/#audit">get the full audit</a> or book a short intro call.',
+          p: 'Prefer to check on your own first? Paste the <a href="/ai-ready.md">self-check prompt</a> into Claude Code, Cursor or any agent with Figma access. It only reads your file, and nothing is sent to us. When you are ready, <a href="/#audit">get the full audit</a> or book a short intro call.',
         },
       ],
     },

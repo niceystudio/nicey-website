@@ -48,6 +48,7 @@ const jsonLd = {
       about: s.kicker.replace('Case study · ', '').split(' · '),
       author: founder,
       mainEntityOfPage: pageUrl,
+      ...(s.updated && { dateModified: s.updated }),
     },
     {
       '@type': 'BreadcrumbList',
@@ -75,7 +76,7 @@ const team = [
 ];
 ---
 
-<Base title={`${s.linkName} case study · Nicey`} description={s.lede} markdownHref={mdHref} jsonLd={jsonLd} ogType="article">
+<Base title={s.metaTitle ?? `${s.linkName} case study · Nicey`} description={s.metaDescription ?? s.lede} markdownHref={mdHref} jsonLd={jsonLd} ogType="article">
   <div class="dir-a">
     <Header variant="case" overlay />
     <SectionBar
