@@ -1,10 +1,10 @@
 ---
 /**
  * Direction A: the self-check as the second path INSIDE the free-audit panel (Goran via Emir, 24 Nov: expand
- * "Get a free audit"; Emir: one section, not two — same seven checks, our audit or your own agent). Layout follows the 12 Nov band Emir liked:
+ * "Get a free audit"; Emir: one section, not two — same five pillars, our audit or your own agent). Layout follows the 12 Nov band Emir liked:
  * text + Copy prompt on the left, a live example run in a terminal on the right.
  * The run shows what a visitor sees after pasting the prompt: the agent reads /ai-ready.md, opens their
- * Figma file read-only, checks the seven pillars one by one, then lists what to fix first and points to a call.
+ * Figma file read-only, checks the five pillars one by one, then lists what to fix first and points to a call.
  * Example only: statuses, no invented counts. It plays once when it scrolls in, again on Replay or on Copy prompt.
  * Reduced motion / no JS: the finished run is already in the markup.
  * 25 Nov (design system merge): the window is the shared terminal (.term / .term-bar, terminal tokens) and it sits
@@ -20,13 +20,11 @@ import { links } from '../../data/links';
 
 const prompt = aiReadyPrompt((Astro.site ?? SITE));
 const sample: Record<string, 'pass' | 'partial' | 'fail' | 'skipped'> = {
-  'Token metadata': 'partial',
-  'Token binding': 'pass',
-  'Interaction states': 'fail',
+  'Figma inspect': 'pass',
+  'Agentic readiness': 'fail',
+  Conventions: 'partial',
   'Component API': 'partial',
-  'Elevation & effects': 'pass',
-  'AI readiness': 'fail',
-  'Design ↔ code sync': 'skipped',
+  'Zero drift': 'skipped',
 };
 const pillars: [string, string][] = PILLARS.map((p) => [p.name, sample[p.name] ?? 'partial']);
 const label = (s: string) => (s === 'skipped' ? 'skipped · no repo shared' : s);
@@ -37,7 +35,7 @@ const script = {
   book: links.bookCall,
 };
 const gets = [
-  'A pass, partial or fail for each of our seven checks',
+  'A pass, partial or fail for each of our five pillars',
   'The three things to fix first',
   'Nothing leaves your machine, and nothing in your file changes',
 ];
@@ -65,7 +63,7 @@ const gets = [
         </div>
         <div class="scr-out" data-scr-out tabindex="0" aria-label="Example self-check run" role="log">
           <div class="scr-l is-you"><b>›</b> {prompt}</div>
-          <div class="scr-l"><b>●</b> Read the self-check · 7 checks</div>
+          <div class="scr-l"><b>●</b> Read the self-check · {pillars.length} pillars</div>
           <div class="scr-l"><b>●</b> Opened your Figma file · read-only</div>
           {
             pillars.map(([p, s]) => (
@@ -342,7 +340,7 @@ const gets = [
       const th = await work(id, 'Reading ai-ready.md…', 1200);
       if (!th) return;
       th.className = 'scr-l';
-      th.innerHTML = `<b>●</b> Read the self-check · ${s.pillars.length} checks`;
+      th.innerHTML = `<b>●</b> Read the self-check · ${s.pillars.length} pillars`;
       const op = await work(id, 'Opening your Figma file…', 1100);
       if (!op) return;
       op.className = 'scr-l';

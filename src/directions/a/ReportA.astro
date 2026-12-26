@@ -8,8 +8,9 @@
  */
 import Stage from '../../components/ui/Stage.astro';
 import Terminal from '../../components/ui/Terminal.astro';
+import { PILLARS } from '../../lib/ai-ready';
 
-const pillars = ['Figma inspect', 'Agentic readiness', 'Conventions', 'Component API', 'Zero drift'];
+const pillars = PILLARS.map((p) => p.name);
 const bars = [9, 4, 7, 6, 3];
 /* sample values for the example report (match the bars, out of 100) */
 const scores = ['76/100', '34/100', '58/100', '51/100', '27/100'];

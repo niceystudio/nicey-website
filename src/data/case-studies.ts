@@ -67,6 +67,12 @@ export interface CaseStudy {
   wip?: boolean;
   /** used in the "Next case study" link and the page title */
   linkName: string;
+  /** browser tab and search result, about 50 to 60 characters; without it: '<linkName> case study · Nicey' */
+  metaTitle?: string;
+  /** search result text, up to 160 characters; without it the lede is used */
+  metaDescription?: string;
+  /** when the text last changed, for search engines (YYYY-MM-DD) */
+  updated?: string;
   name: string;
   band: Band;
   kicker: string;
@@ -153,6 +159,9 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'qbench-design-system',
     linkName: 'QBench design system',
+    metaTitle: 'QBench design system: Figma library for AI agents · Nicey',
+    metaDescription: 'QBench’s lab software grew for years without a designer. We rebuilt its design system as one Figma library that people and AI agents read the same way.',
+    updated: '2026-12-23',
     name: 'QBench',
     band: 'lavender',
     kicker: 'Case study · Design system · LIMS software',
@@ -461,6 +470,8 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'qbench-status-workflows',
     linkName: 'QBench status workflows',
+    metaTitle: 'QBench status workflows: lab software UX design · Nicey',
+    updated: '2026-12-23',
     name: 'QBench',
     band: 'sage',
     kicker: 'Case study · Product design · LIMS software',
@@ -721,6 +732,9 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'everbreed',
     linkName: 'Everbreed',
+    metaTitle: 'Everbreed: Figma-to-code design system case study · Nicey',
+    metaDescription: 'Everbreed’s code had drifted from its Figma library. We gave every token an ID, a scope and a code name, so web and mobile code now follow Figma.',
+    updated: '2026-12-23',
     name: 'Everbreed',
     band: 'peach',
     kicker: 'Case study · Design system · Agtech',

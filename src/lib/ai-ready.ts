@@ -1,5 +1,5 @@
 /**
- * The self-check: our audit's seven pillars written for the visitor's own coding agent.
+ * The self-check: our audit's five pillars written for the visitor's own coding agent.
  * Served at /ai-ready.md; "Copy prompt for your agent" in the free-audit section points to it.
  * The file never leaves the visitor's machine: their agent reads their Figma, not us.
  * It ends with a call to book (the meeting link is a placeholder until scheduling exists).
@@ -8,39 +8,17 @@
  */
 import { links } from '../data/links';
 
+/** the five pillars, by the same names everywhere: here, in the example report (ReportA) and in the articles */
 export const PILLARS = [
   {
-    name: 'Token metadata',
+    name: 'Figma inspect',
     look: [
-      'Every variable has narrowed scopes (not "All scopes"), so it only shows up where it belongs.',
-      'Every variable has a code name (code syntax), and no two variables share one.',
+      'Fills, strokes, spacing and radius in components are bound to variables or styles, not typed in as raw values.',
+      'Shadows and other effects use effect styles or variables, not one-off values.',
     ],
   },
   {
-    name: 'Token binding',
-    look: [
-      'Fills, strokes, spacing, radius and effects in components are bound to variables or styles, not typed in as raw values.',
-    ],
-  },
-  {
-    name: 'Interaction states',
-    look: [
-      'Every interactive component (buttons, inputs, checkboxes, tabs…) has a Focus state.',
-      'They also have a Pressed state, not only Default and Hover.',
-    ],
-  },
-  {
-    name: 'Component API',
-    look: [
-      'Property names are consistent across the library: one name for the state axis everywhere, one size scale everywhere.',
-    ],
-  },
-  {
-    name: 'Elevation & effects',
-    look: ['Shadows and other effects use effect styles or variables, not one-off values.'],
-  },
-  {
-    name: 'AI readiness',
+    name: 'Agentic readiness',
     look: [
       'Components have descriptions that say what they are and when to use them.',
       'Components bind to semantic tokens (for example color.accent), not primitives (for example violet.500).',
@@ -49,7 +27,22 @@ export const PILLARS = [
     ],
   },
   {
-    name: 'Design ↔ code sync',
+    name: 'Conventions',
+    look: [
+      'Every variable has narrowed scopes (not "All scopes"), so it only shows up where it belongs.',
+      'Every variable has a code name (code syntax), and no two variables share one.',
+    ],
+  },
+  {
+    name: 'Component API',
+    look: [
+      'Property names are consistent across the library: one name for the state axis everywhere, one size scale everywhere.',
+      'Every interactive component (buttons, inputs, checkboxes, tabs…) has a Focus state.',
+      'They also have a Pressed state, not only Default and Hover.',
+    ],
+  },
+  {
+    name: 'Zero drift',
     look: [
       'Only if you can also read the repo: the tokens in code match the Figma variables, and the code has no raw colours or one-off shadows.',
       'Skip this pillar if there is no repo access.',
@@ -72,7 +65,7 @@ export function aiReadyMarkdown(base: URL): string {
     '4. Keep everything local. Do not upload the file or the results anywhere.',
     '5. End with the summary and the next step at the bottom of this file.',
     '',
-    '## The seven pillars',
+    '## The five pillars',
     '',
     ...PILLARS.flatMap((p, i) => [`### ${i + 1}. ${p.name}`, '', ...p.look.map((l) => `- ${l}`), '']),
     '## Summary to give the user',

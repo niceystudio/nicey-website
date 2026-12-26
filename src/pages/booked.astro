@@ -1,0 +1,66 @@
+---
+/**
+ * Where cal.com sends people after they book (event type, Advanced, "Redirect on booking", with "Forward parameters"
+ * on). The one place we know a booking really happened, so the event is sent here: audit_requested when it started
+ * from "Get a free audit" (?source=audit), call_booked otherwise.
+ * noindex, and not in the sitemap or llms.txt: a confirmation, not a page to land on.
+ */
+import '../directions/a/a.css';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Button from '../components/ui/Button.astro';
+---
+
+<Base title="You're booked · Nicey" description="Your call with Nicey Studio is booked." noindex>
+  {/* cal.com puts the visitor's name and email in the address: take them out before anything else runs, and keep only
+      where the booking started. A reload has no query left, so it isn't counted again */}
+  <script is:inline>
+    if (location.search) {
+      window.__bookedFrom = new URLSearchParams(location.search).get('source') || 'site';
+      history.replaceState(null, '', location.pathname);
+    }
+  </script>
+  <div class="dir-a">
+    <Header variant="case" />
+    <main id="main" tabindex="-1" class="bk container-page">
+      <h1 class="m-0 text-h1">You’re booked.</h1>
+      <p class="m-0 max-w-[44ch] text-body-lg text-pretty text-ink-2">
+        The invite is on its way to your inbox. If you have a Figma file you’d like us to look at, bring the link to the
+        call.
+      </p>
+      <div class="bk-ctas">
+        <Button href="/#work">See our work</Button>
+        <Button href="/" variant="secondary">Back to the homepage</Button>
+      </div>
+    </main>
+    <SiteFooter />
+  </div>
+</Base>
+
+<style>
+  .bk {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--spacing-md);
+    min-height: 60vh;
+    padding-block: var(--spacing-3xl);
+  }
+  .bk-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+</style>
+
+<script>
+  import { track } from '../lib/track';
+
+  const from = (window as unknown as { __bookedFrom?: string }).__bookedFrom;
+  // after load, so Tag Manager's own start and consent commands (ConsentBar.astro) are in line first
+  if (from) {
+    const known = ['audit', 'ai-ready'].includes(from) ? from : 'site';
+    addEventListener('load', () => track(known === 'audit' ? 'audit_requested' : 'call_booked', { source: known }));
+  }
+</script>

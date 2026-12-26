@@ -52,7 +52,7 @@ export const steps: readonly Step[] = [
     marker: 'butter',
     heading: 'We document it so developers and AI agents use it right without asking.',
     seeing: 'Agents ship screens that are almost on-brand, because the rules live in people’s heads.',
-    weDo: 'A context file for every token and component: what it is, when to use it, what it must never do.',
+    weDo: 'One line in Figma for every token and component, the contract in code, and one rules file for your agents.',
     youGet: 'Documentation people and coding agents read the same way.',
   },
   {
