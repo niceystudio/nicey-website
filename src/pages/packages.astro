@@ -1,0 +1,68 @@
+---
+/** /packages: fixed scope, fixed price, fixed date (Goran, 21 Dec). Content: src/data/packages.ts. */
+import '../directions/a/a.css';
+import { SITE } from '../lib/site';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import SectionBar from '../components/SectionBar.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PackagesBodyA from '../directions/a/PackagesBodyA.astro';
+import { packages, packageFaq } from '../data/packages';
+
+const site = Astro.site ?? SITE;
+const pageUrl = new URL('/packages', site).href;
+const home = new URL('/', site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    ...packages.map((p) => ({
+      '@type': 'Product',
+      name: p.name,
+      description: p.outcome,
+      url: `${pageUrl}#${p.id}`,
+      brand: { '@type': 'Organization', name: 'Nicey Studio', url: home },
+      offers: {
+        '@type': 'Offer',
+        price: p.price ?? 0,
+        priceCurrency: 'USD',
+        url: `${pageUrl}#${p.id}`,
+        ...(p.per ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: p.price, priceCurrency: 'USD', unitText: 'MONTH' } } : {}),
+      },
+    })),
+    { '@type': 'FAQPage', mainEntity: packageFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Nicey', item: home },
+        { '@type': 'ListItem', position: 2, name: 'Packages', item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Base
+  title="Design system packages: fixed scope, price and date · Nicey"
+  description="Four packages with a fixed scope, price and timeline: a free audit, a 6 week AI-ready sprint, an AI feature on your system, and a monthly systems partner."
+  markdownHref="/packages.md"
+  jsonLd={jsonLd}
+>
+  <div class="dir-a">
+    {/* in a box of its own the navigation scrolls away with the page, and SectionBar takes over as on the other pages */}
+    <div><Header variant="case" /></div>
+    <SectionBar
+      sections={[
+        { id: 'all', label: 'All packages' },
+        { id: 'compare', label: 'Side by side' },
+        ...packages.map((p) => ({ id: p.id, label: p.name })),
+        { id: 'pricing', label: 'Fixed pricing' },
+        { id: 'packages-faq', label: 'Questions' },
+        { id: 'call', label: 'Book a call' },
+      ]}
+    />
+    <main id="main" tabindex="-1" data-human>
+      <PackagesBodyA />
+    </main>
+    <SiteFooter mdHref="/packages.md" directionA />
+  </div>
+</Base>

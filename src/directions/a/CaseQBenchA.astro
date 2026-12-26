@@ -1,0 +1,66 @@
+---
+/**
+ * QBench design system, the part that is its own: the library in three short scenes, the five steps with what each one
+ * produced, and what agents do with the result. Every demo sits in the step it explains and shows once.
+ * Copy: src/data/case-studies.ts, with the step changes in case-studies-a.ts.
+ */
+import type { CaseStudy, ChapterBlock } from '../../data/case-studies';
+import { qbenchChaptersA } from '../../data/case-studies-a';
+import SectionHead from '../../components/SectionHead.astro';
+import Stage from '../../components/ui/Stage.astro';
+import Table from '../../components/ui/Table.astro';
+import NamesDiff from '../../components/case-study/NamesDiff.astro';
+import QBenchWork from '../../components/case-study/QBenchWork.astro';
+import QBenchHero from '../../components/case-study/QBenchHero.astro';
+import AgenticCompare from '../../components/case-study/AgenticCompare.astro';
+import CaseBuildA from './CaseBuildA.astro';
+import CaseStepA from './CaseStepA.astro';
+import FilmQBenchA from './FilmQBenchA.astro';
+
+interface Props {
+  study: CaseStudy;
+}
+const { study: s } = Astro.props;
+const steps = qbenchChaptersA(s.chapters!);
+const find = <K extends ChapterBlock['kind']>(step: number, kind: K) =>
+  steps[step].blocks.find((b) => b.kind === kind) as Extract<ChapterBlock, { kind: K }>;
+const found = find(0, 'checks');
+const sync = find(1, 'sync');
+const flow = find(4, 'flow');
+const check = find(4, 'checks');
+const code = (t: string) => `<code>${t}</code>`;
+// the project section above already carries the three headline numbers
+const above = s.numbers.map((n) => n.value);
+---
+
+<div id="library" class="case-film"><FilmQBenchA /></div>
+
+<section id="steps" aria-labelledby="steps-head" class="container-page case-sec">
+  <SectionHead id="steps-head" caption={s.heads!.chapters!.caption} headingClass="max-w-[20ch]">{s.heads!.chapters!.heading}</SectionHead>
+  <ol class="case-steps" role="list">
+    {
+      steps.map((c, i) => (
+        <CaseStepA chapter={c} above={above}>
+          {i === 0 && <Table head={[found.subject, 'Count']} rows={found.items.map((x) => [x.label, x.value])} />}
+          {i === 1 && <Table caption={sync.title} head={['Figma', 'Code before', 'Code after']} rows={sync.rows.map((r) => [code(r.figma), r.before, code(r.after)])} />}
+          {i === 2 && <div class="panel"><NamesDiff /></div>}
+          {i === 3 && <QBenchWork />}
+          {i === 4 && <CaseBuildA flow={flow} check={check} />}
+        </CaseStepA>
+      ))
+    }
+  </ol>
+</section>
+
+<div id="agents">
+  <AgenticCompare kicker={s.agentic!.kicker} heading={s.agentic!.heading} />
+  <section aria-labelledby="reads-head" class="container-page case-sec">
+    <div class="case-step">
+      <div class="case-text">
+        <h3 id="reads-head" class="m-0 text-h3">{s.workHeading}</h3>
+        <p class="m-0 text-ink-2">{s.heroContext}</p>
+      </div>
+      <div class="case-show"><Stage width={520}><QBenchHero /></Stage></div>
+    </div>
+  </section>
+</div>

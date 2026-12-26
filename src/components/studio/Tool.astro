@@ -1,0 +1,94 @@
+---
+/**
+ * The page every background tool in /studio shares: the picture edge to edge, the tool's own settings, then logo,
+ * headline and export. Light has its own page, because its logo is the light source. The behaviour is src/lib/studio.ts.
+ *
+ *   name     the tool, also its heading
+ *   intro    one or two sentences: what the hand does
+ *   alt      what the picture shows
+ *   actions  slot: buttons of this tool, beside Play and Undo
+ *   default  slot: one or two <fieldset>s. A control's `name` is the setting it changes
+ */
+import '@fontsource/stack-sans-headline/latin-400.css';
+import '../../styles/studio.css';
+import Base from '../../layouts/Base.astro';
+import { FORMATS } from '../../data/formats';
+interface Props {
+  name: string;
+  intro: string;
+  alt: string;
+  description: string;
+}
+const { name, intro, alt, description } = Astro.props;
+---
+
+<Base title={`${name} · Nicey Studio`} description={description} noindex>
+  <main class="studio tool" id="tool">
+    <header>
+      <h1>{name}</h1>
+      <p>{intro} <a href="/tools">All tools</a></p>
+    </header>
+
+    <div class="stage">
+      <canvas id="stage" width="2400" height="1280" role="img" aria-label={alt}></canvas>
+    </div>
+
+    <form id="controls" autocomplete="off">
+      <div class="bar">
+        <button type="button" id="play">Pause</button>
+        <button type="button" id="undo">Undo</button>
+        <slot name="actions" />
+        <button type="button" id="reset">Start over</button>
+        <p id="note" role="status"></p>
+      </div>
+
+      <slot />
+
+      <fieldset>
+        <legend>Logo and headline</legend>
+        <label class="check"><input type="checkbox" name="logoOn" /> Show logo</label>
+        <label>Logo across <output></output><input type="range" name="logoX" min="0" max="1" step="0.005" /></label>
+        <label>Logo down <output></output><input type="range" name="logoY" min="0" max="1" step="0.005" /></label>
+        <label>Headline, a line per row<textarea name="headline" rows="2" maxlength="160"></textarea></label>
+        <label>Headline size <output></output><input type="range" name="headlineSize" min="0.03" max="0.2" step="0.005" /></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Export</legend>
+        <label>Format
+          <select name="format">{FORMATS.map(([v, t]) => <option value={v}>{t}</option>)}</select>
+        </label>
+        <div class="row">
+          <button type="button" id="png1">PNG 1×</button>
+          <button type="button" id="png2">PNG 2×</button>
+        </div>
+        <button type="button" id="video">Video, one loop</button>
+        <div class="row">
+          <button type="button" id="copy">Copy settings</button>
+          <button type="button" id="load">Load settings</button>
+        </div>
+        <button type="button" id="props">Copy as properties</button>
+      </fieldset>
+    </form>
+  </main>
+</Base>
+
+<style is:global>
+  /* the room is the pale sky; dark bands turn it to night */
+  .tool {
+    --ground: #eef7fd;
+    --raised: #ffffff;
+    --rule: #9dc9e9;
+    --quiet: #2d5979;
+    --text: #081b30;
+    --track: linear-gradient(90deg, #7caacc, #b9def8 60%, #f9b6e0);
+  }
+  .tool[data-tone='dark'] {
+    --ground: #020a12;
+    --raised: #081b30;
+    --rule: #2d5979;
+    --quiet: #b5c9d8;
+    --text: #ffffff;
+    --track: linear-gradient(90deg, #1e4968, #8dbbdc 60%, #fdb5e2);
+  }
+</style>

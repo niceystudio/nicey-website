@@ -4,3 +4,5 @@
  */
 export const SITE_URL = 'https://nicey.studio';
 export const SITE = new URL(SITE_URL);
+/** Google Tag Manager: it holds the Google Analytics tag. Loads only after a yes in ConsentBar.astro */
+export const GTM_ID = 'GTM-TRJD9GKN';

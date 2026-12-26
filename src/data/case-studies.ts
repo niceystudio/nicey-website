@@ -67,6 +67,12 @@ export interface CaseStudy {
   wip?: boolean;
   /** used in the "Next case study" link and the page title */
   linkName: string;
+  /** browser tab and search result, about 50 to 60 characters; without it: '<linkName> case study · Nicey' */
+  metaTitle?: string;
+  /** search result text, up to 160 characters; without it the lede is used */
+  metaDescription?: string;
+  /** when the text last changed, for search engines (YYYY-MM-DD) */
+  updated?: string;
   name: string;
   band: Band;
   kicker: string;
@@ -74,12 +80,13 @@ export interface CaseStudy {
   lede: string;
   facts: { term: string; detail: string }[];
   /** direction A · hero v2 + the written story (Goran, 24 Nov): client card, intro and challenge / result text.
-   *  Lorem ipsum where the client facts and copy aren't known yet. */
+   *  3 Dec: real copy from the page's own content; unknown facts (HQ, founded, size) left out. */
   client?: {
     name: string;
     overview: string[];
     facts: { term: string; detail: string }[];
-    storyHeading: string;
+    /** the big 'The project' heading (24 Nov layout); not used since Goran's one-hero review (3 Dec) */
+    storyHeading?: string;
     /** another case study for the same client: the 'More for <client>' section before the CTA (SameClientA) */
     related?: { slug: string; label: string };
     challenge: string[];
@@ -152,6 +159,9 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'qbench-design-system',
     linkName: 'QBench design system',
+    metaTitle: 'QBench design system: Figma library for AI agents · Nicey',
+    metaDescription: 'QBench’s lab software grew for years without a designer. We rebuilt its design system as one Figma library that people and AI agents read the same way.',
+    updated: '2026-12-23',
     name: 'QBench',
     band: 'lavender',
     kicker: 'Case study · Design system · LIMS software',
@@ -203,27 +213,23 @@ export const caseStudies: CaseStudy[] = [
     client: {
       name: 'QBench',
       overview: [
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'QBench makes lab information management software (LIMS) for labs in regulated industries. The product grew for years without a designer, and its Figma files grew with it.',
+        'We rebuilt the design system as one Figma library, gave every variable the name developers type, and wrote the docs an AI agent reads before it builds a screen.',
       ],
       facts: [
         { term: 'Industry', detail: 'Lab software (LIMS), B2B SaaS' },
-        { term: 'Headquarters', detail: 'Lorem ipsum' },
-        { term: 'Founded', detail: '0000' },
-        { term: 'Company size', detail: '00–00' },
         { term: 'Year', detail: '2025 – ongoing' },
         { term: 'The work', detail: 'Design system, tokens, component docs, AI agent skills' },
-        { term: 'Result', detail: 'Lorem ipsum dolor sit amet' },
+        { term: 'Result', detail: '1,071 → 0 references to libraries outside the Foundation' },
       ],
       related: { slug: 'qbench-status-workflows', label: 'QBench status workflows' },
-      storyHeading: 'Lorem ipsum dolor sit amet, consectetur adipiscing.',
       challenge: [
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'Screens looked fine, but the library underneath did not hold together. Components depended on 11 outside libraries, 1,071 references pointed outside the Foundation, and tokens and components lived in two files.',
+        'A change in one file could quietly break another, developers had no single source to build from, and an AI agent reading the files had nothing to match a layer to code.',
       ],
       results: [
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'Tokens and components now live in one library with no outside dependencies, and every variable has the code name developers type.',
+        'Designers, developers and AI agents read the same file. One skill builds a screen in Figma from the library, a second checks every layer, and a designer refines the result.',
       ],
     },
     who: '',
@@ -464,6 +470,8 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'qbench-status-workflows',
     linkName: 'QBench status workflows',
+    metaTitle: 'QBench status workflows: lab software UX design · Nicey',
+    updated: '2026-12-23',
     name: 'QBench',
     band: 'sage',
     kicker: 'Case study · Product design · LIMS software',
@@ -479,27 +487,23 @@ export const caseStudies: CaseStudy[] = [
     client: {
       name: 'QBench',
       overview: [
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'QBench makes lab software for regulated industries, where every test moves through statuses, often with a required field or a signature on the way.',
+        'We designed one workflow model: an admin draws it once, and every place that can change a status follows it.',
       ],
       facts: [
         { term: 'Industry', detail: 'Lab software (LIMS), regulated industries' },
-        { term: 'Headquarters', detail: 'Lorem ipsum' },
-        { term: 'Founded', detail: '0000' },
-        { term: 'Company size', detail: '00–00' },
         { term: 'Year', detail: '2026' },
         { term: 'The work', detail: 'Product design: status workflows, single and bulk' },
-        { term: 'Result', detail: 'Lorem ipsum dolor sit amet' },
+        { term: 'Result', detail: '8 → 1: every place a status can change now follows one model' },
       ],
       related: { slug: 'qbench-design-system', label: 'QBench design system' },
-      storyHeading: 'Lorem ipsum dolor sit amet, consectetur adipiscing.',
       challenge: [
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'A test’s status could change in 8 places: screens, bulk edits, imports, automations and the API. Each one had its own idea of what happens next.',
+        'So the same move could ask for a signature in one place and skip it in another, which is a real problem in a regulated lab.',
       ],
       results: [
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'Now every place follows one workflow. People get the same steps in the same order: fields first, then signature, PIN and comment together.',
+        'Imports, automations and the API stop when a move needs a person, and in bulk the modal says how many tests can’t move and lets people go on with the rest.',
       ],
     },
     who: '',
@@ -728,6 +732,9 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: 'everbreed',
     linkName: 'Everbreed',
+    metaTitle: 'Everbreed: Figma-to-code design system case study · Nicey',
+    metaDescription: 'Everbreed’s code had drifted from its Figma library. We gave every token an ID, a scope and a code name, so web and mobile code now follow Figma.',
+    updated: '2026-12-23',
     name: 'Everbreed',
     band: 'peach',
     kicker: 'Case study · Design system · Agtech',
@@ -774,26 +781,22 @@ export const caseStudies: CaseStudy[] = [
     client: {
       name: 'Everbreed',
       overview: [
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'Everbreed makes breeding management software for web and mobile. It had a mature Figma library, with desktop and mobile files.',
+        'But the code had drifted from the library, and no tool could read it. We made the library readable, so the code config now comes from Figma.',
       ],
       facts: [
         { term: 'Industry', detail: 'Agtech: breeding management, web and mobile' },
-        { term: 'Headquarters', detail: 'Lorem ipsum' },
-        { term: 'Founded', detail: '0000' },
-        { term: 'Company size', detail: '00–00' },
         { term: 'Year', detail: '2025 – ongoing' },
         { term: 'The work', detail: 'Design system: DS Desktop and DS Mobile, tokens, code sync' },
-        { term: 'Result', detail: 'Lorem ipsum dolor sit amet' },
+        { term: 'Result', detail: '53 → 0 tokens out of sync between Figma and code' },
       ],
-      storyHeading: 'Lorem ipsum dolor sit amet, consectetur adipiscing.',
       challenge: [
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        '53 tokens were out of sync between Figma and code, and 210 token aliases were written by hand to bridge the gap.',
+        'The same names lived in three libraries, so neither an engineer nor an AI agent could tell which one was right.',
       ],
       results: [
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-        'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
+        'No token was renamed. Every token got an ID, a scope and a code name, the contract between design and code, and the utility config is now generated from Figma for web and mobile.',
+        'Tokens out of sync and hand-written aliases both went to 0, and Focus and Pressed states were added while button variants went from 144 to 72.',
       ],
     },
     who: '',
@@ -1256,6 +1259,14 @@ export const caseStudies: CaseStudy[] = [
   },
 ];
 
+/** the picture each study shows on a card, 1600 × 1000 */
+export const caseCovers: Record<string, string> = {
+  'qbench-design-system': '/work/qbench/doc-cover.webp',
+  'qbench-status-workflows': '/work/qbench/status/01-draw.webp',
+  everbreed: '/work/everbreed/doc-cover.webp',
+};
+/** still has a [note to fill in]: never shown to visitors */
+export const hasGap = (text: string) => /\[[^\]]+\]/.test(text);
 export const caseHref = (slug: string) => `/work/${slug}`;
 
 /** the case studies that have a page (work in progress ones are left out) */

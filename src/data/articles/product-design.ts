@@ -10,7 +10,7 @@ export const productDesignArticle: Article = {
   caption: 'Field guide',
   title: 'Product design with AI in the loop: a practical guide',
   lede: 'How product design works now that prototypes cost minutes and coding agents can build what you draw: what changes in the process, how to design AI features people trust, and where design engineering fits.',
-  updated: '2026-11-26',
+  updated: '2026-12-26',
   author: founder.name,
   about: ['Product design', 'UX design', 'Design engineering', 'AI product design', 'AI-assisted prototyping', 'Design systems'],
   sections: [
@@ -51,14 +51,6 @@ export const productDesignArticle: Article = {
             '<strong>Build.</strong> Coding agents implement screens against the component library, gated on the same defect checks as people.',
             '<strong>Review.</strong> Automated checks catch raw values and off-system components; people review the decisions.',
           ],
-        },
-        {
-          media: {
-            kind: 'video',
-            ratio: '16 / 9',
-            note: 'Screen recording, 30 s: a designer writes a short brief in Claude Code, the agent builds a screen from the design system, the designer corrects one decision in Figma and the agent rebuilds. Speed up the waits; keep the correction at normal speed.',
-            caption: 'The designer sets the rules and makes the calls; the agent does the typing.',
-          },
         },
       ],
     },
@@ -102,17 +94,10 @@ export const productDesignArticle: Article = {
         {
           p: 'Every pattern above also needs components: a streaming text block, a citation chip, a diff view, an approval bar. They belong in the design system like any other part, with states for loading, partial, failed and done.',
         },
-        {
-          media: {
-            kind: 'screen',
-            ratio: '4 / 3',
-            note: 'UI close-up of an AI feature built on the system: a draft streaming into a panel, citation chips linking to source records, and an Approve / Edit bar at the bottom. Mock data from a lab or care workflow, no lorem ipsum.',
-          },
-        },
       ],
     },
     {
-      id: 'design-engineering',
+      id: 'what-design-engineering-is',
       title: 'Design engineering: when the designer ships code',
       answer:
         'Design engineering is designing in the medium the product ships in. A design engineer prototypes in real code, builds and maintains the components of the design system, and closes the gap between what was designed and what users actually get.',
@@ -139,20 +124,13 @@ export const productDesignArticle: Article = {
       blocks: [
         {
           list: [
-            '<strong>Give it the system.</strong> Point the agent at the component library and its context files, not at screenshots.',
+            '<strong>Give it the system.</strong> Point the agent at the component library and its contracts in code, not at screenshots.',
             '<strong>Write the brief like a ticket.</strong> Who the user is, what they are trying to do, what done looks like, what is out of scope.',
             '<strong>One flow at a time.</strong> Small tasks keep the agent on the system; big ones invite it to improvise.',
             '<strong>Real data early.</strong> Long names, empty states and errors expose design problems that tidy mock data hides.',
             '<strong>Throw it away on purpose.</strong> When the direction is proven, build the production version through the normal gate.',
           ],
           ordered: true,
-        },
-        {
-          media: {
-            kind: 'video',
-            ratio: '9 / 16',
-            note: 'Phone-size prototype clip (like the Everbreed mobile clips): the same flow in three generated variants side by side, then the chosen one with real content. Vertical, 15 s.',
-          },
         },
       ],
     },
@@ -203,11 +181,11 @@ export const productDesignArticle: Article = {
           list: [
             '<strong>Product and UX design</strong> for complex workflows: dense data, multi-step tasks, roles and permissions.',
             '<strong>Design engineering</strong>: components and prototypes in your stack, not just in Figma.',
-            '<strong>AI workflows in delivery</strong>: setting up your agents to build on the system, with briefs, context files and review gates.',
+            '<strong>AI workflows in delivery</strong>: setting up your agents to build on the system, with briefs, a rules file and review gates.',
           ],
         },
         {
-          p: 'Most projects start with a design system audit, because it shows what the new screens can stand on. It is free and read-only: <a href="/#audit">get the audit</a> or book a short intro call to talk about a specific workflow.',
+          p: 'Nicey is a <a href="/">design systems agency</a> first, and most projects start with a design system audit: it shows what the new screens can stand on. It is free and read-only: <a href="/#audit">get the audit</a> or book a short intro call to talk about a specific workflow.',
         },
       ],
     },

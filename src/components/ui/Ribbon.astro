@@ -1,0 +1,79 @@
+---
+/**
+ * The brand ribbon as a background: strips of glass across the sky, pink on the lower edge. Fills its nearest positioned
+ * parent and sits behind the content. Shape one in /studio/ribbon, then copy it as properties.
+ *
+ *   moving   the strips slide at different speeds, a glint runs down the edge. Off by default
+ *   count, width, gap, pink, blur, travel, speed, loop, phase, slide   as in the tool
+ *
+ * Without settings it is an SVG and needs no script. That version also stands in until the script is ready.
+ */
+import { EDGE, GLASS, RIBBON, RIBBON_FRAME, STILL_STRIPS, pinkStops, type RibbonParams } from '../../lib/ribbon-field';
+import { SKY } from '../../lib/tiles-field';
+interface Props extends Partial<RibbonParams> {
+  moving?: boolean;
+  class?: string;
+}
+const { class: cls, moving = false, ...given } = Astro.props;
+const drawn = moving || Object.values(given).some((v) => v !== undefined);
+const p: RibbonParams = { ...RIBBON, ...given };
+// unique per use: a page can hold two, and a hidden one must not take the other's gradient with it
+const id = `r${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div
+  class:list={['ribbon-bg', cls]}
+  aria-hidden="true"
+  data-ribbon={drawn ? JSON.stringify(p) : undefined}
+  data-still={moving ? undefined : ''}
+  style={`background:linear-gradient(${SKY.join(',')})`}
+>
+  <svg viewBox={`0 0 ${RIBBON_FRAME.w} ${RIBBON_FRAME.h}`} preserveAspectRatio="xMidYMid slice">
+    <defs>
+      {STILL_STRIPS.map((s, i) => (
+        <linearGradient id={`${id}-${i}`} x1="0" x2="0" y1="1" y2="0">
+          {pinkStops(s.width).map((o) => <stop offset={o.at.toFixed(3)} stop-color={EDGE} stop-opacity={o.pink.toFixed(3)} />)}
+        </linearGradient>
+      ))}
+      <filter id={`${id}-b`} x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation={STILL_STRIPS[1].blur} /></filter>
+    </defs>
+    {STILL_STRIPS.map((s, i) => (
+      <g transform={`translate(${s.x.toFixed(1)} ${s.y}) rotate(45)`} filter={s.blur ? `url(#${id}-b)` : undefined}>
+        <rect x="-1700" y={-s.width / 2} width="3400" height={s.width} fill={GLASS} />
+        <rect x="-1700" y={-s.width / 2} width="3400" height={s.width} fill={`url(#${id}-${i})`} />
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .ribbon-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ribbon-bg svg,
+  .ribbon-bg :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ribbon-bg[data-live] svg {
+    display: none;
+  }
+</style>
+
+<script>
+  import { eachBackground, moveInView } from '../../lib/moving';
+  import { createRibbon, type RibbonParams } from '../../lib/ribbon-field';
+
+  eachBackground('[data-ribbon]', (box) => {
+    const p = JSON.parse(box.dataset.ribbon!) as RibbonParams;
+    moveInView(box, p, box.dataset.still !== undefined, () => {
+      const ribbon = createRibbon();
+      return { canvas: ribbon.canvas, render: (w, h) => ribbon.render(p, w, h) };
+    });
+  });
+</script>

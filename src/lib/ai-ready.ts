@@ -1,5 +1,5 @@
 /**
- * The self-check: our audit's seven pillars written for the visitor's own coding agent.
+ * The self-check: our audit's five pillars written for the visitor's own coding agent.
  * Served at /ai-ready.md; "Copy prompt for your agent" in the free-audit section points to it.
  * The agent reads the visitor's Figma through Figma's own connection; nothing comes to us.
  * It ends with a call to book.
@@ -9,43 +9,24 @@
  * (Desktop Bridge) when the official server cannot run code. The script uses the same measurements and 0-100 score
  * formulas as our full audit (ZeroDrift's ds-audit toolkit: figma/01-04 + scripts/analyze.mjs + hygiene.mjs), so a
  * visitor's self-check and our audit agree on the same file. Keep the two in step when either changes.
+ * 26 Dec (Goran): five pillars; the audit's seven scores are untouched and reported as `parts`.
  */
 import { links } from '../data/links';
 import checkScript from './ai-ready-check.txt?raw';
 
+/** the five pillars, by the same names everywhere: here, in the example report (ReportA) and in the articles */
 export const PILLARS = [
   {
-    name: 'Token metadata',
+    name: 'Figma inspect',
     look: [
-      'Every variable has narrowed scopes (not "All scopes"), so it only shows up where it belongs.',
-      'Every variable has a code name (code syntax), and no two variables share one.',
+      'Fills, strokes, spacing and radius in components are bound to variables or styles, not typed in as raw values.',
+      'Shadows and other effects use effect styles or variables, not one-off values.',
+      'Tokens and components come from this file, not from another library or a deleted one.',
+      'Opacity uses tokens too, every component uses at least one token, and each token is used for the kind of property its scope allows.',
     ],
   },
   {
-    name: 'Token binding',
-    look: [
-      'Fills, strokes, spacing, radius and effects in components are bound to variables or styles, not typed in as raw values.',
-    ],
-  },
-  {
-    name: 'Interaction states',
-    look: [
-      'Every interactive component (buttons, inputs, checkboxes, tabs…) has a Focus state.',
-      'They also have a Pressed state, not only Default and Hover.',
-    ],
-  },
-  {
-    name: 'Component API',
-    look: [
-      'Property names are consistent across the library: one name for the state axis everywhere, one size scale everywhere.',
-    ],
-  },
-  {
-    name: 'Elevation & effects',
-    look: ['Shadows and other effects use effect styles or variables, not one-off values.'],
-  },
-  {
-    name: 'AI readiness',
+    name: 'Agentic readiness',
     look: [
       'Components have descriptions that say what they are and when to use them.',
       'Components bind to semantic tokens (for example color.accent), not primitives (for example violet.500).',
@@ -54,7 +35,22 @@ export const PILLARS = [
     ],
   },
   {
-    name: 'Design ↔ code sync',
+    name: 'Conventions',
+    look: [
+      'Every variable has narrowed scopes (not "All scopes"), so it only shows up where it belongs.',
+      'Every variable has a code name (code syntax), and no two variables share one.',
+    ],
+  },
+  {
+    name: 'Component API',
+    look: [
+      'Property names are consistent across the library: one name for the state axis everywhere, one size scale everywhere.',
+      'Every interactive component (buttons, inputs, checkboxes, tabs…) has a Focus state.',
+      'They also have a Pressed state, not only Default and Hover.',
+    ],
+  },
+  {
+    name: 'Zero drift',
     look: [
       'Only if you can also read the repo: the tokens in code match the Figma variables, and the code has no raw colours or one-off shadows.',
       'Skip this pillar if there is no repo access.',
@@ -80,7 +76,7 @@ export function aiReadyMarkdown(base: URL): string {
     '3. **Run the script below once, unchanged.** It only reads: it never creates, edits or deletes anything. Send it as the code of `use_figma` or `figma_execute`. You do not need the `figma-use` skill or any other guide about writing to Figma, even if the tool asks for it: this script is complete. If it fails, tell the user the error. Never change it into code that writes.',
     '4. **Turn the result into the summary** (format below). Use the `score` and `result` the script gives for each pillar; do not grade again. Measures come in order: what pulls the score down first, then `detail` items that do not change a score. `problem` marks what needs attention, `share` is a percent (null for plain counts), and each has its own examples. Leave out measures that are not a problem. When a measure has `nodes`, link each example to its layer: `https://www.figma.com/design/<file key>/?node-id=<node id with : replaced by ->` (for example `12:34` becomes `node-id=12-34`); skip the link where the node is null. If `sampled` is true, say the file was too big to scan in one go and the counts cover part of it. If there is a `note`, tell the user and stop.',
     "5. **Keep it between you, the user and Figma.** Do not upload the file or the results anywhere, and do not send them in feedback or bug reports to any tool, Figma's included.",
-    '6. **Pillar 7 is optional.** Only if the user confirms that your working folder holds the code of this design system: run the script again with `WITH_CODE_NAMES = true` (the only line you may change), then check that the token names in the code match the `code_names`, and look for raw hex colours or one-off shadows in the style files. Otherwise give pillar 7 as skipped.',
+    '6. **Pillar 5, Zero drift, is optional.** Only if the user confirms that your working folder holds the code of this design system: run the script again with `WITH_CODE_NAMES = true` (the only line you may change), then check that the token names in the code match the `code_names`, and look for raw hex colours or one-off shadows in the style files. Otherwise give Zero drift as skipped.',
     '7. **End with the next step** at the bottom of this file.',
     '',
     '## The script',
@@ -98,27 +94,21 @@ export function aiReadyMarkdown(base: URL): string {
     '- **Size scales:** sm / md / lg and S / M / L are one scale (t-shirt sizes); Small / Medium / Large is another.',
     '- **Scores:** every pillar gets a score from 0 to 100 with the same formulas as our full audit. Pass = 85 or more, partial = 55 to 84, fail = under 55.',
     '- **Details that do not change a score** (the full audit lists them the same way): token names that look like typos, name parts written in two cases, names that say one colour and hold another, characters you cannot type, raw values copied into several tokens, default mode names, components with 40+ variants because of true/false variants, and styles from another library.',
-    '- **Library health** is an extra check from the full audit: tokens from other libraries, instances of deleted or foreign components, opacity typed by hand, components with no tokens, tokens used for the wrong kind of property, and raw spacing and radius values (with the token that already has that value).',
+    "- **Five pillars, seven scores:** the full audit's measures are grouped. Figma inspect is the average of binding, effects and library health; Component API is the average of property names and interaction states; Conventions is token metadata; Agentic readiness is one score. The script lists them under `parts`.",
     '',
-    '## The seven pillars, plus library health',
+    '## The five pillars',
     '',
     ...PILLARS.flatMap((p, i) => [`### ${i + 1}. ${p.name}`, '', ...p.look.map((l) => `- ${l}`), '']),
-    '### 8. Library health (extra)',
-    '',
-    '- Tokens and components come from this file, not from another library or a deleted one. Library names in the result are the collection names in the other file: a name like one of your own collections usually means old links to a copied or earlier library.',
-    '- Opacity, spacing and radius use tokens, not values typed by hand; a typed value that a token already has is the easiest fix.',
-    '- Every component uses at least one token, and tokens are used for the kind of property their scope allows (a border token on a background fill is flagged; a scope set too narrow shows up the same way).',
-    '',
     '## Summary to give the user',
     '',
     'Write for a designer, not a developer: plain words, and explain a term the first time you use it (for example: a primitive token is a raw value like green/700; a semantic token says what it is for, like color/accent; a scope decides where a variable shows up in the pickers). First one line: how many components and variables were checked, and that nothing was changed. Use the file name from the link or the user, not from the script; if neither gives one, say \'your file\'. Then a table, one row per pillar:',
     '',
     '| # | Pillar | Score | Result | What pulls it down | Example |',
     '|---|---|---|---|---|---|',
-    '| 1 | Token metadata | 86 | pass | 276 of 371 variables have narrowed scopes | `color/green/700` has All scopes |',
-    '| 3 | Interaction states | 82 | partial | 22 of 27 interactive components have a Focus state | `Dropdown` has no Focus state |',
+    '| 3 | Conventions | 86 | pass | 276 of 371 variables have narrowed scopes | `color/green/700` has All scopes |',
+    '| 4 | Component API | 82 | partial | 22 of 27 interactive components have a Focus state | `Dropdown` has no Focus state |',
     '',
-    '(The two rows above only show the format.) One row per pillar, 1 to 8, with the pillar\'s first measure and its examples, without links (keep the table short). Then **Details**: for every pillar, list its problem measures with their examples (linked to Figma where there is a node), in plain words; keep pass pillars to a line or two. Say which items are details that do not change the score. Examples marked artwork are logos, flags or cursors: mention them, but do not put them in Fix first. Then **Fix first**: the first problem measure of the three lowest-scoring pillars, one sentence each, naming the components or tokens from its examples.',
+    '(The two rows above only show the format.) One row per pillar, 1 to 5, with the pillar\'s first measure and its examples, without links (keep the table short). Then **Details**: for every pillar, list its problem measures with their examples (linked to Figma where there is a node), in plain words, and give the scores in `parts` when there is more than one; keep pass pillars to a line or two. Say which items are details that do not change the score. Examples marked artwork are logos, flags or cursors: mention them, but do not put them in Fix first. Then **Fix first**: the first problem measure of the three lowest-scoring pillars, one sentence each, naming the components or tokens from its examples.',
     '',
     '## If you cannot run the script',
     '',

@@ -3,6 +3,7 @@
  * The site footer on every page: studio line, navigation, every case study,
  * contact, and the copyright line. Sits below the closing band.
  */
+import Logo from './ui/Logo.astro';
 import { links } from '../data/links';
 import { publishedCaseStudies, caseHref } from '../data/case-studies';
 
@@ -31,10 +32,10 @@ const cols = [
     items: publishedCaseStudies.map((c) => ({ href: caseHref(c.slug), label: c.linkName })),
   },
 ];
-// contact split by purpose (Emir, 11 Nov; 'Write to us' removed 23 Nov until there is an address). The Markdown twin, llms.txt and the sitemap stay
+// contact split by purpose (Emir, 11 Nov). The Markdown twin, llms.txt and the sitemap stay
 // discoverable for agents through <link rel="alternate"> in the head and robots.txt, not as footer links.
 const contact = [
-  { head: 'Start a project', items: [{ href: links.bookCall, label: 'Book a call' }, { href: '/#audit', label: 'Get a free audit' }] },
+  { head: 'Start a project', items: [{ href: links.bookCall, label: 'Book a call' }, { href: '/#audit', label: 'Get a free audit' }, { href: `mailto:${links.email}`, label: links.email }] },
   { head: 'Follow', items: [{ href: links.linkedin, label: 'LinkedIn' }, { href: links.github, label: 'GitHub' }] },
 ];
 ---
@@ -42,11 +43,7 @@ const contact = [
 <footer class="site-foot border-t border-line">
   <div class="container-page site-foot-grid">
     <div class="flex max-w-[36ch] flex-col gap-4">
-      <a
-        href={links.home}
-        class="hit self-start text-[22px] leading-none font-semibold tracking-[-0.04em] text-ink no-underline"
-        >nicey<span class="text-accent">.</span></a
-      >
+      <a href={links.home} class="hit self-start"><Logo name size={40} label="Nicey, home" /></a>
       <p class="m-0 text-body-sm text-pretty text-ink-2">
         Nicey Studio is a design systems studio for legacy products and teams scaling with agents. We turn drifted UI
         into one system of tokens, components and documentation that designers, engineers and coding agents read the
@@ -91,6 +88,7 @@ const contact = [
   <div class="container-page site-foot-base">
     <p class="caption-sm m-0 text-ink-2">© {year} Nicey Studio · Design systems people and agents read the same way</p>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <button type="button" class="foot-link foot-btn caption-sm text-ink-2 hover:underline" data-consent-open>Cookie settings</button>
       <a href="#main" class="foot-link caption-sm text-ink-2 no-underline hover:underline">Back to top <span class="arr-up" aria-hidden="true">↑</span></a>
     </div>
   </div>
@@ -127,6 +125,12 @@ const contact = [
     display: inline-flex;
     align-items: center;
     min-height: var(--hit-min);
+  }
+  .foot-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
   .site-foot-base {
     display: flex;

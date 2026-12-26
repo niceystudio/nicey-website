@@ -3,19 +3,21 @@
  * Direction A: "What we help with" (Goran, 24 Nov: "not sure about the tabs view here … it shows that we lack other services; we need to better
  * organize a view here for two services" + "mockup used for Everbreed is not good, the UX around the CTA is a bad
  * example"). The two services side by side, no tabs: Design systems wider (primary), Product design beside it
- * (alongside). Each card: kicker, title, lede, included/ tree, then its visual on a stage at the bottom.
+ * (alongside). Each card: kicker, title, lede, what is included (links), then its visual on a stage at the bottom.
  * Product design shows Everbreed's weekly care summary (one clear Continue button) instead of the weight log.
- * 25 Nov (design system merge): the opener is SectionHead, and each visual sits on an animated pixel field (rings
- * behind design systems, a drop behind product design) instead of a flat pastel stage.
+ * 25 Nov (design system merge): the opener is SectionHead, and each visual sits on a brand ground (bands
+ * behind design systems, the ribbon behind product design).
  */
 import QBenchWork from '../../components/case-study/QBenchWork.astro';
 import SectionHead from '../../components/SectionHead.astro';
-import PixelFieldA from './PixelFieldA.astro';
+import Stage from '../../components/ui/Stage.astro';
+import Media from '../../components/ui/Media.astro';
+import Button from '../../components/ui/Button.astro';
 import Label from '../../components/ui/Label.astro';
 import { links } from '../../data/links';
 import { designSystemsPage, productDesignPage } from '../../data/service-pages';
 
-// 26 Nov: each card leads to its service page; every included/ line links to its section there
+// 26 Nov: each card leads to its service page; every included line links to its section there
 // (the lines come from src/data/service-pages.ts, so the card and the page never disagree)
 const services = [
   {
@@ -26,8 +28,7 @@ const services = [
     href: links.exploreDesignSystems,
     items: designSystemsPage.offers.map((o) => ({ name: o.name, id: o.id })),
     visual: 'qbench',
-    field: 'rings' as const,
-    seed: 5,
+    ground: 'bands' as const,
   },
   {
     id: 'product-design',
@@ -37,8 +38,7 @@ const services = [
     href: links.exploreProductDesign,
     items: productDesignPage.offers.map((o) => ({ name: o.name, id: o.id })),
     visual: 'phone',
-    field: 'drop' as const,
-    seed: 9,
+    ground: 'ribbon' as const,
   },
 ];
 ---
@@ -56,31 +56,32 @@ const services = [
             <Label variant="caption">{s.kicker}</Label>
             <h3 id={`sc2-${s.id}`} class="sc2-h m-0">{s.label}</h3>
             <p class="m-0 sc2-lede">{s.lede}</p>
-            <div class="sc2-tree" aria-label="What's included">
-              <span class="sc2-tree-root">included/</span>
-              <ul>
-                {s.items.map((item, k) => (
-                  <li>
-                    <span class="sc2-branch" aria-hidden="true">{k === s.items.length - 1 ? '└──' : '├──'}</span>
-                    <a href={`${s.href}#${item.id}`} class="sc2-item">{item.name}</a>
-                  </li>
+            <div class="sc2-inc">
+              <Label variant="caption" as="p">Included</Label>
+              <ul role="list">
+                {s.items.map((item) => (
+                  <li><a href={`${s.href}#${item.id}`} class="sc2-item">{item.name}</a></li>
                 ))}
               </ul>
             </div>
-            <a href={s.href} class="sc2-more">Explore {s.label.toLowerCase()} →</a>
+            <Button href={s.href} variant="quiet" class="sc2-more">Explore {s.label.toLowerCase()}</Button>
           </div>
-          <figure class="sc2-stage m-0">
-            <PixelFieldA mode={s.field} seed={s.seed} cx={0.72} cy={0.5} />
+          <Stage ground={s.ground} class="sc2-stage">
             {s.visual === 'qbench' ? (
               <QBenchWork terminal bare />
             ) : (
               <div class="sc2-phone">
-                <video muted loop playsinline preload="none" poster="/work/everbreed/mobile-care.webp" aria-label="Everbreed student app: the weekly care summary, seven days cared for, added to the Project Book" data-sc2-video>
-                  <source src="/work/everbreed/mobile-care.webm" type="video/webm" />
-                </video>
+                <Media
+                  kind="screen"
+                  src="/work/everbreed/mobile-care.webm"
+                  poster="/work/everbreed/mobile-care.webp"
+                  alt="Everbreed student app: the weekly care summary, seven days cared for, added to the Project Book"
+                  width={393}
+                  height={852}
+                />
               </div>
             )}
-          </figure>
+          </Stage>
         </article>
       ))
     }
@@ -92,7 +93,6 @@ const services = [
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xl);
-    padding-top: var(--spacing-section);
     padding-bottom: var(--spacing-section);
   }
   /* design systems wider: it is the primary practice */
@@ -110,7 +110,8 @@ const services = [
   .sc2-card {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--a-rule);
+    overflow: hidden;
+    border-radius: var(--radius-panel);
     background: var(--color-surface);
   }
   .sc2-text {
@@ -129,50 +130,37 @@ const services = [
   .sc2-h {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: 40px;
-    line-height: 1.05;
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
   }
   .sc2-lede {
     max-width: 44ch;
-    font-size: var(--text-cta);
+    font-size: var(--text-body-lg);
     line-height: 1.5;
     color: var(--color-ink-2);
     text-wrap: pretty;
   }
-  .sc2-tree {
+  .sc2-inc {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xs);
     width: 100%;
-    margin-top: 4px;
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    line-height: 2;
+    margin-block: var(--spacing-sm) var(--spacing-md);
   }
-  .sc2-tree-root {
-    color: var(--color-accent);
-  }
-  .sc2-tree ul {
+  .sc2-inc ul {
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .sc2-tree li {
-    display: flex;
-    gap: var(--spacing-xs);
-  }
-  .sc2-branch {
-    color: var(--a-dim);
-  }
   .sc2-item {
+    display: inline-block;
+    padding-block: var(--spacing-3xs);
     color: inherit;
     text-decoration: none;
   }
-  .sc2-more {
-    margin-top: var(--spacing-xs);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    color: var(--color-ink);
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-accent);
-    text-underline-offset: 4px;
+  /* pinned to the bottom of the text block so both cards' CTAs sit on one line */
+  .sc2-text > :global(.sc2-more) {
+    margin-top: auto;
   }
   @media (hover: hover) and (pointer: fine) {
     .sc2-item:hover {
@@ -181,59 +169,40 @@ const services = [
       text-underline-offset: 3px;
     }
   }
-  /* both stages the same height so the two cards end on one line */
-  .sc2-stage {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 440px;
-    padding: var(--spacing-lg);
-    border-top: 1px solid var(--a-rule);
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
+  /* the picture sits inside the card by the difference between the two corners, so they run parallel */
+  .sc2-card > :global(.sc2-stage) {
+    width: auto;
+    margin: 0 calc(var(--radius-panel) - var(--radius-code)) calc(var(--radius-panel) - var(--radius-code));
   }
-  @media (max-width: 639px) {
-    .sc2-stage {
-      height: auto;
-      padding: var(--spacing-md);
+  .sc2-card > :global(.sc2-stage > .stage) {
+    border-radius: var(--radius-code);
+  }
+  /* both the same height, so the two cards end on one line */
+  @media (min-width: 640px) {
+    .sc2-card > :global(.sc2-stage > .stage) {
+      flex: none;
+      height: 440px;
+      padding: var(--spacing-lg);
     }
   }
-  .sc2-stage > :global(.qw),
-  .sc2-stage > .sc2-phone {
-    position: relative;
-    z-index: 1;
-  }
-  .sc2-stage > :global(.qw) {
-    width: 100%;
-  }
   .sc2-phone {
-    /* the screen (inside the padding) has the clip's exact 393 × 852 shape, so nothing is cropped at the sides */
     --pad: var(--spacing-2xs);
     width: 180px;
-    height: calc((180px - 2 * var(--pad)) * 852 / 393 + 2 * var(--pad));
+    margin-inline: auto;
     padding: var(--pad);
     border-radius: 34px;
     background: var(--color-band);
   }
-  .sc2-phone video {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 27px;
-    object-fit: cover;
+  .sc2-phone :global(.media-box) {
+    overflow: visible;
+    border-radius: 26px;
+  }
+  .sc2-phone :global(video) {
+    border-radius: inherit;
+  }
+  /* beside the phone: on the screen it would cover the app's own button */
+  .sc2-phone :global(.media-toggle) {
+    right: calc(-1 * var(--hit-min) - var(--pad) - var(--spacing-2xs));
+    bottom: calc(-1 * var(--pad));
   }
 </style>
-
-<script>
-  // the phone clip plays only while it is on screen; reduced motion keeps the poster
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const io = new IntersectionObserver((es) =>
-    es.forEach((e) => {
-      const v = e.target as HTMLVideoElement;
-      if (e.isIntersecting && !reduced) v.play().catch(() => {});
-      else v.pause();
-    }),
-  );
-  document.querySelectorAll<HTMLVideoElement>('[data-sc2-video]').forEach((v) => io.observe(v));
-</script>

@@ -1,0 +1,144 @@
+/**
+ * The packages: fixed scope, fixed price, fixed date (Goran, 21 Dec). Prices and scope live here only; /packages,
+ * its Markdown twin, the homepage band and the JSON-LD all read this file.
+ * Prices confirmed by Goran, 23 Dec 2026. Proof comes from case-studies.ts only.
+ */
+import { links } from './links';
+
+export interface Package {
+  id: 'free-audit' | 'ai-ready-sprint' | 'ai-feature' | 'systems-partner';
+  name: string;
+  /** what the client has at the end, one line */
+  outcome: string;
+  for: string;
+  /** shown big; `price` is the number for JSON-LD (USD), null when free */
+  priceLabel: string;
+  price: number | null;
+  per?: 'month';
+  time: string;
+  payment: string;
+  needsFirst: string;
+  includes: string[];
+  notIncluded: string[];
+  timeline?: { when: string; what: string }[];
+  /** links to the matching offers on the service pages */
+  offers: { label: string; href: string }[];
+  proof?: { value: string; caption: string; href: string; source: string };
+  /** no proof yet: the asset we need */
+  proofNeeded?: string;
+  cta: { label: string; href: string; external?: boolean };
+}
+
+const call = { label: 'Book a call', href: links.bookCall, external: true };
+
+export const packages: Package[] = [
+  {
+    id: 'free-audit',
+    name: 'Free audit',
+    outcome: 'You know what drifted and what to fix first.',
+    for: 'Any team with a Figma file.',
+    priceLabel: 'Free',
+    price: null,
+    time: '1 week',
+    payment: 'None',
+    needsFirst: 'A Figma file',
+    includes: ['A score per pillar', 'Top findings, with examples', 'What to fix first, plus a call'],
+    notIncluded: ['Changes to your file. We only read it.'],
+    offers: [{ label: 'Free audit to start', href: '/design-systems#free-audit-to-start' }],
+    cta: { label: 'Get a free audit', href: links.startAudit, external: true },
+  },
+  {
+    id: 'ai-ready-sprint',
+    name: 'AI-ready sprint',
+    outcome: 'Your team and its coding agents build on one system, in Figma and in code.',
+    for: 'SaaS teams with years of UI drift.',
+    priceLabel: '$24,000',
+    price: 24000,
+    time: '6 weeks',
+    payment: 'Two parts: at the start and at handover',
+    needsFirst: 'The free audit',
+    includes: [
+      'Audit and consolidation',
+      'Token architecture and theming',
+      'Core components, Figma to code',
+      'AI-ready docs and agent setup',
+    ],
+    notIncluded: ['A full product redesign', 'Support after handover (that is Systems partner)'],
+    timeline: [
+      { when: 'Week 1', what: 'Drift map and full audit. Pick the pilot screen.' },
+      { when: 'Week 2', what: 'Token model: light, dark and brand.' },
+      { when: 'Weeks 3 to 4', what: 'Core components in Figma and in code.' },
+      { when: 'Week 5', what: 'AI-ready docs, agent rules and checks.' },
+      { when: 'Week 6', what: 'Pilot screen built on the system. Handover.' },
+    ],
+    offers: [
+      { label: 'Audit and consolidation', href: '/design-systems#audit-and-consolidation' },
+      { label: 'Token architecture', href: '/design-systems#token-architecture-and-theming' },
+      { label: 'Component library', href: '/design-systems#component-library-figma-to-code' },
+      { label: 'AI-ready documentation', href: '/design-systems#ai-ready-documentation' },
+    ],
+    proof: { value: '1,071 → 0', caption: 'references to outside libraries, repointed to the system.', href: '/work/qbench-design-system', source: 'QBench' },
+    cta: call,
+  },
+  {
+    id: 'ai-feature',
+    name: 'AI feature on your system',
+    outcome: 'One AI feature, designed and shipped in your code, with the controls people need to trust it.',
+    for: 'Teams adding AI to their product.',
+    priceLabel: '$15,000',
+    price: 15000,
+    time: '3 weeks',
+    payment: 'Two parts: at the start and at handover',
+    needsFirst: 'A design system',
+    includes: ['Framing and flows', 'Design and prototype in code', 'Approvals, run history and review states'],
+    notIncluded: ['Model or backend AI work', 'A design system build (that is the sprint)'],
+    timeline: [
+      { when: 'Week 1', what: 'Frame the job and the limits. Map the flows.' },
+      { when: 'Week 2', what: 'Design and prototype in code on real data.' },
+      { when: 'Week 3', what: 'Build it with the review controls. Handover.' },
+    ],
+    offers: [
+      { label: 'AI workflows in delivery', href: '/product-design#ai-workflows-in-delivery' },
+      { label: 'Design engineering', href: '/product-design#design-engineering' },
+    ],
+    proofNeeded: 'An AI feature we shipped, with the approval step on screen.',
+    cta: call,
+  },
+  {
+    id: 'systems-partner',
+    name: 'Systems partner',
+    outcome: 'Your system keeps up with the product, without a systems hire.',
+    for: 'Teams after a sprint.',
+    priceLabel: '$6,000',
+    price: 6000,
+    per: 'month',
+    time: 'Monthly',
+    payment: 'Monthly, in advance',
+    needsFirst: 'A sprint',
+    includes: ['A monthly drift review with the numbers', 'New components as the roadmap needs them', 'Office hours for your team'],
+    notIncluded: ['New product features (that is product design)'],
+    offers: [{ label: 'Systems partner, monthly', href: '/design-systems#systems-partner-monthly' }],
+    proofNeeded: 'A monthly drift review chart from a real client.',
+    cta: call,
+  },
+];
+
+export const packageHref = (id: Package['id']) => `/packages#${id}`;
+
+export const pricingRules = {
+  heading: 'How fixed pricing works',
+  answer: 'The price is set before work starts and does not change. If you want more, we price the change before we do it.',
+  items: [
+    'The scope is written down on day one, including what is not in it.',
+    'Change requests get a price before any work on them.',
+    'The sprint and the AI feature are paid in two parts.',
+    'Systems partner is billed monthly, in advance.',
+  ],
+};
+
+export const packageFaq = [
+  { q: 'Why fixed prices and not a day rate?', a: 'You pay for the result, not the hours. You know the cost before you start, and the risk of it taking longer is ours.' },
+  { q: 'What if our product is bigger than a package?', a: 'The free audit shows the real size. If it is bigger, we quote a fixed price for your scope before you commit.' },
+  { q: 'Can we use our existing library?', a: 'Yes, and we usually do. We keep what holds up and fold the rest into one system.' },
+  { q: 'What happens after the sprint?', a: 'Your team runs it with the docs and routine we hand over. Or we stay on as your Systems partner.' },
+];

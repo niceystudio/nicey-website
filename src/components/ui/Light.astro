@@ -1,0 +1,100 @@
+---
+/**
+ * The brand light as a background: the moving curtain from src/lib/light-field.ts. Fills its nearest positioned
+ * parent and sits behind the content. Shape one in /studio/light, then copy its settings into these props.
+ *
+ *   tint    blue (default) or pink
+ *   tone    dark (default) for white text · light, white with the folds in soft colour, for navy text
+ *   seed    0 is the Figma pose; other numbers are other folds
+ *   slide, angle, softness, waves   as in the tool
+ *   glow    0 to 1, the white glow; `at` is its centre as a fraction of the box
+ *   loop    seconds for one loop at speed 1
+ *   speed   1 (default); 2 is twice as fast
+ *   pulls   curtain drags from the tool, copied as they are
+ *   grain   as in the tool
+ *   still   one frame, no motion
+ *
+ * On the site it takes {...SITE_LIGHT}, the same everywhere. White text on it gets the class `light-shade`: a soft dark
+ * patch behind the words, because the bright folds pass under them. `--shade` is its colour, `--shade-strength` how much.
+ *
+ * It draws only while on screen, at 30 frames a second, and holds still under reduced motion. Until it is ready, or
+ * without WebGL, a plain gradient in the same colours stands in.
+ */
+import { BLUE_FRAME, rampOf, type LightTone, type Pull, type Tint } from '../../lib/light-field';
+interface Props {
+  tint?: Tint;
+  tone?: LightTone;
+  seed?: number;
+  slide?: number;
+  angle?: number;
+  softness?: number;
+  waves?: number;
+  glow?: number;
+  at?: { x: number; y: number };
+  loop?: number;
+  speed?: number;
+  pulls?: Pull[];
+  grain?: number;
+  still?: boolean;
+  class?: string;
+}
+const { tint = 'blue', tone = 'dark', seed = 0, slide = 0, angle = 0, softness = 1, waves = 1, glow = 1, at = { x: 0.77, y: 1.14 }, loop = 24, speed = 1, pulls = [], grain = 1, still = false, class: cls } = Astro.props;
+const r = rampOf({ tint, tone });
+const params = { ...BLUE_FRAME, tint, tone, seed, slide, angle, softness, waves, glow, loop, speed, pulls, grain, logo: at, glowOffset: { x: 0, y: 0 } };
+---
+
+<div
+  class:list={['light-bg', cls]}
+  aria-hidden="true"
+  data-light={JSON.stringify(params)}
+  data-still={still ? '' : undefined}
+  style={`background:linear-gradient(160deg,${r[1]} 10%,${r[4]} 55%,${r[11]} 82%,${r[16]} 100%)`}
+>
+</div>
+
+<style>
+  .light-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  /* the gradient would show as a thin line at the edge of the drawing */
+  .light-bg[data-live] {
+    background: none !important;
+  }
+  /* a wide blur, so it reads as part of the light and never as a box */
+  :global(.light-shade) {
+    --shade-blur: clamp(40px, 6vw, 88px);
+    position: relative;
+  }
+  :global(.light-shade)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: calc(-0.7 * var(--shade-blur)) calc(-1 * var(--shade-blur));
+    background: var(--shade, #022742);
+    opacity: var(--shade-strength, 0.8);
+    filter: blur(var(--shade-blur));
+    pointer-events: none;
+  }
+  .light-bg :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  import { createLight, type LightParams } from '../../lib/light-field';
+  import { eachBackground, moveInView } from '../../lib/moving';
+
+  eachBackground('[data-light]', (box) => {
+    const p = JSON.parse(box.dataset.light!) as LightParams;
+    moveInView(box, p, box.dataset.still !== undefined, () => {
+      const light = createLight();
+      return { canvas: light.canvas, render: (w, h, frame) => light.render(p, w, h, frame) };
+    });
+  });
+</script>

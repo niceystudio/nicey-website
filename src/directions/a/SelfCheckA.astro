@@ -1,35 +1,35 @@
 ---
 /**
  * Direction A: the self-check as the second path INSIDE the free-audit panel (Goran via Emir, 24 Nov: expand
- * "Get a free audit"; Emir: one section, not two — same seven checks, our audit or your own agent). Layout follows the 12 Nov band Emir liked:
+ * "Get a free audit"; Emir: one section, not two — same five pillars, our audit or your own agent). Layout follows the 12 Nov band Emir liked:
  * text + Copy prompt on the left, a live example run in a terminal on the right.
  * The run shows what a visitor sees after pasting the prompt: the agent reads /ai-ready.md, opens their
- * Figma file read-only, checks the seven pillars one by one, then lists what to fix first and points to a call.
+ * Figma file read-only, checks the five pillars one by one, then lists what to fix first and points to a call.
  * Example only: statuses, no invented counts. It plays once when it scrolls in, again on Replay or on Copy prompt.
  * 3 Dec (Emir): the run follows the real flow of /ai-ready.md: read the instructions, connect to Figma read-only,
  * run the one check script, list the results, fix first, then the call and the full audit.
  * Reduced motion / no JS: the finished run is already in the markup.
  * 25 Nov (design system merge): the window is the shared terminal (.term / .term-bar, terminal tokens) and it sits
- * on an animated pixel field like the other two windows.
+ * on a brand ground like the other two windows.
  */
+import Stage from '../../components/ui/Stage.astro';
+import List from '../../components/ui/List.astro';
+import Label from '../../components/ui/Label.astro';
 import CopyPrompt from '../../components/CopyPrompt.astro';
 import { SITE } from '../../lib/site';
-import PixelFieldA from './PixelFieldA.astro';
 import { aiReadyPrompt, PILLARS } from '../../lib/ai-ready';
 import { links } from '../../data/links';
 
 const prompt = aiReadyPrompt((Astro.site ?? SITE));
 // example scores (0-100, same thresholds as the real check: pass 85+, partial 55-84, fail under 55)
 const sample: Record<string, [string, number | null]> = {
-  'Token metadata': ['partial', 72],
-  'Token binding': ['pass', 91],
-  'Interaction states': ['fail', 48],
-  'Component API': ['partial', 78],
-  'Elevation & effects': ['pass', 94],
-  'AI readiness': ['fail', 51],
-  'Design ↔ code sync': ['skipped', null],
+  'Figma inspect': ['pass', 88],
+  'Agentic readiness': ['fail', 51],
+  Conventions: ['partial', 72],
+  'Component API': ['partial', 63],
+  'Zero drift': ['skipped', null],
 };
-const rows: [string, [string, number | null]][] = [...PILLARS.map((p) => p.name), 'Library health'].map((n) => [n, sample[n] ?? ['partial', 80]]);
+const rows: [string, [string, number | null]][] = PILLARS.map((p) => [p.name, sample[p.name] ?? ['partial', 80]]);
 const pillars: [string, string][] = rows.map(([n, [st, sc]]) => [n, sc === null ? st : `${st} ${sc}`]);
 const why = ' · no repo shared';
 const script = {
@@ -40,7 +40,7 @@ const script = {
   audit: '/#audit',
 };
 const gets = [
-  'A score from 0 to 100 for each check, with counts and examples',
+  'A score from 0 to 100 for each of our five pillars, with counts and examples',
   'The three things to fix first',
   'Read only: nothing in your file changes, and nothing is sent to us',
 ];
@@ -52,18 +52,15 @@ const gets = [
         <h3 class="sc-h m-0">Or let your agent check it first</h3>
       </div>
       <div class="sc-gets">
-        <p class="sc-k m-0">What you'll see</p>
-        <ul>
-          {gets.map((g) => <li><span aria-hidden="true">→</span><span>{g}</span></li>)}
-        </ul>
+        <Label as="p">What you'll see</Label>
+        <List items={gets} size="sm" />
       </div>
       <div class="sc-act">
         <CopyPrompt showFile={false} />
       </div>
     </div>
 
-    <div class="sc-stage">
-      <PixelFieldA mode="drift" seed={17} />
+    <Stage ground="sky">
       <div class="scr term" data-scr={JSON.stringify(script)} data-md-skip>
         <div class="scr-bar term-bar">
           <span class="scr-title"><span class="scr-title-who">your agent · </span>example run</span>
@@ -71,7 +68,7 @@ const gets = [
         </div>
         <div class="scr-out" data-scr-out tabindex="0" aria-label="Example self-check run" role="log">
           <div class="scr-l is-you"><b>›</b> {prompt}</div>
-          <div class="scr-l"><b>●</b> Read the self-check · {pillars.length} checks</div>
+          <div class="scr-l"><b>●</b> Read the self-check · {pillars.length} pillars</div>
           <div class="scr-l"><b>●</b> Connected to your Figma file · read-only</div>
           <div class="scr-l"><b>●</b> Ran the check · {pillars.length} results</div>
           {
@@ -88,7 +85,7 @@ const gets = [
           <div class="scr-l"><b>→</b> Or <a href="/#audit">get the full audit</a>, free</div>
         </div>
       </div>
-    </div>
+    </Stage>
 </div>
 
 <style>
@@ -126,57 +123,22 @@ const gets = [
     gap: 6px;
   }
   .sc-h {
-    font-size: 24px;
-    line-height: 1.2;
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
     font-weight: 400;
+    line-height: var(--text-h3--line-height);
     text-wrap: balance;
   }
-  /* same small label as the audit row (.pa-k) */
-  .sc-k {
-    margin-bottom: var(--spacing-xs);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    color: var(--color-muted);
-  }
-  .sc-gets ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .sc-gets {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-  }
-  .sc-gets li {
-    display: flex;
-    gap: var(--spacing-xs);
-    font-size: var(--text-body-sm);
-    line-height: 1.45;
-  }
-  .sc-gets li > span:first-child {
-    color: var(--color-ink-2);
   }
   .sc-act {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-xs);
-  }
-  .sc-stage {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    padding: var(--spacing-xl);
-    position: relative;
-    isolation: isolate;
-  }
-  .sc-stage > .scr {
-    position: relative;
-    z-index: 1;
-  }
-  @media (max-width: 639px) {
-    .sc-stage {
-      padding: var(--spacing-sm);
-    }
   }
 </style>
 
@@ -208,8 +170,8 @@ const gets = [
     min-height: 32px;
     padding: 0 var(--spacing-xs);
     border: 0;
-    border-radius: 6px;
-    background: rgb(243 240 233 / 0.08);
+    border-radius: var(--radius-chip);
+    background: var(--color-term-rule);
     color: var(--color-term-ink);
     font: inherit;
     cursor: pointer;
@@ -301,7 +263,7 @@ const gets = [
     border-radius: 4px;
     background: rgba(217, 210, 239, 0.18);
     color: var(--color-term-accent);
-    font-size: var(--text-caption-sm);
+    font-size: 11px;
   }
   .scr-spin {
     display: inline-block;
@@ -387,7 +349,7 @@ const gets = [
       const th = await work(id, 'Reading ai-ready.md…', 1200);
       if (!th) return;
       th.className = 'scr-l';
-      th.innerHTML = `<b>●</b> Read the self-check · ${s.pillars.length} checks`;
+      th.innerHTML = `<b>●</b> Read the self-check · ${s.pillars.length} pillars`;
       const op = await work(id, 'Connecting to Figma…', 1100);
       if (!op) return;
       op.className = 'scr-l';

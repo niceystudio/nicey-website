@@ -1,0 +1,222 @@
+---
+/**
+ * An image, a clip or a video, or the place where one will go.
+ *
+ *   src      the file. Without it a placeholder shows `note`, in dev and on preview links only: the live site leaves
+ *            the spot empty, and a production build fails if a placeholder gets through (src/integrations/seo-check.ts)
+ *   kind     photo (default) · diagram   an image
+ *            screen                      a short silent clip that loops while it is on screen, with a pause button
+ *            video                       has sound or a story: the browser's own player
+ *   alt      what it shows. Required with src; '' when the text beside it already says so
+ *   width, height   of the file, so the page does not jump while it loads
+ *   dark     the same image for the dark theme
+ *   poster   first frame, for screen and video
+ *   ratio    crops to this shape ('16 / 9'), and is the shape of the placeholder
+ *   note     what should go here, while there is no file
+ *   caption  one line below
+ *   eager    load at once: only for the picture at the top of a page
+ */
+import type { MediaSpec } from '../../data/article-types';
+interface Props extends Partial<MediaSpec> {
+  src?: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+  dark?: string;
+  poster?: string;
+  eager?: boolean;
+  class?: string;
+}
+const { kind = 'photo', src, alt, width, height, dark, poster, ratio, note, caption, eager = false, class: cls } = Astro.props;
+if (src && alt === undefined) throw new Error(`Media: ${src} needs an alt text ('' if the text beside it already says it)`);
+
+const placeholder = !src;
+const show = !placeholder || import.meta.env.DEV || process.env.VERCEL_ENV === 'preview';
+const kindLabel = { photo: 'Photo', video: 'Video', screen: 'Screen recording', diagram: 'Diagram' }[kind];
+const load = { loading: eager ? 'eager' : 'lazy', decoding: 'async', fetchpriority: eager ? 'high' : undefined } as const;
+const shape = ratio ?? (placeholder ? '16 / 9' : undefined);
+const Tag = caption ? 'figure' : 'div';
+---
+
+{
+  show && (
+    <Tag class:list={['media', cls]} data-md-skip={placeholder ? '' : undefined} data-media-slot={placeholder ? kind : undefined}>
+      <div class:list={['media-box', placeholder && 'media-box--empty', dark && 'media-box--themed']} style={shape && `aspect-ratio:${shape}`}>
+        {placeholder ? (
+          <>
+            <span class="caption">{kindLabel}, still to make</span>
+            {note && <p class="caption m-0">{note}</p>}
+          </>
+        ) : kind === 'video' ? (
+          <video controls playsinline preload="none" poster={poster} width={width} height={height} aria-label={alt || undefined}>
+            <source src={src} />
+          </video>
+        ) : kind === 'screen' ? (
+          <>
+            <video muted loop playsinline preload="none" poster={poster} width={width} height={height} aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'} data-media-loop>
+              <source src={src} />
+            </video>
+            <button type="button" class="media-toggle" data-media-toggle hidden aria-label="Play clip">
+              <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true">
+                <path class="media-i-play" d="M7 4.8v10.4a.6.6 0 0 0 .92.5l8.1-5.2a.6.6 0 0 0 0-1l-8.1-5.2A.6.6 0 0 0 7 4.8Z" />
+                <path class="media-i-pause" d="M5.5 4.5h3v11h-3zM11.5 4.5h3v11h-3z" />
+              </svg>
+            </button>
+          </>
+        ) : (
+          <>
+            <img class="media-day" src={src} alt={alt} width={width} height={height} {...load} />
+            {dark && <img class="media-night" src={dark} alt={alt} width={width} height={height} {...load} />}
+          </>
+        )}
+      </div>
+      {caption && <figcaption class="caption">{caption}</figcaption>}
+    </Tag>
+  )
+}
+
+<style>
+  .media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .media-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-code);
+    background: var(--color-surface);
+  }
+  /* the hairline is drawn over the picture, so a white screenshot keeps its edge */
+  .media-box::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--color-image-outline);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .media-box :is(img, video) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .media-box[style] :is(img, video) {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .media-night {
+    display: none !important;
+  }
+  :global([data-theme='dark']) .media-box--themed .media-day {
+    display: none;
+  }
+  :global([data-theme='dark']) .media-box--themed .media-night {
+    display: block !important;
+  }
+  .media-box--empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    min-height: 160px;
+    padding: var(--spacing-md);
+    color: var(--color-ink-2);
+  }
+  .media-box--empty::after {
+    border: 1px dashed var(--color-dashed);
+  }
+  .media-box--empty p {
+    max-width: 52ch;
+    color: var(--color-ink);
+  }
+  figcaption {
+    color: var(--color-ink-2);
+  }
+  /* navy and white in both themes: it sits on the clip, not on the page */
+  .media-toggle {
+    position: absolute;
+    right: var(--spacing-3xs);
+    bottom: var(--spacing-3xs);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--hit-min);
+    height: var(--hit-min);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: #ffffff;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out);
+  }
+  /* what you see is smaller than what you can hit */
+  .media-toggle::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    z-index: -1;
+    border-radius: var(--radius-chip);
+    background: var(--color-navy);
+    transition: background-color 160ms var(--ease-out);
+  }
+  .media-toggle svg {
+    width: 16px;
+    height: 16px;
+  }
+  .media-toggle[hidden] {
+    display: none;
+  }
+  .media-toggle:active {
+    transform: scale(var(--scale-press));
+  }
+  .media-toggle:focus-visible {
+    border-radius: var(--radius-pill);
+    outline-color: var(--color-navy);
+    outline-offset: -2px;
+    box-shadow: 0 0 0 2px #ffffff;
+  }
+  .media-i-pause,
+  .media-toggle[data-on] .media-i-play {
+    display: none;
+  }
+  .media-toggle[data-on] .media-i-pause {
+    display: block;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .media-toggle:hover::before {
+      background: var(--color-navy-2);
+    }
+  }
+</style>
+
+<script>
+  // clips play while they are on screen, until someone pauses them; with reduced motion they wait for the button
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLVideoElement>('[data-media-loop]').forEach((v) => {
+    const b = v.parentElement!.querySelector<HTMLButtonElement>('[data-media-toggle]')!;
+    let wanted = !still;
+    const draw = () => {
+      b.toggleAttribute('data-on', !v.paused);
+      b.setAttribute('aria-label', v.paused ? 'Play clip' : 'Pause clip');
+    };
+    const play = () => v.play().catch(() => {});
+    b.hidden = false;
+    v.addEventListener('play', draw);
+    v.addEventListener('pause', draw);
+    b.addEventListener('click', () => {
+      wanted = v.paused;
+      if (wanted) play();
+      else v.pause();
+    });
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) v.pause();
+      else if (wanted) play();
+    }, { threshold: 0.25 }).observe(v);
+  });
+</script>

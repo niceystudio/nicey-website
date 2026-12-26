@@ -7,6 +7,7 @@ import './a.css';
 import { SITE } from '../../lib/site';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
+import SectionBar from '../../components/SectionBar.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import ServiceBodyA from './ServiceBodyA.astro';
 import type { ServicePage } from '../../data/service-pages';
@@ -58,7 +59,18 @@ const mdHref = `/${p.slug}.md`;
 
 <Base title={p.metaTitle} description={p.metaDescription} markdownHref={mdHref} jsonLd={jsonLd}>
   <div class="dir-a">
-    <Header variant="case" />
+    <Header variant="case" overlay />
+    <SectionBar
+      sections={[
+        { id: 'included', label: 'What you get' },
+        ...(p.numbers ? [{ id: 'results', label: 'Results' }] : []),
+        { id: 'how', label: p.steps.caption },
+        { id: 'work', label: 'Work' },
+        { id: 'faq', label: 'Questions' },
+        { id: 'call', label: 'Book a call' },
+        { id: p.article.id, label: 'Field guide' },
+      ]}
+    />
     <main id="main" tabindex="-1" data-human>
       <ServiceBodyA page={p} />
     </main>

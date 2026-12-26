@@ -1,0 +1,94 @@
+---
+/**
+ * QBench status workflows, the part that is its own: the feature in three short scenes, the five steps with what each
+ * one produced, the problems solved on the way, and how it sits on the design system. The real screens stand in the
+ * steps they belong to. Copy: src/data/case-studies.ts; the screens and their captions: status-steps.ts.
+ */
+import type { CaseStudy } from '../../data/case-studies';
+import SectionHead from '../../components/SectionHead.astro';
+import Media from '../../components/ui/Media.astro';
+import Stage from '../../components/ui/Stage.astro';
+import SurfacesField from '../../components/case-study/SurfacesField.astro';
+import StatusHero from '../../components/case-study/StatusHero.astro';
+import Decisions from '../../components/case-study/Decisions.astro';
+import WorkflowBlock from '../../components/case-study/chapters/WorkflowBlock.astro';
+import '../../components/case-study/chapters/chapters.css';
+import CaseStepA from './CaseStepA.astro';
+import FilmStatusA from './FilmStatusA.astro';
+import { statusSteps } from './status-steps';
+
+interface Props {
+  study: CaseStudy;
+}
+const { study: s } = Astro.props;
+// two screens side by side are small, so each one is the part that matters (`-detail`, cut from the full screen).
+// The first screen, the workflow editor, is the picture at the top of the page.
+const [, anyStatus, versions, fields, sign] = statusSteps;
+const cut = (x: (typeof statusSteps)[number], width: number, height: number) => ({ src: x.src.replace('.webp', '-detail.webp'), alt: x.alt, caption: x.text, width, height });
+const screens = [[], [cut(anyStatus, 860, 645), cut(versions, 920, 690)], [cut(fields, 1300, 1240), cut(sign, 1300, 1240)], [], []];
+---
+
+<div id="flow" class="case-film"><FilmStatusA /></div>
+
+<section id="steps" aria-labelledby="steps-head" class="container-page case-sec">
+  <SectionHead id="steps-head" caption={s.heads!.chapters!.caption} headingClass="max-w-[20ch]">{s.heads!.chapters!.heading}</SectionHead>
+  <ol class="case-steps" role="list">
+    {
+      s.chapters!.map((c, i) => (
+        <CaseStepA chapter={c}>
+          {i === 0 && <div class="panel"><SurfacesField /></div>}
+          {(i === 1 || i === 4) && <div class="panel"><div class="ch-wrap" data-flow><WorkflowBlock block={c.blocks[0]} /></div></div>}
+          {i === 3 && <Stage width={600}><StatusHero /></Stage>}
+          {screens[i].length > 0 && (
+            <div class="st-screens">
+              {screens[i].map((x) => <Media {...x} />)}
+            </div>
+          )}
+        </CaseStepA>
+      ))
+    }
+  </ol>
+</section>
+
+<div id="decisions"><Decisions heading={s.decisions!.heading} head={s.heads!.decisions} items={s.decisions!.items} /></div>
+
+<section id="system" aria-labelledby="system-head" class="container-page case-sec">
+  <SectionHead id="system-head" headingClass="max-w-[20ch]">{s.agentic!.heading}</SectionHead>
+  <dl class="case-facts">
+    {s.agentic!.items.map((x) => <div><dt>{x.label}</dt><dd>{x.text}</dd></div>)}
+  </dl>
+  <p class="case-note">{s.agentic!.footnote}</p>
+</section>
+
+<style>
+  .st-screens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: var(--spacing-md);
+  }
+</style>
+
+<script>
+  // pick a move: its line lights up and its rules show · pick an outcome: its message shows
+  document.querySelectorAll<HTMLElement>('[data-flow]').forEach((root) => {
+    const press = (all: NodeListOf<HTMLButtonElement>, on: HTMLButtonElement) => all.forEach((x) => x.setAttribute('aria-pressed', String(x === on)));
+    const moves = root.querySelectorAll<HTMLButtonElement>('[data-edge-pick]');
+    const rules = root.querySelector<HTMLElement>('[data-graph-rules]');
+    moves.forEach((b) =>
+      b.addEventListener('click', () => {
+        press(moves, b);
+        root.querySelectorAll<SVGPathElement>('[data-edge]').forEach((p) => p.classList.toggle('is-on', p.dataset.edge === b.dataset.edgePick));
+        rules?.replaceChildren(
+          ...(b.dataset.rules ?? '').split('|').map((r) => Object.assign(document.createElement('li'), { textContent: r })),
+        );
+      }),
+    );
+    const outcomes = root.querySelectorAll<HTMLButtonElement>('[data-bulk-pick]');
+    outcomes.forEach((b) =>
+      b.addEventListener('click', () => {
+        press(outcomes, b);
+        root.querySelectorAll<HTMLElement>('[data-bulk-card]').forEach((c) => (c.hidden = c.dataset.bulkCard !== b.dataset.bulkPick));
+      }),
+    );
+  });
+</script>

@@ -2,7 +2,7 @@
  * A case study as the plain Markdown an agent reads.
  * Used by the page's Machine view and by the /work/<slug>.md twin, so both show the same text.
  */
-import type { CaseStudy, ChapterBlock } from '../data/case-studies';
+import { hasGap, type CaseStudy, type ChapterBlock } from '../data/case-studies';
 
 const table = (head: string[], rows: string[][]) =>
   [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
@@ -68,11 +68,11 @@ export function caseMarkdown(s: CaseStudy, url: string): string {
     '',
   );
   out.push(s.lede, '');
-  out.push('## Facts', '', ...s.facts.map((f) => `- **${f.term}**: ${f.detail}`), '', ...(s.who ? [s.who, ''] : []));
+  out.push('## Facts', '', ...s.facts.filter((f) => !hasGap(f.detail)).map((f) => `- **${f.term}**: ${f.detail}`), '', ...(s.who ? [s.who, ''] : []));
   // direction A · The project (24 Nov): the client card and the written story, same text as the page
   if (s.client) {
     const c = s.client;
-    out.push('## The project', '', c.storyHeading, '', `### ${c.name}`, '', ...c.facts.map((f) => `- **${f.term}**: ${f.detail}`), '');
+    out.push('## The project', '', ...(c.storyHeading ? [c.storyHeading, ''] : []), `### ${c.name}`, '', ...c.facts.map((f) => `- **${f.term}**: ${f.detail}`), '');
     for (const [h, ps] of [['Overview', c.overview], ['The challenge', c.challenge], ['The result', c.results]] as const) {
       out.push(`### ${h}`, '', ...ps.flatMap((p) => [p, '']));
     }
@@ -102,9 +102,9 @@ export function caseMarkdown(s: CaseStudy, url: string): string {
   if (s.agentic) {
     out.push(`## ${s.agentic.kicker}: ${s.agentic.heading}`, '', ...s.agentic.items.map((i) => `- **${i.label}**: ${i.text}`), '', s.agentic.footnote, '');
   }
-  out.push('## Working together', '', s.together.text, '', `- ${s.together.collect.label}: ${s.together.collect.text}`, '');
-  out.push('## What changed for the team', '', s.changed.text, '', `- ${s.changed.collect.label}: ${s.changed.collect.text}`, '');
-  if (s.faq) out.push('## About this project', '', ...s.faq.flatMap((f) => [`**${f.q}**`, '', f.a, '']));
+  out.push('## Working together', '', s.together.text, '', ...(hasGap(s.together.collect.text) ? [] : [s.together.collect.text, '']));
+  out.push('## What changed for the team', '', s.changed.text, '', ...(hasGap(s.changed.collect.text) ? [] : [s.changed.collect.text, '']));
+  if (s.faq) out.push('## About this project', '', ...s.faq.filter((f) => !hasGap(f.a)).flatMap((f) => [`**${f.q}**`, '', f.a, '']));
   out.push(`## ${s.cta.heading}`, '', s.cta.text, '', `→ ${s.cta.label}`, '');
   return out.join('\n');
 }

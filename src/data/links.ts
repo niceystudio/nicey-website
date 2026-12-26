@@ -10,14 +10,15 @@ export const links = {
   /** the booking page the live site (nicey.studio) uses; opens in a new tab */
   bookCall: 'https://cal.com/nicey/intro',
   /** the self-check (/ai-ready.md) ends with this: the same booking page as bookCall */
-  meeting: 'https://cal.com/nicey/intro',
+  // `source` rides through the booking: cal.com forwards it to /booked, which reports it (src/pages/booked.astro)
+  meeting: 'https://cal.com/nicey/intro?source=ai-ready',
   /** "Get a free audit" in the "It starts with a free audit" section: the audit starts with an intro call */
-  startAudit: 'https://cal.com/nicey/intro',
+  startAudit: 'https://cal.com/nicey/intro?source=audit',
   /** the service pages (src/pages/design-systems.astro, product-design.astro) */
   exploreDesignSystems: '/design-systems',
   exploreProductDesign: '/product-design',
-  /** site footer: contact and profiles (placeholders until we have them) */
-  email: '#',
+  /** site footer and structured data: contact and profiles */
+  email: 'hi@nicey.studio',
   linkedin: 'https://www.linkedin.com/company/nicey-studio',
   github: 'https://github.com/niceystudio',
   /** the case study pages (src/pages/work/[slug].astro); Clerky, Omnisafe and FLYR are work in progress, so no page yet */

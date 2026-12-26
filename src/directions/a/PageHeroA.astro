@@ -1,0 +1,134 @@
+---
+/**
+ * The top of a page on the moving light, edge to edge, with the navigation lying on it (<Header overlay />).
+ * Used by the homepage, the service pages and the case studies. /packages has its own, PackagesHeroA.
+ *
+ *   label    a small line above it: the client and the kind of work, on case studies
+ *   title    the h1; a line break in it is kept
+ *   size     display on the homepage, h1 where a lot follows
+ *   lede     one or two sentences under it
+ *   tint     blue (default) or pink
+ *   image    a screen that stands on the lower edge; without it the light just ends.
+ *            Cropped to 16 / 9; give it a `ratio` when it is lower than that and has to show whole
+ *   slot "screen"   takes the place of the plain image, when the screen does something (still pass image)
+ *   slot     the actions, one or two <Button>s (on-band, on-band-outline)
+ *
+ * The light is Goran's setting from /studio/light (SITE_LIGHT), the same on every page. Its bright folds pass behind
+ * the words, so those carry a soft shade: check the contrast over the whole loop again when changing either.
+ */
+import Light from '../../components/ui/Light.astro';
+import Media from '../../components/ui/Media.astro';
+import { RAMPS, SITE_LIGHT, type Tint } from '../../lib/light-field';
+
+interface Props {
+  label?: string;
+  title: string;
+  size?: 'display' | 'h1';
+  lede: string;
+  tint?: Tint;
+  image?: { src: string; alt: string; width: number; height: number; ratio?: string };
+}
+const { label, title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
+---
+
+<section class:list={['ha', !image && 'ha--plain']} style={`--shade:${RAMPS[tint][2]}`}>
+  <Light tint={tint} {...SITE_LIGHT} />
+  <div class="container-page ha-in">
+    {label && <p class="ha-label caption m-0 light-shade">{label}</p>}
+    <h1 class:list={['ha-title light-shade m-0 text-balance whitespace-pre-line', size === 'display' ? 'text-display max-w-[14ch]' : 'text-h1 max-w-[18ch]']}>{title}</h1>
+    <div class="ha-aside light-shade">
+      <p class="ha-lede m-0">{lede}</p>
+      {Astro.slots.has('default') && <div class="ha-ctas"><slot /></div>}
+    </div>
+    <slot name="screen">{image && <Media ratio="16 / 9" {...image} eager class="ha-shot" />}</slot>
+  </div>
+</section>
+
+<style>
+  /* edge to edge; the words and the screen keep the page's own column. 80px is the navigation that lies on it */
+  .ha {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-bottom: var(--hero-gap, var(--spacing-3xl));
+    padding-top: calc(80px + var(--spacing-3xl));
+    color: var(--color-on-band);
+  }
+  /* the navigation lies on the light too */
+  .ha::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 160px;
+    background: linear-gradient(var(--shade), transparent);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .ha-title,
+  .ha-label {
+    width: fit-content;
+    --shade-strength: 0.48;
+  }
+  .ha-in {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+  }
+  /* the page focus ring is too dark to see on the light */
+  .ha :global(a:focus-visible) {
+    outline-color: var(--color-on-band);
+  }
+  /* under the headline: the lede, then the one action right below it on the same left edge
+     (Emir 24 Nov: the button sat too far from the text at the right edge) */
+  .ha-aside {
+    width: fit-content;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-lg);
+  }
+  .ha-label {
+    margin-bottom: calc(-1 * var(--spacing-xs));
+  }
+  .ha--plain {
+    padding-bottom: var(--spacing-3xl);
+  }
+  .ha-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+  .ha-lede {
+    max-width: 44ch;
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    font-weight: var(--text-lead--font-weight);
+    letter-spacing: var(--text-lead--letter-spacing);
+    text-wrap: pretty;
+  }
+  /* the screen stands on the lower edge and is cut off by it, so its lower corners are square */
+  .ha :global(.ha-shot) {
+    margin-top: var(--spacing-lg);
+  }
+  .ha :global(.ha-shot .media-box) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  @media (max-width: 1023px) {
+    .ha {
+      padding-top: calc(80px + var(--spacing-xl));
+    }
+  }
+  /* on a phone the screen keeps a readable size and runs off the right edge */
+  @media (max-width: 639px) {
+    .ha {
+      padding-top: calc(80px + var(--spacing-lg));
+    }
+    .ha :global(.ha-shot) {
+      width: 600px;
+    }
+  }
+</style>

@@ -1,0 +1,87 @@
+---
+/**
+ * Everbreed, the part that is its own: the library in three short scenes, the four steps with what each one produced,
+ * how one source serves web and mobile, and the student app built from it. Copy: src/data/case-studies.ts.
+ */
+import type { CaseStudy, ChapterBlock } from '../../data/case-studies';
+import { everbreedAliasesDiff } from '../../data/case-studies-a';
+import SectionHead from '../../components/SectionHead.astro';
+import Media from '../../components/ui/Media.astro';
+import Table from '../../components/ui/Table.astro';
+import NamesDiff from '../../components/case-study/NamesDiff.astro';
+import EverbreedProduct from '../../components/case-study/EverbreedProduct.astro';
+import CaseBuildA from './CaseBuildA.astro';
+import CaseStepA from './CaseStepA.astro';
+import FilmEverbreedA from './FilmEverbreedA.astro';
+
+interface Props {
+  study: CaseStudy;
+}
+const { study: s } = Astro.props;
+const steps = s.chapters!;
+const find = <K extends ChapterBlock['kind']>(step: number, kind: K) =>
+  steps[step].blocks.find((b) => b.kind === kind) as Extract<ChapterBlock, { kind: K }>;
+const drift = find(0, 'rows');
+const fields = find(1, 'rows');
+const names = find(2, 'compare');
+const code = (t: string) => `<code>${t}</code>`;
+// the project section above already carries the headline numbers
+const above = [...s.numbers.map((n) => n.value), '53'];
+---
+
+<div id="library" class="case-film"><FilmEverbreedA /></div>
+
+<section id="steps" aria-labelledby="steps-head" class="container-page case-sec">
+  <SectionHead id="steps-head" caption={s.heads!.chapters!.caption} headingClass="max-w-[20ch]">{s.heads!.chapters!.heading}</SectionHead>
+  <ol class="case-steps" role="list">
+    {
+      steps.map((c, i) => (
+        <CaseStepA chapter={c} above={above}>
+          {i === 0 && <Table caption={drift.title} head={['Where', 'What we found']} rows={drift.rows.map((r) => [r.label, r.value])} />}
+          {i === 1 && (
+            <Fragment>
+              <Table head={['Token field', 'From Figma', 'What it gives']} rows={fields.rows.map((r) => {
+                const [from, gives] = r.value.split(' · ');
+                return [code(r.label), code(from), gives];
+              })} />
+              <div class="panel"><NamesDiff {...everbreedAliasesDiff} stacked /></div>
+            </Fragment>
+          )}
+          {i === 2 && (
+            <Fragment>
+              <Table head={['Part', 'Before', 'After']} rows={names.rows.map((r) => [r.label, r.before, `<span class="text-ink">${r.after}</span><br>${r.note}`])} />
+              <Media src="/work/everbreed/doc-button-2.webp" alt="Button in the Figma library: label buttons in every variant, treatment, size and state." width={3021} height={1900} />
+            </Fragment>
+          )}
+          {i === 3 && <CaseBuildA flow={find(3, 'flow')} check={find(3, 'checks')} />}
+        </CaseStepA>
+      ))
+    }
+  </ol>
+</section>
+
+<section id="platforms" aria-labelledby="platforms-head" class="container-page case-sec">
+  <SectionHead id="platforms-head" caption={s.agentic!.kicker} headingClass="max-w-[20ch]">{s.agentic!.heading}</SectionHead>
+  <dl class="case-facts">
+    {s.agentic!.items.map((x) => <div><dt>{x.label}</dt><dd>{x.text}</dd></div>)}
+  </dl>
+  <p class="case-note">{s.agentic!.footnote}</p>
+</section>
+
+<section id="app" aria-labelledby="app-head" class="container-page case-sec">
+  <SectionHead id="app-head" caption={s.heads!.work!.caption} headingClass="max-w-[20ch]">{s.heads!.work!.heading}</SectionHead>
+  <EverbreedProduct />
+  <div class="case-step">
+    <div class="case-text">
+      <p class="caption m-0 text-ink-2">Desktop · Project Book</p>
+      <h3 class="m-0 text-h3">The same records, ready for the fair.</h3>
+      <p class="m-0 text-ink-2">
+        Every task a student logs on the phone fills in their Project Book on desktop: care logs, health observations and
+        photos, in one place.
+      </p>
+    </div>
+    <div class="case-show">
+      <Media src="/work/everbreed/desktop-care-top.webp" alt="Everbreed Project Book on desktop, Care & Health section: weekly care log consistency, grooming notes and health observations." width={2160} height={1350} />
+    </div>
+  </div>
+</section>

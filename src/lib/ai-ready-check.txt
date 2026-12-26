@@ -1,7 +1,7 @@
 // Nicey design system self-check · read-only. It never creates, edits or deletes anything.
 // The same measurements and scores as Nicey's full audit (ZeroDrift), in one call.
 // Run it once, unchanged, as the code of use_figma (official Figma MCP) or figma_execute (Figma Console MCP).
-// Only edit the next line: true adds the code names of your tokens, for check 7 (design and code).
+// Only edit the next line: true adds the code names of your tokens, for pillar 5, Zero drift (design and code).
 const WITH_CODE_NAMES = false;
 
 const T0 = Date.now(), BUDGET = 50000;
@@ -443,10 +443,13 @@ const m = (what, share, examples = [], problem = share !== null && share < 100) 
   const node = (id) => (id && id.startsWith('I') ? id.slice(1).split(';')[0] : id); // a layer inside an instance: link the instance
   return { what, share: share === null ? null : problem ? Math.min(99, Math.floor(share)) : Math.round(share), problem, examples: e.map((x) => x[0]), ...(e.some((x) => x[1]) ? { nodes: e.map((x) => node(x[1])) } : {}) };
 };
-const pillar = (n, name, key, measures) => {
-  const score = clamp(scores[key]);
+// a pillar groups one or more of the audit's scores: its score is their average, and `parts` lists each one
+const pillar = (n, name, keys, measures) => {
+  const parts = Object.entries(keys).map(([label, key]) => ({ name: label, score: clamp(scores[key]) }));
+  const known = Object.values(keys).map((key) => scores[key]).filter((x) => x !== null).map((x) => Math.max(0, Math.min(100, x)));
+  const score = clamp(known.length ? known.reduce((a, b) => a + b, 0) / known.length : null);
   const ms = measures.filter((x) => x.problem || x.share !== null).sort((a, b) => (!!a.detail - !!b.detail) || (b.problem - a.problem) || ((a.share ?? 50) - (b.share ?? 50)));
-  return { n, name, score, result: result(score), measures: ms };
+  return { n, name, score, result: result(score), parts, measures: ms };
 };
 const cov = (k, label) => coverage[k].total ? m(`${label}: ${coverage[k].bound} of ${coverage[k].total} use a token or style`, coverage[k].pct, worstOf(k)) : null;
 const count = (n, one, many, examples) => m(`${n} ${n === 1 ? one : many}`, null, examples, n > 0);
@@ -459,7 +462,29 @@ const out = {
   scanned: { pages_with_components: pagesWithComponents, component_sets: sets.length, components_and_sets: roots.length, artwork_left_out: artwork.size,
     interactive: interactiveSets.length, inputs: fieldSets.length, variables: vars.length, collections: Object.entries(tier).map(([k, t]) => `${k} (${t})`) },
   pillars: [
-    pillar(1, 'Token metadata', 'metadata', [
+    pillar(1, 'Figma inspect', { 'Token binding': 'binding', 'Elevation & effects': 'effects', 'Library health': 'health' }, [
+      cov('fill', 'fills'), cov('textColor', 'text colours'), cov('text', 'text layers with a text style'), cov('stroke', 'strokes'),
+      cov('radius', 'corner radius'), cov('spacing', 'spacing (padding and gaps)'), cov('iconColor', 'icon colours'),
+      detail(Object.keys(hex).length, 'colour is typed in by hand', 'different colours are typed in by hand', Object.entries(hex).sort((a, b) => b[1] - a[1]).map(([h, n]) => { const ui = hexNodes[h].find(([, rt]) => !artwork.has(rt)); return [`${h} (${n}×)${ui ? '' : ', artwork'}`, (ui || hexNodes[h][0])[0]]; }).sort((a, b) => a[0].includes('artwork') - b[0].includes('artwork'))),
+      coverage.effect.total ? m(`${coverage.effect.bound} of ${coverage.effect.total} effects use an effect style`, coverage.effect.pct, worstOf('effect')) : count(0, 'effect in components', 'effects in components', []),
+      m(`${bindings - remoteBindings} of ${bindings} token bindings use this file's own variables`, localShare, Object.entries(libraries).sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l} (${n})`)),
+      count(missingMains.length, 'instance points to a deleted component', 'instances point to a deleted component', missingMains),
+      detail(Object.keys(remoteStyles).length, 'style comes from another library or was deleted', 'styles come from another library or were deleted', Object.entries(remoteStyles).sort((a, b) => b[1][0] - a[1][0]).map(([k, [n, node]]) => [`${k} (${n}×)`, node])),
+      count(foreignCount, 'instance comes from another library', 'instances come from another library', Object.entries(foreign).sort((a, b) => b[1] - a[1]).map(([k, n]) => [`${k} (${n})`, foreignNode[k]])),
+      count(opacityKept.length, 'layer has opacity typed by hand', 'layers have opacity typed by hand', Object.entries(opacityValues).sort((a, b) => b[1] - a[1]).map(([k, n]) => [`${k} (${n}×)`, opacityNode[k]])),
+      count(tokenless.length, 'component uses no token or style at all', 'components use no token or style at all', tokenless),
+      count(wrongKind.length, 'token is bound to the wrong kind of property', 'tokens are bound to the wrong kind of property', wrongKind.map(([k, n]) => `${k} (${n}×)`)),
+      count(Object.keys(rawValues.spacing).length, 'spacing value is typed in by hand', 'different spacing values are typed in by hand', rawRows('spacing')),
+      count(Object.keys(rawValues.radius).length, 'radius value is typed in by hand', 'different radius values are typed in by hand', rawRows('radius')),
+    ].filter(Boolean)),
+    pillar(2, 'Agentic readiness', { 'AI readiness': 'ai' }, [
+      m(`${analyzed.filter((s) => s.hasDescription).length} of ${analyzed.length} components have a description`, ai.compDesc, analyzed.filter((s) => !s.hasDescription).map((s) => [s.name, s.id])),
+      noSemanticLayer ? m('no semantic colour layer: components use raw colour tokens', 0)
+        : m(`${colorUses - primitiveColorUses} of ${colorUses} colour bindings use semantic tokens (${primitiveColorUses} point straight to primitives)`, ai.semantic, primitiveBound.map(([nm, n]) => `${nm} (${n}×)`)),
+      m(`${fieldSets.length - fieldNoSlot.length} of ${fieldSets.length} inputs have swappable icon or action slots`, ai.slots, fieldNoSlot),
+      m(`${descPool.filter((v) => v.hasDescription).length} of ${descPool.length} ${semanticCollections.length ? 'semantic ' : ''}tokens have a description`, ai.varDesc, descPool.filter((v) => !v.hasDescription).map((v) => v.name)),
+    ]),
+    pillar(3, 'Conventions', { 'Token metadata': 'metadata' }, [
       m(`${scopeEligible.length - unscoped.length} of ${scopeEligible.length} variables have narrowed scopes (not "All scopes")`, narrowedPct, unscoped.map((v) => v.name)),
       m(`${withWeb.length} of ${vars.length} variables have a web code name`, codeSyntaxPct, vars.filter((v) => !v.web).map((v) => v.name)),
       count(dupWeb.length, 'code name is used by more than one variable', 'code names are used by more than one variable', dupWeb),
@@ -470,43 +495,15 @@ const out = {
       detail(copied.length, 'raw value is copied into several tokens', 'raw values are copied into several tokens', copied),
       detail(defaultModes.length, 'collection still has default mode names (Mode 1, Mode 2)', 'collections still have default mode names (Mode 1, Mode 2)', defaultModes),
     ]),
-    pillar(2, 'Token binding', 'binding', [
-      cov('fill', 'fills'), cov('textColor', 'text colours'), cov('text', 'text layers with a text style'), cov('stroke', 'strokes'),
-      cov('radius', 'corner radius'), cov('spacing', 'spacing (padding and gaps)'), cov('iconColor', 'icon colours'),
-      detail(Object.keys(hex).length, 'colour is typed in by hand', 'different colours are typed in by hand', Object.entries(hex).sort((a, b) => b[1] - a[1]).map(([h, n]) => { const ui = hexNodes[h].find(([, rt]) => !artwork.has(rt)); return [`${h} (${n}×)${ui ? '' : ', artwork'}`, (ui || hexNodes[h][0])[0]]; }).sort((a, b) => a[0].includes('artwork') - b[0].includes('artwork'))),
-    ].filter(Boolean)),
-    pillar(3, 'Interaction states', 'states', [
-      m(`${interactiveSets.length - missingFocus.length} of ${interactiveSets.length} interactive components have a Focus state`, focusPct, missingFocus),
-      m(`${interactiveSets.length - missingPressed.length} of ${interactiveSets.length} interactive components have a Pressed state`, pressedPct, missingPressed),
-    ]),
-    pillar(4, 'Component API', 'api', [
+    pillar(4, 'Component API', { 'Property names': 'api', 'Interaction states': 'states' }, [
       detail(explosion.length, 'component has 40+ variants because of true/false variants', 'components have 40+ variants because of true/false variants', explosion),
       m(`${analyzed.length - issueSets.length} of ${analyzed.length} components have clean property names`, pct(analyzed.length - issueSets.length, analyzed.length), issueSets.map((s) => [`${s.name}: ${s.issues[0]}`, s.id])),
       count(stateAxisNames.size > 1 ? stateAxisNames.size : 0, 'name for the state property', 'different names for the state property', [...stateAxisNames].map((a) => `"${a}"`)),
       count(sizeEntries.length > 1 ? sizeEntries.length : 0, 'size scale in use', `size scales in use (${sizeEntries.map(([k, a]) => `${k} in ${a.length}`).join(', ')})`, sizeEntries.slice(1).flatMap(([k, a]) => a.map((x) => `${x} uses ${k.includes(' + ') ? 'a mix: ' + k : k}`))),
+      m(`${interactiveSets.length - missingFocus.length} of ${interactiveSets.length} interactive components have a Focus state`, focusPct, missingFocus),
+      m(`${interactiveSets.length - missingPressed.length} of ${interactiveSets.length} interactive components have a Pressed state`, pressedPct, missingPressed),
     ]),
-    pillar(5, 'Elevation & effects', 'effects', [
-      coverage.effect.total ? m(`${coverage.effect.bound} of ${coverage.effect.total} effects use an effect style`, coverage.effect.pct, worstOf('effect')) : count(0, 'effect in components', 'effects in components', []),
-    ]),
-    pillar(6, 'AI readiness', 'ai', [
-      m(`${analyzed.filter((s) => s.hasDescription).length} of ${analyzed.length} components have a description`, ai.compDesc, analyzed.filter((s) => !s.hasDescription).map((s) => [s.name, s.id])),
-      noSemanticLayer ? m('no semantic colour layer: components use raw colour tokens', 0)
-        : m(`${colorUses - primitiveColorUses} of ${colorUses} colour bindings use semantic tokens (${primitiveColorUses} point straight to primitives)`, ai.semantic, primitiveBound.map(([nm, n]) => `${nm} (${n}×)`)),
-      m(`${fieldSets.length - fieldNoSlot.length} of ${fieldSets.length} inputs have swappable icon or action slots`, ai.slots, fieldNoSlot),
-      m(`${descPool.filter((v) => v.hasDescription).length} of ${descPool.length} ${semanticCollections.length ? 'semantic ' : ''}tokens have a description`, ai.varDesc, descPool.filter((v) => !v.hasDescription).map((v) => v.name)),
-    ]),
-    { n: 7, name: 'Design ↔ code sync', score: null, result: 'skipped', measures: [m('needs the code of this design system; see step 6 of the instructions', null, [], false)] },
-    pillar(8, 'Library health (extra)', 'health', [
-      m(`${bindings - remoteBindings} of ${bindings} token bindings use this file's own variables`, localShare, Object.entries(libraries).sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l} (${n})`)),
-      count(missingMains.length, 'instance points to a deleted component', 'instances point to a deleted component', missingMains),
-      detail(Object.keys(remoteStyles).length, 'style comes from another library or was deleted', 'styles come from another library or were deleted', Object.entries(remoteStyles).sort((a, b) => b[1][0] - a[1][0]).map(([k, [n, node]]) => [`${k} (${n}×)`, node])),
-      count(foreignCount, 'instance comes from another library', 'instances come from another library', Object.entries(foreign).sort((a, b) => b[1] - a[1]).map(([k, n]) => [`${k} (${n})`, foreignNode[k]])),
-      count(opacityKept.length, 'layer has opacity typed by hand', 'layers have opacity typed by hand', Object.entries(opacityValues).sort((a, b) => b[1] - a[1]).map(([k, n]) => [`${k} (${n}×)`, opacityNode[k]])),
-      count(tokenless.length, 'component uses no token or style at all', 'components use no token or style at all', tokenless),
-      count(wrongKind.length, 'token is bound to the wrong kind of property', 'tokens are bound to the wrong kind of property', wrongKind.map(([k, n]) => `${k} (${n}×)`)),
-      count(Object.keys(rawValues.spacing).length, 'spacing value is typed in by hand', 'different spacing values are typed in by hand', rawRows('spacing')),
-      count(Object.keys(rawValues.radius).length, 'radius value is typed in by hand', 'different radius values are typed in by hand', rawRows('radius')),
-    ]),
+    { n: 5, name: 'Zero drift', score: null, result: 'skipped', parts: [], measures: [m('needs the code of this design system; see step 6 of the instructions', null, [], false)] },
   ],
 };
 if (!vars.length && !roots.length) out.note = 'No local variables or components: this file uses a library. Ask for the library file itself.';

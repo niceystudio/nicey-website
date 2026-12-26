@@ -1,0 +1,76 @@
+---
+/**
+ * A brand background with one thing on it: a code window, a screenshot, a phone. The still version of the light.
+ *
+ *   ground   sky (default, the quiet one) · ribbon · bands · tiles, from Ground.astro
+ *   tone     bands only: light · dark
+ *   align    center (default) · bottom, where the thing stands on the lower edge and is cut off by it
+ *   width    the widest the thing may get, in px. Leave it out to fill the stage
+ *   caption  one line below, when the picture does not explain itself
+ *   slot     one <Terminal>, <Media> or image. Never a paragraph
+ */
+import Ground from './Ground.astro';
+interface Props {
+  ground?: 'sky' | 'ribbon' | 'bands' | 'tiles';
+  tone?: 'light' | 'dark';
+  align?: 'center' | 'bottom';
+  width?: number;
+  caption?: string;
+  class?: string;
+}
+const { ground = 'sky', tone = 'light', align = 'center', width, caption, class: cls } = Astro.props;
+const Tag = caption ? 'figure' : 'div';
+---
+
+<Tag class:list={['stage-wrap', cls]}>
+  <div class:list={['stage', `stage--${align}`]}>
+    <Ground kind={ground} tone={tone} />
+    <div class="stage-in" style={width ? `max-width:${width}px` : undefined}><slot /></div>
+  </div>
+  {caption && <figcaption class="caption">{caption}</figcaption>}
+</Tag>
+
+<style>
+  .stage-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    container-type: inline-size;
+  }
+  .stage {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: clamp(var(--spacing-sm), 6cqi, var(--spacing-2xl));
+    border-radius: var(--radius-panel);
+  }
+  .stage-in {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-width: 0;
+  }
+  .stage--bottom {
+    align-items: flex-end;
+    padding-bottom: 0;
+  }
+  /* it runs off the edge, so its lower corners are square */
+  .stage--bottom .stage-in {
+    overflow: hidden;
+    border-radius: var(--radius-code) var(--radius-code) 0 0;
+  }
+  .stage--bottom .stage-in :global(:is(.media-box, .term)) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  figcaption {
+    color: var(--color-ink-2);
+  }
+</style>

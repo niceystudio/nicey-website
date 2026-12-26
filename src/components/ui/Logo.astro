@@ -1,0 +1,76 @@
+---
+/**
+ * The Nicey logo, drawn from Figma (Branding, 44:466, 44:390 and 79:138).
+ *
+ *   tone   auto      colour in the light theme, white in the dark one (default)
+ *          color     navy and pink, for light grounds
+ *          white     one colour, for navy, dark light and photos
+ *   name   adds "Nicey" beside the mark, spaced as in Figma
+ *   size   height of the mark in px
+ *   label  accessible name; without it the logo is decorative
+ */
+import { CUT_BAR, LOGO, LOGO_BOX, LOGO_NAME_AT, NAME } from '../../lib/light-field';
+interface Props {
+  tone?: 'auto' | 'color' | 'white';
+  name?: boolean;
+  size?: number;
+  label?: string;
+  class?: string;
+}
+const { tone = 'auto', name = false, size = 40, label, class: cls } = Astro.props;
+const K = 134.271 / LOGO_BOX;
+const tones = tone === 'auto' ? (['color', 'white'] as const) : ([tone] as const);
+const w = name ? 484 : 134.271;
+---
+
+<svg
+  class:list={['logo', tone === 'auto' && 'logo--auto', cls]}
+  width={(size * w) / 134.271}
+  height={size}
+  viewBox={`0 0 ${w} 134.271`}
+  fill="none"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  {
+    tones.map((t) => (
+      <g data-tone={t}>
+        <g transform={`scale(${K})`}>
+          {t === 'white' ? (
+            <g fill="#ffffff">
+              <path d={CUT_BAR} transform="translate(-700.961 -540.961)" />
+              <path d={LOGO.blue} />
+              <path d={LOGO.pink} />
+            </g>
+          ) : (
+            <>
+              <path d={LOGO.bar} fill="#081b30" />
+              <g fill="#231f20" opacity="0.29" style="mix-blend-mode:multiply">
+                <path d={LOGO.shadeRight} />
+                <path d={LOGO.shadeLeft} />
+              </g>
+              <path d={LOGO.blue} fill="#172f4a" />
+              <path d={LOGO.pink} fill="#f9b6e0" />
+            </>
+          )}
+        </g>
+        {name && <path d={NAME} transform={`translate(${LOGO_NAME_AT.join(' ')})`} fill={t === 'white' ? '#ffffff' : '#081b30'} />}
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    flex: none;
+  }
+  .logo--auto [data-tone='white'],
+  :global([data-theme='dark']) .logo--auto [data-tone='color'] {
+    display: none;
+  }
+  :global([data-theme='dark']) .logo--auto [data-tone='white'] {
+    display: inline;
+  }
+</style>

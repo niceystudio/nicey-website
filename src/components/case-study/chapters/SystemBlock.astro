@@ -141,7 +141,7 @@ const { block: b } = Astro.props;
     <ul class="ch-docs">
       {b.items.map((d) => (
         <li>
-          <span class="text-h3-card">{d.name}</span>
+          <span class="text-h4">{d.name}</span>
           <div class="flex flex-col gap-1.5">
             <span class="text-body">{d.purpose}</span>
             <span class="text-body-sm">
@@ -206,7 +206,7 @@ const { block: b } = Astro.props;
   <div class="ch-audit" data-audit>
     <div class="ch-audit-head">
       <span class="caption-sm text-ink-2">{b.title}</span>
-      <span class="ch-audit-count font-mono text-caption">
+      <span class="ch-audit-count text-caption">
         Scanning <b data-count={b.layers}>{b.layers.toLocaleString('en')}</b> variants
       </span>
     </div>

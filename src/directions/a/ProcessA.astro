@@ -1,7 +1,7 @@
 ---
 /**
  * Direction A: "It starts with a free audit" — one panel, two paths (Emir + Goran, 24 Nov: two sections were misleading;
- * same seven checks, done by us or by the visitor's own agent):
+ * same five pillars, done by us or by the visitor's own agent):
  *   1. "We audit it for you": How it goes (4 steps) + Get a free audit on the report stage's bottom line, beside ReportA
  *   2. "Or let your agent check it first": SelfCheckA — What you'll see + Copy prompt, beside the live example run
  * Typography: capitals only in the small section caption; everything else sentence case.
@@ -11,19 +11,11 @@ import ReportA from './ReportA.astro';
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
 import Label from '../../components/ui/Label.astro';
+import Steps from '../../components/ui/Steps.astro';
 
 import SelfCheckA from './SelfCheckA.astro';
 
-
-
-// time placeholders removed in A (Emir, 20 Nov: we don't need them). 20 Nov: caption "Free audit" (same as the header button; "Process" left the nav);
-// steps marked with → (How we work above is the only numbered process); the list fills the column beside the report
-const steps = [
-  { n: '01', title: 'Share your Figma file' },
-  { n: '02', title: 'Get the report' },
-  { n: '03', title: 'Talk it through' },
-  { n: '04', title: 'Build, pilot, roll out' },
-];
+const steps = [{ name: 'Share your Figma file' }, { name: 'Get the report' }, { name: 'Talk it through' }, { name: 'Build, pilot, roll out' }];
 ---
 
 <section id="audit" aria-labelledby="start-head" class="container-page flex flex-col gap-12 pb-section">
@@ -37,21 +29,12 @@ const steps = [
         <div class="pa-head">
           <h3 class="pa-h m-0">We audit it for you</h3>
         </div>
-        <Label variant="mono" as="p">How it goes</Label>
-        <ol class="pa-steps">
-          {
-            steps.map((s) => (
-              <li>
-                <span class="pa-n" aria-hidden="true">→</span>
-                <span class="pa-title">{s.title}</span>
-              </li>
-            ))
-          }
-        </ol>
+        <Label variant="caption" as="p">How it goes</Label>
+        <Steps items={steps} layout="list" as="h4" class="pa-steps" />
         <Button href={links.startAudit} class="pa-cta">Get a free audit</Button>
       </div>
       <div class="pa-right">
-        <Label variant="mono" as="p">What you get</Label>
+        <Label variant="caption" as="p">What you get</Label>
         <ReportA />
       </div>
     </div>
@@ -88,12 +71,13 @@ const steps = [
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2xs);
-    margin-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
   }
   .pa-h {
-    font-size: var(--text-h3-card);
-    line-height: 1.2;
+    font-family: var(--font-display);
+    font-size: var(--text-h3);
     font-weight: 400;
+    line-height: var(--text-h3--line-height);
     text-wrap: balance;
   }
   /* the button sits on the report stage's bottom line (Emir 24 Nov) */
@@ -101,30 +85,8 @@ const steps = [
     align-self: flex-start;
     margin-top: auto;
   }
-  /* no rules between the steps (Goran, 23 Nov: too many lines) — spacing alone separates them */
-  .pa-steps {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-    margin: 0;
-    padding: var(--spacing-2xs) 0 0;
-    list-style: none;
-  }
-  .pa-steps li {
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
-    align-items: baseline;
-    gap: var(--spacing-xs);
-  }
-  .pa-n {
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    color: var(--color-ink-2);
-  }
-  .pa-title {
-    font-size: var(--text-cta);
-    line-height: 1.3;
-    color: var(--color-ink);
+  .pa-left :global(.pa-steps) {
+    margin-bottom: var(--spacing-lg);
   }
   /* the action comes last, after the process */
   @media (max-width: 767px) {

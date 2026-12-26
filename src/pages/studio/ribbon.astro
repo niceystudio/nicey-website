@@ -1,0 +1,98 @@
+---
+/**
+ * Ribbon: strips of glass across the sky at the 45° of the logo, pink on the lower edge. Drag one to slide it across.
+ * The engine is src/lib/ribbon-field.ts, the page around it src/components/studio/Tool.astro.
+ *
+ * Unlisted: not in the nav, noindex. A studio tool, like /studio/light.
+ */
+import Tool from '../../components/studio/Tool.astro';
+---
+
+<Tool
+  name="Ribbon"
+  intro="Drag a strip to slide it across."
+  alt="Preview: diagonal strips of glass with pink edges on a pale sky"
+  description="Studio tool: shape, animate and export the Nicey ribbon."
+>
+  <button slot="actions" type="button" id="figma">Figma frame</button>
+
+  <fieldset>
+    <legend>Strips</legend>
+    <label>How many <output></output><input type="range" name="count" min="1" max="4" step="1" /></label>
+    <label>Width <output></output><input type="range" name="width" min="0.3" max="3" step="0.05" /></label>
+    <label>Distance <output></output><input type="range" name="gap" min="0.4" max="2" step="0.05" /></label>
+    <label>Pink edge <output></output><input type="range" name="pink" min="0" max="1.5" step="0.05" /></label>
+    <label>Blur of the ones behind <output></output><input type="range" name="blur" min="0" max="4" step="0.1" /></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Movement</legend>
+    <label>Slide <output></output><input type="range" name="travel" min="0" max="2" step="0.05" /></label>
+    <label>Speed <output></output><input type="range" name="speed" min="0.25" max="3" step="0.05" /></label>
+  </fieldset>
+</Tool>
+
+<script>
+  import { MAX_RIBBONS, RIBBON, across, createRibbon, stripAt, type Ribbon, type RibbonParams } from '../../lib/ribbon-field';
+  import { MARKS, limit, openStudio, type Marks } from '../../lib/studio';
+
+  let ribbon: Ribbon | undefined;
+  const FAR = 1500;
+  const tool = openStudio<RibbonParams & Marks>({
+    name: 'ribbon',
+    defaults: { ...RIBBON, ...MARKS },
+    clean(raw, p) {
+      if (Array.isArray(raw.slide)) p.slide = raw.slide.slice(0, MAX_RIBBONS).map((v) => limit(v, -FAR, FAR, 0));
+    },
+    draw(ctx, p) {
+      ribbon ??= createRibbon();
+      ribbon.render(p, ctx.canvas.width, ctx.canvas.height);
+      ctx.drawImage(ribbon.canvas, 0, 0);
+    },
+    props: () => ({ moving: true }),
+  });
+  const { p, canvas } = tool;
+
+  document.getElementById('figma')!.onclick = () => {
+    tool.change(() => Object.assign(p, { ...RIBBON, slide: [], loop: p.loop, speed: p.speed }));
+    tool.play(false);
+    tool.say('This is the Figma frame. Press Play to set it moving.');
+  };
+
+  let drag: { strip: number; d: number; from: number } | null = null;
+  const place = (e: PointerEvent) => {
+    const at = tool.point(e);
+    return across(at.x * p.w, at.y * p.h, p.w, p.h);
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button || tool.busy() || drag) return;
+    const d = place(e);
+    const strip = stripAt(p, d, 30);
+    if (strip < 0) return;
+    tool.begin();
+    drag = { strip, d, from: p.slide[strip] ?? 0 };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const d = place(e);
+    if (!drag) {
+      canvas.classList.toggle('on-logo', stripAt(p, d, 30) >= 0);
+      return;
+    }
+    const slide = Array.from({ length: Math.max(p.slide.length, drag.strip + 1) }, (_, i) => p.slide[i] ?? 0);
+    slide[drag.strip] = Math.round(limit(drag.from + d - drag.d, -FAR, FAR, 0));
+    p.slide = slide;
+    tool.update();
+  });
+  for (const end of ['pointerup', 'pointercancel'] as const)
+    canvas.addEventListener(end, () => {
+      drag = null;
+      canvas.classList.remove('dragging');
+    });
+</script>
+<style is:global>
+  #tool:has(input[name='pink']) .stage canvas:not(.on-logo, .dragging) {
+    cursor: default;
+  }
+</style>

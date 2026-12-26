@@ -24,7 +24,7 @@ const NOTE_AFTER = 'The config is generated from Figma now. Nobody writes an ali
     </span>
     <p class="af-figure" aria-hidden="true"><span data-count>{ALIASES}</span></p>
     <p class="sr-only" aria-live="polite" data-live>{ALIASES} hand-written token aliases</p>
-    <h3 class="m-0 mt-5 text-title">hand-written token aliases</h3>
+    <h3 class="m-0 mt-5 text-h3">hand-written token aliases</h3>
     <p class="af-note m-0 mt-3 max-w-[40ch] text-pretty text-ink-2" data-note data-before={NOTE_BEFORE} data-after={NOTE_AFTER}>
       {NOTE_BEFORE}
     </p>
@@ -88,7 +88,7 @@ const NOTE_AFTER = 'The config is generated from Figma now. Nobody writes an ali
   .af-seg button {
     position: relative; min-height: var(--hit-min); padding: 0 16px; border: 0;
     border-radius: var(--radius-pill); background: transparent; color: var(--color-ink-2);
-    font-size: var(--text-label); font-weight: 500; cursor: pointer;
+    font-size: var(--text-body-sm); font-weight: 500; cursor: pointer;
   }
   .af-seg button::before { content: ''; position: absolute; inset: -3px 0; }
   .af-seg button[aria-pressed='true'] { background: var(--color-ink); color: var(--color-on-ink); }
@@ -115,7 +115,7 @@ const NOTE_AFTER = 'The config is generated from Figma now. Nobody writes an ali
     position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px;
     padding: clamp(var(--spacing-sm), 3cqi, var(--spacing-md)); overflow: hidden;
     border-radius: 8px; background: var(--color-accent); color: var(--color-on-ink);
-    font-family: var(--font-mono); font-size: var(--text-code);
+    font-family: var(--font-sans); font-size: var(--text-code);
     opacity: 0; transform: scaleY(0); transform-origin: top; pointer-events: none;
   }
   .af-gen-bar {
@@ -149,7 +149,7 @@ const NOTE_AFTER = 'The config is generated from Figma now. Nobody writes an ali
   }
   .af-scan.is-on { opacity: 1; }
   .af-ticker {
-    margin: 0; min-height: 1.6em; font-family: var(--font-mono); font-size: var(--text-code);
+    margin: 0; min-height: 1.6em; font-family: var(--font-sans); font-size: var(--text-code);
     color: var(--color-ink-2); overflow-wrap: anywhere;
   }
   /* small field: names only, the three fields are in the header line */

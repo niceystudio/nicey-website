@@ -1,0 +1,66 @@
+---
+/**
+ * What is in, and what is not. Short lines, one idea each.
+ *
+ *   items    the lines, as text
+ *   kind     in (a tick) · out (a cross, quieter text). Name the list above it with a <Label>, for example
+ *            "Included" and "Not included": the marks alone are not read out
+ *   size     md · sm inside cards
+ */
+interface Props {
+  items: string[];
+  kind?: 'in' | 'out';
+  size?: 'md' | 'sm';
+  class?: string;
+}
+const { items, kind = 'in', size = 'md', class: cls } = Astro.props;
+---
+
+<ul class:list={['list', `list--${kind}`, `list--${size}`, cls]} role="list">
+  {
+    items.map((t) => (
+      <li>
+        <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d={kind === 'in' ? 'M4 10.5 8.2 14.5 16 6' : 'M6 6l8 8M14 6l-8 8'} />
+        </svg>
+        <span>{t}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-ink);
+  }
+  .list--sm {
+    gap: var(--spacing-2xs);
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+  }
+  .list--out {
+    color: var(--color-ink-2);
+  }
+  .list li {
+    display: flex;
+    gap: var(--spacing-xs);
+    text-wrap: pretty;
+  }
+  /* the mark is centred on the first line, whatever the text size */
+  .list svg {
+    flex: none;
+    height: 1lh;
+    color: var(--color-accent);
+  }
+  .list--out svg {
+    color: var(--color-muted);
+  }
+</style>
