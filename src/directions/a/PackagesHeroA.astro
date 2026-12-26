@@ -85,6 +85,7 @@ const weeks = {
     padding-top: var(--spacing-3xs);
     border-top: 1px solid var(--color-line);
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
     line-height: var(--text-body-sm--line-height);
     color: var(--color-ink-2);
   }
@@ -142,12 +143,15 @@ const weeks = {
     clip-path: inset(0 0 2px 0);
   }
   .pt-name {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-size: var(--text-h4);
-    line-height: 1.2;
+    letter-spacing: var(--text-h4--letter-spacing);
+    font-weight: 500;
+    line-height: var(--text-h4--line-height);
   }
   .pt-cost {
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
     line-height: var(--text-body-sm--line-height);
   }
   /* the sprint is tall enough on narrow screens to say what it is */
@@ -160,6 +164,7 @@ const weeks = {
   .pt-end {
     margin-top: auto;
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
   }
   .pt-free-audit {
     --bar: var(--color-pink);
@@ -205,6 +210,7 @@ const weeks = {
     }
     .pt-name {
       font-size: var(--text-body);
+      letter-spacing: var(--text-body--letter-spacing);
     }
   }
 
@@ -362,6 +368,8 @@ const weeks = {
     }
     .pt-ai-ready-sprint .pt-name {
       font-size: var(--text-h3);
+      line-height: var(--text-h3--line-height);
+      letter-spacing: var(--text-h3--letter-spacing);
     }
     .pt-end {
       position: absolute;

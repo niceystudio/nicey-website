@@ -37,7 +37,7 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     <a href={home === '/' ? links.home : home} class="hit head-logo"><Logo name tone={overlay === 'pale' ? 'color' : overlay ? 'white' : 'auto'} size={32} label="Nicey, home" /></a>
     <!-- desktop: everything on one row -->
     <!-- desktop: links in the middle, Free audit + theme on the right (Emir, 12 Nov) -->
-    <div class="head-row head-links text-body-sm">
+    <div class="head-row head-links text-body">
       {
         nav.map((item) => (
           <a href={item.href} class="head-link" aria-current={current(item.href)}>
@@ -156,7 +156,9 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     min-height: 40px;
     padding: 0 var(--spacing-xs);
     color: var(--color-ink-2);
-    font-size: var(--text-body-sm);
+    font-size: var(--text-body);
+    letter-spacing: var(--text-body--letter-spacing);
+    font-weight: 500;
     white-space: nowrap;
     text-decoration: none;
     transition: color 160ms var(--ease-out), transform 160ms var(--ease-out);
@@ -268,7 +270,9 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     align-items: baseline;
     gap: var(--spacing-xs);
     padding-block: var(--spacing-sm);
-    font-size: 22px;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
     font-family: var(--font-display);
   }
 </style>

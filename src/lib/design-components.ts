@@ -33,9 +33,9 @@ export const components: Component[] = [
   {
     name: 'Label',
     file: 'src/components/ui/Label.astro',
-    what: 'Small text that names things, in sentence case.',
-    api: ["variant: 'caption' | 'meta' (one step smaller)", "as: 'span' | 'p' | 'h2' | 'h3' | 'div'"],
-    classes: ['caption', 'caption-sm'],
+    what: 'Small text that names things. Write it in sentence case; caption is mono and CSS sets it in capitals.',
+    api: ["variant: 'caption' (mono, above a heading) | 'meta' (text face, meta lines)", "as: 'span' | 'p' | 'h2' | 'h3' | 'div'"],
+    classes: ['label', 'caption-sm'],
   },
   {
     name: 'SectionHead',

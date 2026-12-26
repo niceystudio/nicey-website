@@ -152,6 +152,7 @@ const tabList = [
   .qw-mono {
     font-family: var(--font-sans);
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
   }
   /* label and sentence share one baseline, the sentence wraps under itself (case study only) */
   .qw-cap {
@@ -160,7 +161,8 @@ const tabList = [
     gap: var(--spacing-xs);
     margin-top: var(--spacing-sm);
     font-size: var(--text-body-sm);
-    line-height: 1.5;
+    letter-spacing: var(--text-body-sm--letter-spacing);
+    line-height: var(--text-body-sm--line-height);
     color: var(--color-ink-2);
   }
   .qw-stage--bare {
@@ -222,6 +224,7 @@ const tabList = [
     background: #e9eef5;
     color: #1f2a3d;
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
     outline: 2px solid transparent;
     outline-offset: 3px;
   }

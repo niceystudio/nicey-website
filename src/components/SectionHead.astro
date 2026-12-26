@@ -11,6 +11,6 @@ const { id, caption, class: className, headingClass } = Astro.props;
 ---
 
 <div class:list={['flex flex-col gap-3.5', className]}>
-  {caption && <span class="caption text-ink-2">{caption}</span>}
+  {caption && <span class="label text-ink-2">{caption}</span>}
   <h2 id={id} class:list={['m-0 text-h2', headingClass]}><slot /></h2>
 </div>

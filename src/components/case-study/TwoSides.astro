@@ -14,7 +14,7 @@ const rules = [
 
 <div class="ts" data-ts>
   <div class="ts-side">
-    <span class="caption text-ink-2">Admin · sets up the move</span>
+    <span class="label text-ink-2">Admin · sets up the move</span>
     <div class="ts-panel">
       <span class="ts-t">Transition configuration</span>
       <span class="ts-move"><b>In progress</b> → <b>Completed</b></span>
@@ -34,7 +34,7 @@ const rules = [
   </div>
   <div class="ts-link" aria-hidden="true"><span>same move</span></div>
   <div class="ts-side">
-    <span class="caption text-ink-2">Lab user · moves a test</span>
+    <span class="label text-ink-2">Lab user · moves a test</span>
     <div class="ts-modal" data-ts-modal aria-live="polite">
       <span class="ts-t">Complete required actions</span>
       <span class="ts-move"><b>In progress</b> → <b>Completed</b></span>
@@ -228,7 +228,8 @@ const rules = [
     gap: 12px;
     margin: 14px 0 0;
     font-size: var(--text-body-sm);
-    line-height: 1.5;
+    letter-spacing: var(--text-body-sm--letter-spacing);
+    line-height: var(--text-body-sm--line-height);
     color: var(--color-ink-2);
   }
   .ts-cap-k {

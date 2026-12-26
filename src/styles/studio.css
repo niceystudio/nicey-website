@@ -10,7 +10,7 @@
   --edge: clamp(16px, 3vw, 40px);
 }
 .studio header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 20px var(--edge); }
-.studio h1 { margin: 0; font: 400 28px/1.1 'Stack Sans Headline', var(--font-sans); }
+.studio h1 { margin: 0; font: 500 32px/1.25 var(--font-display); letter-spacing: -0.01em; }
 .studio header p { margin: 0; color: var(--quiet); }
 
 /* the art runs edge to edge; tall formats stop at the height of the window */

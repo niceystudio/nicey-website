@@ -54,14 +54,17 @@ const { head, rows, caption, class: cls } = Astro.props;
     width: 100%;
     border-collapse: collapse;
     font-size: var(--text-body);
+    letter-spacing: var(--text-body--letter-spacing);
     line-height: var(--text-body--line-height);
     color: var(--color-ink-2);
   }
   caption {
     padding-bottom: var(--spacing-sm);
     text-align: left;
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-size: var(--text-h4);
+    letter-spacing: var(--text-h4--letter-spacing);
+    font-weight: 500;
     line-height: var(--text-h4--line-height);
     color: var(--color-ink);
   }
@@ -80,20 +83,22 @@ const { head, rows, caption, class: cls } = Astro.props;
   thead > tr > * {
     padding-block: 0 var(--spacing-xs);
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
     line-height: var(--text-body-sm--line-height);
     color: var(--color-muted);
     border-color: var(--color-line-strong);
   }
   tbody th {
-    font-weight: 550;
+    font-weight: 500;
     color: var(--color-ink);
   }
   tbody tr:last-child > * {
     border-bottom: 0;
   }
   .tbl :global(code) {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     font-size: 0.88em;
+    letter-spacing: 0;
     color: var(--color-ink);
     overflow-wrap: anywhere;
   }
@@ -130,6 +135,7 @@ const { head, rows, caption, class: cls } = Astro.props;
     .tbl .tbl-k {
       display: block;
       font-size: var(--text-caption);
+      letter-spacing: var(--text-caption--letter-spacing);
       line-height: var(--text-caption--line-height);
       color: var(--color-muted);
     }
@@ -162,6 +168,7 @@ const { head, rows, caption, class: cls } = Astro.props;
     .tbl--wide .tbl-k {
       display: block;
       font-size: var(--text-caption);
+      letter-spacing: var(--text-caption--letter-spacing);
       line-height: var(--text-caption--line-height);
       color: var(--color-muted);
     }

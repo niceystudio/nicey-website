@@ -37,7 +37,7 @@ const NOTE_AFTER = 'In V2 every variable carries its web code name, so designers
 
 <div class="nf" data-names data-pairs={JSON.stringify(pairs)}>
   <div class="nf-copy">
-    <span class="caption flex items-center gap-2 text-ink-2">
+    <span class="label flex items-center gap-2 text-ink-2">
       <i aria-hidden="true" class="block size-[7px] rounded-full bg-accent"></i>QBench · Variables
     </span>
     <p class="nf-figure" aria-hidden="true">
@@ -93,9 +93,9 @@ const NOTE_AFTER = 'In V2 every variable carries its web code name, so designers
   }
   .nf-figure {
     margin: var(--spacing-lg) 0 0 -0.04em;
-    font-size: min(clamp(72px, 8vw, 128px), 30cqi);
-    line-height: 0.9;
-    letter-spacing: -0.05em;
+    font-size: min(var(--text-display), 30cqi);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -103,7 +103,7 @@ const NOTE_AFTER = 'In V2 every variable carries its web code name, so designers
   .nf-of {
     color: var(--color-muted);
     font-size: 0.42em;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
     .nf-note {
@@ -125,7 +125,7 @@ const NOTE_AFTER = 'In V2 every variable carries its web code name, so designers
     border-radius: var(--radius-pill);
     background: transparent;
     color: var(--color-ink-2);
-    font-size: var(--text-body-sm);
+    font-size: var(--text-body-sm); letter-spacing: var(--text-body-sm--letter-spacing);
     font-weight: 500;
     cursor: pointer;
   }
@@ -203,7 +203,7 @@ const NOTE_AFTER = 'In V2 every variable carries its web code name, so designers
     margin: 0;
     min-height: 1.6em;
     font-family: var(--font-sans);
-    font-size: var(--text-code);
+    font-size: var(--text-code); letter-spacing: var(--text-code--letter-spacing);
     color: var(--color-ink-2);
     overflow-wrap: anywhere;
   }

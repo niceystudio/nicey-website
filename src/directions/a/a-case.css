@@ -3,7 +3,7 @@
  */
 .dir-a .cs-num-fig {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 500;
 }
 
 /* ---------- hero, pass 1 (Emir 19 Nov, test) ---------- */
@@ -13,8 +13,9 @@
 }
 /* 5 · the statement steps down so the name block is the one main element */
 .dir-a .cs-hero .text-h2 {
-  font-size: clamp(24px, 2.6vw, 36px);
-  line-height: 1.12;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  letter-spacing: var(--text-h3--letter-spacing);
 }
 /* 4 · copy and window end on the same bottom line */
 @media (min-width: 1100px) {
@@ -47,8 +48,8 @@
 /* figures */
 .dir-a [data-chapters] .ch-fig {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-weight: 500;
+  letter-spacing: var(--text-display--letter-spacing);
 }
 /* meters: a segmented track like pixels, a solid accent fill */
 .dir-a [data-chapters] .ch-meter {
@@ -73,8 +74,8 @@
 }
 .dir-a [data-chapters] .ch-fig-sm {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-weight: 500;
+  letter-spacing: var(--text-display--letter-spacing);
 }
 
 /* ---------- The agentic layer: folded into AgenticCompare.astro (24 Nov) ---------- */
@@ -96,11 +97,12 @@
  * Now A's language: square chips and model box, square end markers, the figure in the headline face. */
 .dir-a [data-sf] .sf-figure {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-weight: 500;
+  letter-spacing: var(--text-display--letter-spacing);
 }
 .dir-a [data-sf] .sf-of {
   margin-left: 0.15em;
+  letter-spacing: 0;
   font-family: var(--font-sans);
 }
 
@@ -110,8 +112,8 @@
  * 13. Status See it work: the new screen fades in over the old one (no see-through mid-swap). */
 .dir-a .cs-next-name {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-weight: 500;
+  letter-spacing: var(--text-display--letter-spacing);
 }
 .dir-a .cs-next-arrow,
 .dir-a .ch.is-seen .ch-run > li,
@@ -155,6 +157,8 @@
 }
 .dir-a .cs-hero .text-display {
   font-size: min(var(--text-display), calc(100cqi / (var(--name-len, 6) * 0.56)));
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
 }
 .dir-a [data-eh] .eh-card {
   border-color: var(--color-ink);
@@ -174,6 +178,7 @@
 .dir-a [data-chapters] .ch-rows-code {
   font-family: var(--font-sans);
   font-size: var(--text-body-sm);
+  letter-spacing: var(--text-body-sm--letter-spacing);
 }
 
 /* ---------- Everbreed · What we built in A (Emir, 20 Nov) ----------
@@ -190,6 +195,7 @@
   top: 104px;
 }
 .dir-a[data-rail-a] .ch-rail h2 {
-  font-size: clamp(30px, 2.8vw, 40px);
-  line-height: 1.1;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  letter-spacing: var(--text-h3--letter-spacing);
 }

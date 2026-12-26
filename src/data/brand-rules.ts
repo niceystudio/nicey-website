@@ -3,10 +3,11 @@ export const RULES: { title: string; items: string[] }[] = [
   {
     title: 'Type',
     items: [
-      'Headlines in Stack Sans Headline Regular, sentence case, tracking 0. Never bold, never all capitals.',
-      'Text in Hanken Grotesk. Slightly lighter for the sentence under a headline, Regular for the rest, Medium for buttons. Never in headlines.',
-      'PT Serif italic for one word, once per page at most. It is the brand line’s voice, not a decoration.',
-      'Mono only inside the terminal and windows that show raw code. Token names, file names, labels and numbers in text use the text font.',
+      'Headlines in Inter Display Medium, sentence case, tracking -1% to -3% from the token. Never bold, never all capitals.',
+      'Text in Inter: Regular, and Medium for buttons, navigation and small headings (h4). Two weights on the whole site, 400 and 500.',
+      'Happy Times, the serif, for a pull quote in an article, or one word in a headline. Once per view at most.',
+      'IBM Plex Mono for the small label above a heading (in capitals, set by CSS), step numbers, token and file names, and code. Never for sentences.',
+      'Sizes are fixed px and change at two widths: 1079px and below, 809px and below. Interface text (16, 14, 12) is the same on every screen. No clamp() for text.',
       'A small label above a heading only when it adds something the heading does not say.',
     ],
   },

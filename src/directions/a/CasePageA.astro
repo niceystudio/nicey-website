@@ -98,7 +98,7 @@ const team = [
           <dl class="cp-facts m-0">
             {c.facts.filter((f) => f.term !== 'Result').map((f) => (
               <div>
-                <dt class="caption text-ink-2">{f.term}</dt>
+                <dt class="label text-ink-2">{f.term}</dt>
                 <dd class="m-0">{f.detail}</dd>
               </div>
             ))}
@@ -192,6 +192,7 @@ const team = [
   .cp-team-col p {
     max-width: 60ch;
     font-size: var(--text-body-lg);
+    letter-spacing: var(--text-body-lg--letter-spacing);
     line-height: var(--text-body-lg--line-height);
     color: var(--color-ink-2);
     text-wrap: pretty;

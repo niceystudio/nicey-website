@@ -108,25 +108,28 @@ const figs = JSON.stringify({ before, after });
   .nd-figure {
     margin: var(--spacing-xs) 0 0;
     font-family: var(--font-display);
-    font-size: clamp(64px, 7vw, 112px);
-    line-height: 0.9;
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .nd-of {
     font-size: 0.42em;
+    letter-spacing: 0;
     color: var(--color-muted);
   }
   .nd-title {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 22px;
-    line-height: 1.15;
+    font-weight: 500;
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+    letter-spacing: var(--text-h4--letter-spacing);
   }
   .nd-note {
     max-width: 40ch;
     font-size: var(--text-body-sm);
-    line-height: 1.5;
+    letter-spacing: var(--text-body-sm--letter-spacing);
+    line-height: var(--text-body-sm--line-height);
     color: var(--color-ink-2);
     text-wrap: pretty;
   }
@@ -144,6 +147,7 @@ const figs = JSON.stringify({ before, after });
     border-bottom: 1px solid var(--color-line);
     font-family: var(--font-sans);
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
     color: var(--color-ink);
   }
   .nd-tabs {
@@ -160,6 +164,7 @@ const figs = JSON.stringify({ before, after });
     color: var(--color-ink-2);
     font-family: var(--font-sans);
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
     cursor: pointer;
     transition: transform 160ms var(--ease-out);
   }
@@ -176,6 +181,7 @@ const figs = JSON.stringify({ before, after });
     padding: var(--spacing-lg) var(--spacing-md);
     font-family: var(--font-mono);
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
     line-height: 2;
     white-space: pre;
     overflow-x: auto;
@@ -231,7 +237,8 @@ const figs = JSON.stringify({ before, after });
     .nd-body {
       padding: var(--spacing-md) var(--spacing-sm);
       font-size: var(--text-caption);
-      line-height: 1.8;
+      letter-spacing: var(--text-caption--letter-spacing);
+      line-height: var(--text-caption--line-height);
     }
     .nd-body :global(.nd-val) {
       display: block;

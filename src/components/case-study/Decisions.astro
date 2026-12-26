@@ -36,7 +36,7 @@ const { heading, head, items } = Astro.props;
             tabindex={i === 0 ? 0 : -1}
             data-dc-pick={i}
           >
-            <span class="text-caption text-ink-2">{String(i + 1).padStart(2, '0')}</span>
+            <span class="label text-ink-2">{String(i + 1).padStart(2, '0')}</span>
             <span class="text-body">{it.title}</span>
             <i class="dc-prog" aria-hidden="true" />
           </button>
@@ -162,11 +162,11 @@ const { heading, head, items } = Astro.props;
             </div>
             <div class="dc-copy">
               <p class="dc-p-text m-0">
-                <span class="caption text-ink-2">Problem</span>
+                <span class="label text-ink-2">Problem</span>
                 <span class="text-body-lg text-pretty">{it.problem}</span>
               </p>
               <p class="dc-s-text m-0">
-                <span class="caption text-ink-2">Solved</span>
+                <span class="label text-ink-2">Solved</span>
                 <span class="text-body-lg text-pretty">{it.solved}</span>
               </p>
             </div>
@@ -294,6 +294,7 @@ const { heading, head, items } = Astro.props;
     color: var(--color-ink-2);
     font: inherit;
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
     cursor: pointer;
     transition: transform 160ms var(--ease-out);
   }

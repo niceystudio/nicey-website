@@ -63,14 +63,16 @@ const { together, changed } = Astro.props;
   }
   .tg-title {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(28px, 2.6vw, 40px);
-    line-height: 1.05;
+    font-weight: 500;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
   }
   .tg-text {
     max-width: 48ch;
     font-size: var(--text-body-lg);
-    line-height: 1.5;
+    letter-spacing: var(--text-body-lg--letter-spacing);
+    line-height: var(--text-body-lg--line-height);
     text-wrap: pretty;
   }
   /* the same card on both sides: a mono label, then the text that is still to collect */
@@ -88,17 +90,20 @@ const { together, changed } = Astro.props;
     align-items: center;
     gap: var(--spacing-2xs);
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
     color: var(--color-ink-2);
   }
   .tg-k span {
     font-family: var(--font-display);
     font-size: var(--text-body-lg);
+    letter-spacing: var(--text-body-lg--letter-spacing);
     line-height: 1;
     color: var(--color-accent);
   }
   .tg-card-text {
     font-size: var(--text-body);
-    line-height: 1.5;
+    letter-spacing: var(--text-body--letter-spacing);
+    line-height: var(--text-body--line-height);
     color: var(--color-ink-2);
   }
   @media (max-width: 860px) {

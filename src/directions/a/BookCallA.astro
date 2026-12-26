@@ -81,12 +81,15 @@ const { tint = 'blue' } = Astro.props;
     gap: var(--spacing-3xs);
   }
   .bc-name {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-size: var(--text-h4);
+    letter-spacing: var(--text-h4--letter-spacing);
+    font-weight: 500;
     line-height: var(--text-h4--line-height);
   }
   .bc-role {
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
   }
   .bc-text {
     display: flex;
