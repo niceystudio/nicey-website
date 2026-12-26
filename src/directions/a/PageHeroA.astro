@@ -11,6 +11,7 @@
  *   image    a screen that stands on the lower edge; without it the light just ends.
  *            Cropped to 16 / 9; give it a `ratio` when it is lower than that and has to show whole
  *   slot "screen"   takes the place of the plain image, when the screen does something (still pass image)
+ *   over     the light ends a little below the top of the screen, which lies over that edge with a shadow (homepage)
  *   slot     the actions, one or two <Button>s (on-band, on-band-outline)
  *
  * The light is Goran's setting from /studio/light (SITE_LIGHT), the same on every page. Its bright folds pass behind
@@ -27,21 +28,31 @@ interface Props {
   lede: string;
   tint?: Tint;
   image?: { src: string; alt: string; width: number; height: number; ratio?: string };
+  over?: boolean;
 }
-const { label, title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
+const { label, title, size = 'h1', lede, tint = 'blue', image, over = false } = Astro.props;
 ---
 
-<section class:list={['ha', !image && 'ha--plain']} style={`--shade:${RAMPS[tint][2]}`}>
-  <Light tint={tint} {...SITE_LIGHT} />
-  <div class="container-page ha-in">
-    {label && <p class="ha-label caption m-0 light-shade">{label}</p>}
-    <h1 class:list={['ha-title light-shade m-0 text-balance whitespace-pre-line', size === 'display' ? 'text-display max-w-[14ch]' : 'text-h1 max-w-[18ch]']}>{title}</h1>
-    <div class="ha-aside light-shade">
-      <p class="ha-lede m-0">{lede}</p>
-      {Astro.slots.has('default') && <div class="ha-ctas"><slot /></div>}
+<section class:list={['ha', !image && 'ha--plain', over && 'ha--over']} style={`--shade:${RAMPS[tint][2]}`}>
+  <div class="ha-band">
+    <Light tint={tint} {...SITE_LIGHT} />
+    <div class="container-page ha-in">
+      {label && <p class="ha-label caption m-0 light-shade">{label}</p>}
+      <h1 class:list={['ha-title light-shade m-0 text-balance whitespace-pre-line', size === 'display' ? 'text-display max-w-[14ch]' : 'text-h1 max-w-[18ch]']}>{title}</h1>
+      <div class="ha-aside light-shade">
+        <p class="ha-lede m-0">{lede}</p>
+        {Astro.slots.has('default') && <div class="ha-ctas"><slot /></div>}
+      </div>
+      {!over && <slot name="screen">{image && <Media ratio="16 / 9" {...image} eager class="ha-shot" />}</slot>}
     </div>
-    <slot name="screen">{image && <Media ratio="16 / 9" {...image} eager class="ha-shot" />}</slot>
   </div>
+  {
+    over && (
+      <div class="container-page ha-screen">
+        <slot name="screen">{image && <Media ratio="16 / 9" {...image} eager class="ha-shot" />}</slot>
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -49,13 +60,16 @@ const { label, title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
   .ha {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
     margin-bottom: var(--hero-gap, var(--spacing-3xl));
+  }
+  .ha-band {
+    position: relative;
+    overflow: hidden;
     padding-top: calc(80px + var(--spacing-3xl));
     color: var(--color-on-band);
   }
   /* the navigation lies on the light too */
-  .ha::before {
+  .ha-band::before {
     content: '';
     position: absolute;
     z-index: 1;
@@ -93,7 +107,7 @@ const { label, title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
   .ha-label {
     margin-bottom: calc(-1 * var(--spacing-xs));
   }
-  .ha--plain {
+  .ha--plain .ha-band {
     padding-bottom: var(--spacing-3xl);
   }
   .ha-ctas {
@@ -117,14 +131,34 @@ const { label, title, size = 'h1', lede, tint = 'blue', image } = Astro.props;
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
+  /* over: --over is how far the light goes on behind the screen. Sideways it still clips: on a phone the screen runs off */
+  .ha--over {
+    --over: clamp(100px, 12vw, 160px);
+    overflow-x: clip;
+  }
+  .ha--over .ha-band {
+    padding-bottom: calc(var(--spacing-2xl) + var(--over));
+  }
+  .ha-screen {
+    position: relative;
+    z-index: 1;
+    margin-top: calc(-1 * var(--over));
+  }
+  .ha--over :global(.ha-shot) {
+    margin-top: 0;
+  }
+  .ha--over :global(.ha-shot .media-box) {
+    border-radius: var(--radius-code);
+    box-shadow: var(--shadow-window);
+  }
   @media (max-width: 1023px) {
-    .ha {
+    .ha-band {
       padding-top: calc(80px + var(--spacing-xl));
     }
   }
   /* on a phone the screen keeps a readable size and runs off the right edge */
   @media (max-width: 639px) {
-    .ha {
+    .ha-band {
       padding-top: calc(80px + var(--spacing-lg));
     }
     .ha :global(.ha-shot) {

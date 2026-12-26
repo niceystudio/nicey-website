@@ -73,19 +73,22 @@ const place = ([x, y, w, h, r = 0]: number[]) =>
   .is {
     position: relative;
     container-type: inline-size;
-    margin-top: var(--spacing-lg);
   }
   .is-stage {
     position: relative;
     container-type: inline-size;
   }
+  /* the shadow lifts it off the light and the page it lies on */
   .is-stage :global(.media-box) {
+    box-shadow: var(--shadow-window);
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
   .is-layer {
     position: absolute;
     inset: 0;
+    /* the light around a part ends where the screen ends */
+    overflow: clip;
     pointer-events: none;
   }
   .is-layer svg {
@@ -164,8 +167,7 @@ const place = ([x, y, w, h, r = 0]: number[]) =>
   /* narrow: it stands under the screen as one block with it */
   .is :global(.is-win) {
     position: relative;
-    border-radius: 0;
-    box-shadow: none;
+    border-radius: 0 0 var(--radius-code) var(--radius-code);
   }
   .is :global(.term-src) {
     display: none;
@@ -235,6 +237,10 @@ const place = ([x, y, w, h, r = 0]: number[]) =>
       border-radius: var(--radius-code);
       box-shadow: var(--shadow-window);
       transform: translateX(-50%);
+    }
+    .is-stage :global(.media-box),
+    .is-layer {
+      border-radius: var(--radius-code);
     }
     .is-layer svg {
       display: block;
