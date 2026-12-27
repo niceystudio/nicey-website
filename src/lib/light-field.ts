@@ -1,5 +1,5 @@
 /**
- * The Nicey light: a slow curtain of light, drawn live. Used by /studio/light.
+ * The Nicey light: a slow curtain of light, drawn live. Used by /tools/light.
  *
  * The look comes from two frames in Figma (Branding, 186:13 blue and 186:26 pink). Both are one still image with a
  * colour laid over it and a blurred white circle behind the logo. FOLDS is that image described as five soft folds,
@@ -78,7 +78,7 @@ export const BLUE_FRAME: LightParams = {
   pulls: [],
 };
 
-/** the light as the site uses it, blue or pink: Goran's settings from /studio/light */
+/** the light as the site uses it, blue or pink: Goran's settings from /tools/light */
 export const SITE_LIGHT = { seed: 0, angle: 0, slide: 0, softness: 0.69, waves: 1, glow: 0, grain: 1.7, loop: 20, speed: 2 };
 
 export const PINK_FRAME: LightParams = {

@@ -1,4 +1,4 @@
-/* The tools in /studio share one layout. Each page sets its own room: --ground, --raised, --rule, --quiet, --text, --track. */
+/* The tools in /tools share one layout. Each page sets its own room: --ground, --raised, --rule, --quiet, --text, --track. */
 .studio {
   min-height: 100svh;
   background: var(--ground);
@@ -6,9 +6,9 @@
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.4;
-  padding-bottom: 96px;
   --edge: clamp(16px, 3vw, 40px);
 }
+.studio .shell-main { padding-bottom: 96px; }
 .studio header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 20px var(--edge); }
 .studio h1 { margin: 0; font: 400 28px/1.1 'Stack Sans Headline', var(--font-sans); }
 .studio header p { margin: 0; color: var(--quiet); }
@@ -61,11 +61,10 @@
 .studio input[type='range']::-webkit-slider-thumb { appearance: none; width: 10px; height: 20px; margin-top: -8px; background: var(--text); border: 2px solid var(--ground); box-sizing: content-box; margin-top: -10px; }
 .studio input[type='range']::-moz-range-thumb { width: 10px; height: 20px; background: var(--text); border: 2px solid var(--ground); border-radius: 0; }
 
-@media (max-width: 960px) { .studio form { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px) { .studio form { grid-template-columns: 1fr; } }
+@container (max-width: 960px) { .studio form { grid-template-columns: 1fr 1fr; } }
+@container (max-width: 560px) { .studio form { grid-template-columns: 1fr; } }
 
 /* the tools after Light: a headline of your own, the copied properties, and canvases with their own cursor */
-.studio header a { color: var(--text); text-underline-offset: 3px; }
 .studio .stage canvas.point { cursor: pointer; }
 .studio .stage canvas.across { cursor: ew-resize; }
 .studio .stage canvas.scrolls { touch-action: pan-y; }

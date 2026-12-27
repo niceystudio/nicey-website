@@ -1,70 +1,54 @@
 ---
-/** The 404 page: the number on the brand tiles, which turn near the mouse, edge to edge with the navigation on them, then the way back. */
+/** The 404 page: the brand tiles fill the window and turn near the mouse, with the number and the way back where six of them are missing. */
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Button from './ui/Button.astro';
 import Tiles from './ui/Tiles.astro';
+import { TILES, TILES_FRAME, type Cell } from '../lib/tiles-field';
+
+// two rows of three: the number in the first, the button in the second
+const gap: Cell[] = [0, 1].flatMap((y) => [-1, 0, 1].map((x): Cell => [x, y]));
+// one row of tiles in CSS, the same sum as tilesScale: the tiles cover the window
+const step = TILES.size + TILES.gap;
+const row = `max(${(step / TILES_FRAME.w) * 100}vw, ${(step / TILES_FRAME.h) * 100}svh)`;
 ---
 
 <Base title="Page not found · Nicey" description="This page does not exist." noindex>
   <div class="dir-a">
     <Header variant="case" home="/" overlay="pale" />
     <main id="main" tabindex="-1" class="nf">
-      <div class="nf-panel" aria-hidden="true">
-        <Tiles mode="mouse" />
-        <span class="text-display nf-code">404</span>
-      </div>
-      <div class="container-page nf-copy">
-        <h1 class="m-0 text-h1">This page drifted.</h1>
-        <div class="nf-side">
-          <p class="m-0 text-lead text-pretty text-ink-2">
-            It was here in Figma, it's not in the code, and nobody can tell if it was renamed or deleted. We know the
-            feeling. It's most of our work.
-          </p>
-          <div class="flex flex-wrap gap-2.5">
-            <Button href="/">Back to the homepage</Button>
-            <Button href="/#audit" variant="secondary">Get a free audit</Button>
-          </div>
-        </div>
-      </div>
+      <Tiles mode="mouse" removed={gap} />
+      <h1 class="m-0 text-display nf-code">404<span class="sr-only">, page not found</span></h1>
+      <div class="nf-back" style={`--row:${row}`}><Button href="/">Back to the homepage</Button></div>
     </main>
   </div>
 </Base>
 
 <style>
   .nf {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-3xl);
-    padding-bottom: var(--spacing-section);
-  }
-  .nf-panel {
     position: relative;
     isolation: isolate;
     display: grid;
     place-items: center;
-    height: clamp(400px, 60svh, 640px);
+    height: 100svh;
     overflow: hidden;
+    outline: none;
   }
   .nf-code {
     position: relative;
     z-index: 1;
     color: var(--color-navy);
   }
-  .nf-copy {
-    display: grid;
-    width: 100%;
-    gap: var(--spacing-md) var(--spacing-xl);
-  }
-  .nf-side {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-lg);
-  }
-  @media (min-width: 900px) {
-    .nf-copy {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
+  /* the middle of the row below the number. The tiles are pale in both themes, so the button stays navy */
+  .nf-back {
+    --color-ink: var(--color-navy);
+    --color-on-ink: #ffffff;
+    --color-focus: var(--color-navy);
+    --color-button-ring: rgb(8 27 48 / 0.18);
+    position: absolute;
+    top: calc(50% + var(--row));
+    left: 50%;
+    z-index: 1;
+    transform: translate(-50%, -50%);
   }
 </style>

@@ -1,4 +1,4 @@
-/** One closed loop of any background as an MP4. Used by every tool in /studio that moves. */
+/** One closed loop of any background as an MP4. Used by every tool in /tools that moves. */
 // ---- video: every frame drawn and encoded in turn, so a slow computer takes longer instead of dropping frames ----
 const FPS = 30;
 

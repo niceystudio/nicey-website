@@ -243,7 +243,7 @@ export function discFill(d: number, radius: number): number {
 /* ------------------------------------------------------------------ *
  * The Nicey site field: the look PixelFieldA.astro draws on the site
  * (hero, panels, services, brand page). Lives here so the component
- * and the /studio/field playground render the same picture.
+ * and the /tools/field playground render the same picture.
  * Distances are px in the frame's own units, so a field reads the same
  * at any size.
  * ------------------------------------------------------------------ */
