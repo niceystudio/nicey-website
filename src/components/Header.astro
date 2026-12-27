@@ -122,6 +122,7 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     --color-line-strong: color-mix(in srgb, var(--color-on-band) 32%, transparent);
     --color-surface-hover: color-mix(in srgb, var(--color-on-band) 12%, transparent);
     --color-focus: var(--color-on-band);
+    --color-button-ring: rgb(171 220 255 / 0.45);
   }
   .site-head--pale .head-nav {
     --color-ink: var(--color-navy);
@@ -130,6 +131,7 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     --color-line-strong: color-mix(in srgb, var(--color-navy) 32%, transparent);
     --color-surface-hover: color-mix(in srgb, var(--color-navy) 8%, transparent);
     --color-focus: var(--color-navy);
+    --color-button-ring: rgb(8 27 48 / 0.18);
   }
   .head-nav {
     display: grid;
@@ -201,7 +203,7 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
     width: 44px;
     height: 44px;
     border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-button);
     background: transparent;
     color: var(--color-ink);
     cursor: pointer;

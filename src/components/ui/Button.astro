@@ -3,9 +3,9 @@
  * The button. Every call to action on the site renders through here, so its look lives in one place:
  * the `.pill` rules in src/styles/global.css.
  *
- *   variant  primary (solid ink, one per view) · secondary (outline, beside a primary) · quiet (underlined text, for the
- *            third action or inside cards) · on-band (white) and on-band-outline, on navy and on dark light
- *   size     sm 44px (header, cards) · lg 52px (page actions)
+ *   variant  primary (solid ink with a ring, one per view) · secondary (a tint, beside a primary) · quiet (underlined text, for the
+ *            third action or inside cards) · on-band (white) and on-band-outline (its tint), on navy and on dark light
+ *   size     sm 40px (header, cards) · lg 44px (page actions)
  *   href     renders a link; without it, a <button>
  *
  * Change the button here or in `.pill` and it changes on every page, on /brand, and in /brand.md.
@@ -27,8 +27,8 @@ const variantClass: Record<Variant, string> = {
   primary: 'pill-ink',
   secondary: 'pill-outline',
   quiet: 'pill-quiet',
-  'on-band': 'bg-on-band text-band',
-  'on-band-outline': 'border border-on-band text-on-band',
+  'on-band': 'pill-band',
+  'on-band-outline': 'pill-outline pill-band-outline',
 };
 const classes = ['pill', variantClass[variant], variant !== 'quiet' && (size === 'lg' ? 'pill-lg' : 'pill-sm'), cls];
 ---
