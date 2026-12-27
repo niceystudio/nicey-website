@@ -22,13 +22,13 @@ export const components: Component[] = [
   {
     name: 'Button',
     file: 'src/components/ui/Button.astro',
-    what: 'Every call to action, in sentence case. Primary is solid ink, one per view. Secondary is an outline beside it. Quiet is underlined text, for a third action or inside cards.',
+    what: 'Every call to action, in sentence case. Fully round. Primary is solid ink with a see-through ring, one per view. Secondary is a tint beside it. Quiet is underlined text, for a third action or inside cards.',
     api: [
       "variant: 'primary' | 'secondary' | 'quiet' | 'on-band' | 'on-band-outline' (default primary)",
-      "size: 'sm' (44px) | 'lg' (52px, default)",
+      "size: 'sm' (40px) | 'lg' (44px, default)",
       'href: renders a link; without it a <button>',
     ],
-    classes: ['pill', 'pill-ink', 'pill-outline', 'pill-quiet', 'pill-sm', 'pill-lg'],
+    classes: ['pill', 'pill-ink', 'pill-outline', 'pill-quiet', 'pill-band', 'pill-band-outline', 'pill-sm', 'pill-lg'],
   },
   {
     name: 'Label',
@@ -108,25 +108,25 @@ export const components: Component[] = [
   {
     name: 'Light',
     file: 'src/components/ui/Light.astro',
-    what: 'The brand light as a moving background. Fills its positioned parent, draws only on screen, holds still under reduced motion. Shape it in /studio/light.',
+    what: 'The brand light as a moving background. Fills its positioned parent, draws only on screen, holds still under reduced motion. Shape it in /tools/light.',
     api: ["tint: 'blue' | 'pink'", "tone: 'dark' (default) for white text | 'light', the white version, for navy text", 'seed, slide, angle, softness, waves, glow, speed, loop: as in the tool', 'at: { x, y } centre of the white glow', 'still: one frame'],
   },
   {
     name: 'Tiles',
     file: 'src/components/ui/Tiles.astro',
-    what: 'The logo’s rounded squares as a background, turning near the mouse or a finger. Fills its positioned parent, holds still under reduced motion. Shape it in /studio/tiles.',
+    what: 'The logo’s rounded squares as a background, turning near the mouse or a finger. Fills its positioned parent, holds still under reduced motion. Shape it in /tools/tiles.',
     api: ["mode: 'still' (default) | 'mouse' | 'loop'", 'turn, rest, reach, trail, size, gap, corner, speed, loop: as in the tool', 'removed: [column, row][] from the middle tile, tiles left out', 'at: [column, row], a spot the tiles stay turned around'],
   },
   {
     name: 'Bands',
     file: 'src/components/ui/Bands.astro',
-    what: 'Upright columns of soft colour as a background. Still by default. Shape it in /studio/bands.',
+    what: 'Upright columns of soft colour as a background. Still by default. Shape it in /tools/bands.',
     api: ["tone: 'light' for navy text | 'dark' for white text", 'moving: columns widen and narrow, colour climbs and sinks', 'seed, softness, travel, climb, grain, speed, loop, edges: as in the tool'],
   },
   {
     name: 'Ribbon',
     file: 'src/components/ui/Ribbon.astro',
-    what: 'Strips of glass across the sky as a background, pink on the lower edge. Still by default. Shape it in /studio/ribbon.',
+    what: 'Strips of glass across the sky as a background, pink on the lower edge. Still by default. Shape it in /tools/ribbon.',
     api: ['moving: the strips slide, a glint runs down the edge', 'count, width, gap, pink, blur, travel, speed, loop, slide: as in the tool'],
   },
   {

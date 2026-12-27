@@ -1,6 +1,6 @@
 /**
  * The brand ribbon: strips of glass across a clear sky, at the 45° of the logo, with pink light on the lower edge
- * (Figma, Branding 79:134). Used by /studio/ribbon and by Ribbon.astro. Phase 0 is the Figma frame. The strips slide
+ * (Figma, Branding 79:134). Used by /tools/ribbon and by Ribbon.astro. Phase 0 is the Figma frame. The strips slide
  * across at different speeds and a glint runs down the edge; the angle never changes.
  *
  * All motion is a whole number of turns of one phase (0..1), so every loop closes without a cut.

@@ -6,12 +6,13 @@
  * The engine is src/lib/light-field.ts. The page has no palette of its own: ground, type and tracks are steps of the
  * light's own colour ramp, so switching blue to pink, or dark to white, changes the room too.
  *
- * Unlisted: not in the nav, noindex. A studio tool, like /studio/field.
+ * Unlisted: not in the nav, noindex. A studio tool, like /tools/field.
  */
 import '@fontsource/stack-sans-headline/latin-400.css';
 import '@fontsource/pt-serif/latin-400-italic.css';
 import '../../styles/studio.css';
 import Base from '../../layouts/Base.astro';
+import Shell from '../../components/studio/Shell.astro';
 import { FORMATS } from '../../data/formats';
 import { RAMPS, rampOf, type Tint } from '../../lib/light-field';
 
@@ -29,10 +30,10 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}.ligh
 
 <Base title="Light · Nicey Studio" description="Studio tool: shape, animate and export the Nicey light." noindex>
   <style is:inline set:html={css} />
-  <main class="light studio" id="light" data-tint="blue" data-tone="dark">
+  <Shell class="light studio" id="light" data-tint="blue" data-tone="dark">
     <header>
       <h1>Light</h1>
-      <p>Drag the logo to move the light. Drag anywhere else to pull the curtain. <a href="/tools">All tools</a></p>
+      <p>Drag the logo to move the light. Drag anywhere else to pull the curtain.</p>
     </header>
 
     <div class="stage">
@@ -97,7 +98,7 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}.ligh
         </div>
       </fieldset>
     </form>
-  </main>
+  </Shell>
 </Base>
 
 <script>

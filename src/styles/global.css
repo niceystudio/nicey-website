@@ -67,6 +67,11 @@
   /* the accent that stays the same in both themes, for white text on blue (nav hover) */
   --color-accent-solid: #2d5979;
   --color-on-accent-solid: #ffffff;
+  /* the ring around the primary button: the button's own navy, see-through */
+  --color-button-ring: rgb(8 27 48 / 0.18);
+  /* the secondary button: a tint of the ink */
+  --color-button-tint: rgb(8 27 48 / 0.06);
+  --color-button-tint-hover: rgb(8 27 48 / 0.1);
 
   /* the code window, the same in both themes */
   --color-term: #081b30;
@@ -173,6 +178,8 @@
   --radius-panel: 24px;
   --radius-code: 16px;
   --radius-pill: 10px;
+  /* the button and the header controls beside it are fully round; other controls keep the logo's corner */
+  --radius-button: 999px;
   --radius-chip: 8px;
   --radius-swatch: 4px;
 
@@ -230,6 +237,9 @@
     --color-cell-quiet: rgb(211 234 250 / 0.16);
     --color-accent: #abdcff;
     --color-hot: #ffabe0;
+    --color-button-ring: rgb(171 220 255 / 0.45);
+    --color-button-tint: rgb(255 255 255 / 0.12);
+    --color-button-tint-hover: rgb(255 255 255 / 0.2);
     --color-sage: #0f3956;
     --color-lavender: #1e4968;
     --color-peach: #6e2453;
@@ -746,14 +756,14 @@
   }
 
   /* The button. Rendered by src/components/ui/Button.astro: use that, not these classes, in new markup.
-     Sentence case, Medium, corners like the logo. Primary is solid ink, secondary an outline, quiet is text. */
+     Sentence case, Medium, fully round. Primary is solid ink with a see-through ring, secondary a tint, quiet is text. */
   .pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--spacing-2xs);
     min-height: 44px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-button);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     font-weight: 500;
@@ -766,10 +776,17 @@
       transform 160ms var(--ease-out),
       color 160ms var(--ease-out),
       background-color 160ms var(--ease-out),
-      border-color 160ms var(--ease-out);
+      border-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out);
+  }
+  /* the focus outline stays clear of the ring, also when the ring grows */
+  .pill:focus-visible {
+    outline-offset: 6px;
   }
   .pill-sm {
+    min-height: var(--hit-min);
     padding: 0 16px;
+    font-size: var(--text-body-sm);
   }
   /* press feedback: the button confirms it heard the click */
   .pill:active,
@@ -804,14 +821,27 @@
   .pill-ink {
     background: var(--color-ink);
     color: var(--color-on-ink);
+    box-shadow: 0 0 0 3px var(--color-button-ring);
   }
   .pill-outline {
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-button-tint);
+    background: var(--color-button-tint);
     color: var(--color-ink);
   }
+  /* on navy and on dark light, day and night */
+  .pill-band {
+    --color-button-ring: rgb(171 220 255 / 0.45);
+    background: var(--color-on-band);
+    color: var(--color-band);
+    box-shadow: 0 0 0 3px var(--color-button-ring);
+  }
+  .pill-band-outline {
+    --color-button-tint: rgb(255 255 255 / 0.12);
+    --color-button-tint-hover: rgb(255 255 255 / 0.2);
+    color: var(--color-on-band);
+  }
   .pill-lg {
-    min-height: 52px;
-    padding: 0 24px;
+    padding: 0 20px;
   }
   /* quiet: no box, so it lines up with the text above it; the underline says it is a link */
   .pill-quiet {
@@ -828,24 +858,28 @@
     .pill-ink:hover {
       background: color-mix(in srgb, var(--color-ink) 84%, var(--color-ice));
     }
+    .pill-band:hover {
+      background: color-mix(in srgb, var(--color-on-band) 86%, var(--color-ice));
+    }
+    .pill-ink:hover,
+    .pill-band:hover {
+      box-shadow: 0 0 0 5px var(--color-button-ring);
+    }
     .pill-outline:hover {
-      border-color: var(--color-ink);
+      background: var(--color-button-tint-hover);
     }
     .pill-quiet:hover {
       text-decoration-color: currentColor;
-    }
-    .pill.border-on-band:hover {
-      background: color-mix(in srgb, var(--color-on-band) 12%, transparent);
     }
   }
   .pill-ink:active {
     background: color-mix(in srgb, var(--color-ink) 74%, var(--color-ice));
   }
-  .pill-outline:active {
-    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  .pill-band:active {
+    background: color-mix(in srgb, var(--color-on-band) 76%, var(--color-ice));
   }
-  .pill.border-on-band:active {
-    background: color-mix(in srgb, var(--color-on-band) 20%, transparent);
+  .pill-outline:active {
+    background: var(--color-button-tint-hover);
   }
 
   .chip {
@@ -922,15 +956,4 @@
     white-space: nowrap;
     border: 0;
   }
-}
-
-/* the white button on the dark band takes its colour from a utility class (bg-on-band),
-   so its states live here, outside the layers, to win over it */
-@media (hover: hover) and (pointer: fine) {
-  .pill.bg-on-band:hover {
-    background: color-mix(in srgb, var(--color-on-band) 86%, var(--color-band));
-  }
-}
-.pill.bg-on-band:active {
-  background: color-mix(in srgb, var(--color-on-band) 76%, var(--color-band));
 }
