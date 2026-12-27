@@ -1,6 +1,6 @@
 /**
  * The brand tiles: a grid of the logo's rounded squares that turn near the mouse (Figma, Branding 138:64).
- * Used by /studio/tiles and by Tiles.astro. Plain canvas: every tile keeps its own angle, so it can trail behind.
+ * Used by /tools/tiles and by Tiles.astro. Plain canvas: every tile keeps its own angle, so it can trail behind.
  *
  * Tiles are counted from the middle one, [0, 0], so a removed tile stays where it is when the size changes.
  */

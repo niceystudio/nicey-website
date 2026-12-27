@@ -9,6 +9,8 @@ export default defineConfig({
   // the production domain: canonicals, the sitemap, llms.txt and JSON-LD are all built from it
   site: SITE_URL,
   output: 'static',
+  // the tools lived under /studio until Dec 2026
+  redirects: Object.fromEntries(['light', 'bands', 'ribbon', 'tiles', 'field'].map((t) => [`/studio/${t}`, `/tools/${t}`])),
   integrations: [preloadScripts(), seoCheck()],
   vite: {
     plugins: [tailwindcss()],

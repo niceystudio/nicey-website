@@ -1,4 +1,4 @@
-/** The sizes every tool in /studio exports, in px. The value is what the format menu stores. */
+/** The sizes every tool in /tools exports, in px. The value is what the format menu stores. */
 export const FORMATS: [string, string][] = [
   ['2400x1280', 'Brand frame · 2400×1280'],
   ['1920x1080', 'Screen · 1920×1080'],

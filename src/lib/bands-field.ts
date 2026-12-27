@@ -1,6 +1,6 @@
 /**
  * The brand bands: upright columns of colour behind frosted glass (Figma, Branding 79:227 dark, 79:248 light).
- * Used by /studio/bands and by Bands.astro. Phase 0 is the Figma frame. Columns widen and narrow and the colour in them
+ * Used by /tools/bands and by Bands.astro. Phase 0 is the Figma frame. Columns widen and narrow and the colour in them
  * climbs and sinks, but they never lean: leaning is what the light does.
  *
  * All motion is a whole number of turns of one phase (0..1), so every loop closes without a cut.

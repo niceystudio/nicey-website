@@ -1,6 +1,6 @@
 ---
 /**
- * The page every background tool in /studio shares: the picture edge to edge, the tool's own settings, then logo,
+ * The page every background tool in /tools shares: the picture edge to edge, the tool's own settings, then logo,
  * headline and export. Light has its own page, because its logo is the light source. The behaviour is src/lib/studio.ts.
  *
  *   name     the tool, also its heading
@@ -12,6 +12,7 @@
 import '@fontsource/stack-sans-headline/latin-400.css';
 import '../../styles/studio.css';
 import Base from '../../layouts/Base.astro';
+import Shell from './Shell.astro';
 import { FORMATS } from '../../data/formats';
 interface Props {
   name: string;
@@ -23,10 +24,10 @@ const { name, intro, alt, description } = Astro.props;
 ---
 
 <Base title={`${name} · Nicey Studio`} description={description} noindex>
-  <main class="studio tool" id="tool">
+  <Shell class="studio tool" id="tool">
     <header>
       <h1>{name}</h1>
-      <p>{intro} <a href="/tools">All tools</a></p>
+      <p>{intro}</p>
     </header>
 
     <div class="stage">
@@ -70,7 +71,7 @@ const { name, intro, alt, description } = Astro.props;
         <button type="button" id="props">Copy as properties</button>
       </fieldset>
     </form>
-  </main>
+  </Shell>
 </Base>
 
 <style is:global>

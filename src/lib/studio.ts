@@ -1,5 +1,5 @@
 /**
- * What the tools in /studio have in common: settings bound to the form, undo, playing, PNG, MP4, copy and load.
+ * What the tools in /tools have in common: settings bound to the form, undo, playing, PNG, MP4, copy and load.
  * A control's `name` is the setting it changes. The page itself only draws and handles the pointer.
  */
 import { CUT_BAR, LOGO, LOGO_BOX, LOGO_NAME_AT, NAME } from './light-field';
