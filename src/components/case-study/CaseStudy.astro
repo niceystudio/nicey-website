@@ -124,7 +124,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
         <div class:list={['cs-hero-top', s.heroVisual && !heroB && 'cs-hero-top--visual', heroB && 'cs-hero-top--b']}>
           <div class="cs-hero-copy">
             <span class="label text-ink-2">{s.kicker}</span>
-            <p class="m-0 text-display" style={`--name-len:${s.name.length}`}>{s.name}</p>
+            <p class="m-0 text-h1" style={`--name-len:${s.name.length}`}>{s.name}</p>
             <h1 id="cs-title" class="m-0 max-w-[22ch] text-h2 text-balance">{s.statement}</h1>
             <p class="m-0 max-w-[52ch] text-body-lg text-pretty text-ink-2"><Gaps text={s.lede} /></p>
             {strip.length > 0 && (

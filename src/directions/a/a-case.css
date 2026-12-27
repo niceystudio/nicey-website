@@ -49,7 +49,7 @@
 .dir-a [data-chapters] .ch-fig {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: var(--text-display--letter-spacing);
+  letter-spacing: var(--text-h1--letter-spacing);
 }
 /* meters: a segmented track like pixels, a solid accent fill */
 .dir-a [data-chapters] .ch-meter {
@@ -75,7 +75,7 @@
 .dir-a [data-chapters] .ch-fig-sm {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: var(--text-display--letter-spacing);
+  letter-spacing: var(--text-h1--letter-spacing);
 }
 
 /* ---------- The agentic layer: folded into AgenticCompare.astro (24 Nov) ---------- */
@@ -98,7 +98,7 @@
 .dir-a [data-sf] .sf-figure {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: var(--text-display--letter-spacing);
+  letter-spacing: var(--text-h1--letter-spacing);
 }
 .dir-a [data-sf] .sf-of {
   margin-left: 0.15em;
@@ -113,7 +113,7 @@
 .dir-a .cs-next-name {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: var(--text-display--letter-spacing);
+  letter-spacing: var(--text-h1--letter-spacing);
 }
 .dir-a .cs-next-arrow,
 .dir-a .ch.is-seen .ch-run > li,
@@ -155,10 +155,10 @@
 .dir-a .cs-hero-copy {
   container-type: inline-size;
 }
-.dir-a .cs-hero .text-display {
-  font-size: min(var(--text-display), calc(100cqi / (var(--name-len, 6) * 0.56)));
-  line-height: var(--text-display--line-height);
-  letter-spacing: var(--text-display--letter-spacing);
+.dir-a .cs-hero .text-h1 {
+  font-size: min(var(--text-h1), calc(100cqi / (var(--name-len, 6) * 0.56)));
+  line-height: var(--text-h1--line-height);
+  letter-spacing: var(--text-h1--letter-spacing);
 }
 .dir-a [data-eh] .eh-card {
   border-color: var(--color-ink);

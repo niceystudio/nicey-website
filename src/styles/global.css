@@ -91,8 +91,8 @@
   /* One scale in fixed px. It steps at two breakpoints instead of growing with the window: desktop here, tablet
      (up to 1079px) and phone (up to 809px) under "Type on smaller screens" below. Text for the interface (body,
      body-sm, caption, label, code) is the same size on every screen. Two weights: 400 and 500, never bold. */
-  /* the one headline of a page */
-  --text-display: 56px;
+  /* the homepage headline, and nothing else: one step above the designsystems.surf scale */
+  --text-display: 72px;
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.03em;
   --text-display--font-weight: 500;
@@ -366,6 +366,7 @@
   /* Type on smaller screens. Only headings and reading text step down. */
   @media (max-width: 1079px) {
     :root {
+      --text-display: 56px;
       --text-h3: 24px;
       --text-h3--letter-spacing: -0.02em;
       --text-h4: 16px;
