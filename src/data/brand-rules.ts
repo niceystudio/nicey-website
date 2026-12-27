@@ -29,7 +29,7 @@ export const RULES: { title: string; items: string[] }[] = [
   {
     title: 'Layout and motion',
     items: [
-      'Corners come from the logo: 24 for panels, 16 for windows and media, 10 for buttons.',
+      'Corners come from the logo: 24 for panels, 16 for windows and media, 10 for small controls. Buttons, the theme switch and the menu button are fully round.',
       'Text does not animate in. The background moves; the words hold still.',
       'No pixel patterns, no blocks behind headings, no terminal styling outside real code.',
     ],

@@ -22,13 +22,13 @@ export const components: Component[] = [
   {
     name: 'Button',
     file: 'src/components/ui/Button.astro',
-    what: 'Every call to action, in sentence case. Primary is solid ink, one per view. Secondary is an outline beside it. Quiet is underlined text, for a third action or inside cards.',
+    what: 'Every call to action, in sentence case. Fully round. Primary is solid ink with a see-through ring, one per view. Secondary is a tint beside it. Quiet is underlined text, for a third action or inside cards.',
     api: [
       "variant: 'primary' | 'secondary' | 'quiet' | 'on-band' | 'on-band-outline' (default primary)",
-      "size: 'sm' (44px) | 'lg' (52px, default)",
+      "size: 'sm' (40px) | 'lg' (44px, default)",
       'href: renders a link; without it a <button>',
     ],
-    classes: ['pill', 'pill-ink', 'pill-outline', 'pill-quiet', 'pill-sm', 'pill-lg'],
+    classes: ['pill', 'pill-ink', 'pill-outline', 'pill-quiet', 'pill-band', 'pill-band-outline', 'pill-sm', 'pill-lg'],
   },
   {
     name: 'Label',
