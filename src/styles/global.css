@@ -314,6 +314,10 @@
     -moz-osx-font-smoothing: grayscale;
     font-synthesis: none;
   }
+  /* text drawn in a canvas takes over the page letter spacing, which closes the space in the tagline */
+  canvas {
+    letter-spacing: normal;
+  }
   b,
   strong {
     font-weight: 500;
