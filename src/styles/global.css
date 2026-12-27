@@ -84,80 +84,93 @@
   --color-term-rule: rgb(255 255 255 / 0.12);
   --color-term-light: rgb(255 255 255 / 0.22);
 
-  /* type */
-  --font-sans: 'Hanken Grotesk Variable', 'Hanken Grotesk Fallback', ui-sans-serif, system-ui, sans-serif;
-  /* headlines, names, figures. One weight, Regular: size does the work */
-  --font-display: 'Stack Sans Headline', 'Stack Sans Headline Fallback', ui-sans-serif, system-ui, sans-serif;
-  /* one word in a headline, in italic (.accent-word) */
-  --font-accent: 'PT Serif', Georgia, serif;
-  /* the dark window, and windows that show raw code. Nowhere else */
-  --font-mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, monospace;
+  /* type. The system of designsystems.surf: Inter Display for headings, Inter for text, IBM Plex Mono for labels */
+  --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  /* headlines, names, figures. One weight, Medium: size does the work */
+  --font-display: 'Inter Display', 'Inter Display Fallback', ui-sans-serif, system-ui, sans-serif;
+  /* the serif, for a pull quote (.quote) and one word in a headline (.accent-word) */
+  --font-accent: 'Happy Times', Georgia, serif;
+  /* labels above headings, numbers, code */
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
 
-  /* One scale, ten roles. Headlines: Stack Sans Headline, Regular, tracking 0. Text: Hanken Grotesk,
-     rounder than the headline so paragraphs read softer. A headline sits about three times larger than the text under it, as on the posts in Figma (200 over 60). */
-  /* the one headline of a page */
-  --text-display: clamp(42px, 7.4vw, 104px);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: 0em;
-  --text-display--font-weight: 400;
+  /* One scale in fixed px. It steps at two breakpoints instead of growing with the window: desktop here, tablet
+     (up to 1079px) and phone (up to 809px) under "Type on smaller screens" below. Text for the interface (body,
+     body-sm, caption, label, code) is the same size on every screen. Two weights: 400 and 500, never bold. */
+  /* the homepage headline, and nothing else: one step above the designsystems.surf scale */
+  --text-display: 72px;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 500;
 
   /* page titles where the page has a lot below them; big figures */
-  --text-h1: clamp(38px, 5.4vw, 76px);
-  --text-h1--line-height: 1.05;
-  --text-h1--letter-spacing: 0em;
-  --text-h1--font-weight: 400;
+  --text-h1: 56px;
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1--font-weight: 500;
 
   /* section headings, client names */
-  --text-h2: clamp(32px, 4vw, 56px);
-  --text-h2--line-height: 1.1;
-  --text-h2--letter-spacing: 0em;
-  --text-h2--font-weight: 400;
+  --text-h2: 40px;
+  --text-h2--line-height: 1.25;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 500;
 
   /* card and step headings */
-  --text-h3: clamp(24px, 2.2vw, 30px);
-  --text-h3--line-height: 1.2;
-  --text-h3--letter-spacing: 0em;
-  --text-h3--font-weight: 400;
+  --text-h3: 32px;
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 500;
 
-  /* small headings, questions, row titles */
+  /* small headings, questions, row titles. In Inter, not Inter Display */
   --text-h4: 20px;
-  --text-h4--line-height: 1.35;
-  --text-h4--letter-spacing: 0em;
-  --text-h4--font-weight: 400;
+  --text-h4--line-height: 1.5;
+  --text-h4--letter-spacing: -0.03em;
+  --text-h4--font-weight: 500;
 
-  /* the sentence under a headline, a little lighter than the rest */
-  --text-lead: clamp(21px, 1.9vw, 25px);
-  --text-lead--line-height: 1.42;
-  --text-lead--letter-spacing: -0.012em;
-  --text-lead--font-weight: 350;
+  /* the sentence under a headline */
+  --text-lead: 20px;
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.03em;
+  --text-lead--font-weight: 400;
 
-  /* short paragraphs */
-  --text-body-lg: 19px;
-  --text-body-lg--line-height: 1.5;
-  --text-body-lg--letter-spacing: -0.003em;
+  /* a pull quote, in the serif */
+  --text-quote: 24px;
+  --text-quote--line-height: 1.5;
+  --text-quote--letter-spacing: -0.01em;
+  --text-quote--font-weight: 400;
+
+  /* text to read: articles and longer paragraphs, with looser lines than the interface */
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 1.65;
+  --text-body-lg--letter-spacing: -0.01em;
   --text-body-lg--font-weight: 400;
 
-  /* everything else */
-  --text-body: 17px;
-  --text-body--line-height: 1.6;
-  --text-body--letter-spacing: 0em;
+  /* everything else, buttons and navigation */
+  --text-body: 16px;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: -0.02em;
   --text-body--font-weight: 400;
 
-  /* labels, navigation, captions */
-  --text-body-sm: 15.5px;
+  /* supporting text, meta lines */
+  --text-body-sm: 14px;
   --text-body-sm--line-height: 1.5;
   --text-body-sm--letter-spacing: 0em;
   --text-body-sm--font-weight: 400;
 
   /* the smallest text on a page */
-  --text-caption: 13.5px;
-  --text-caption--line-height: 1.45;
-  --text-caption--letter-spacing: 0em;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.5;
+  --text-caption--letter-spacing: -0.02em;
   --text-caption--font-weight: 400;
 
+  /* the small line above a heading, and numbers: mono, in capitals (.label) */
+  --text-label: 12px;
+  --text-label--line-height: 1.5;
+  --text-label--letter-spacing: 0em;
+  --text-label--font-weight: 400;
+
   /* code in the dark window, and small text beside it */
-  --text-code: 13px;
-  --text-code--line-height: 1.6;
+  --text-code: 12px;
+  --text-code--line-height: 1.5;
   --text-code--letter-spacing: 0em;
   --text-code--font-weight: 400;
 
@@ -236,30 +249,46 @@
     --color-image-outline: oklch(1 0 0 / 0.1);
   }
 
+  /* Inter Display and Happy Times have no fontsource package, so their faces are declared here */
+  @font-face {
+    font-family: 'Inter Display';
+    src: url('inter-ui/display-latin/InterDisplay-Medium-subset.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Happy Times';
+    src: url('../assets/fonts/happy-times-regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
   /* metric-matched fallbacks so the swap to the web fonts doesn't shift layout */
   @font-face {
-    font-family: 'Hanken Grotesk Fallback';
+    font-family: 'Inter Fallback';
     src: local('Arial');
-    ascent-override: 98.85%;
-    descent-override: 29.65%;
+    ascent-override: 90.16%;
+    descent-override: 22.45%;
     line-gap-override: 0%;
-    size-adjust: 101.17%;
+    size-adjust: 107.44%;
   }
   @font-face {
-    font-family: 'Stack Sans Headline Fallback';
+    font-family: 'Inter Display Fallback';
     src: local('Arial');
-    ascent-override: 97.85%;
-    descent-override: 29.36%;
+    ascent-override: 96.79%;
+    descent-override: 24.1%;
     line-gap-override: 0%;
-    size-adjust: 102.19%;
+    size-adjust: 100.09%;
   }
   @font-face {
-    font-family: 'Geist Mono Fallback';
+    font-family: 'IBM Plex Mono Fallback';
     src: local('Arial');
-    ascent-override: 74.67%;
-    descent-override: 21.92%;
+    ascent-override: 76.13%;
+    descent-override: 20.42%;
     line-gap-override: 0%;
-    size-adjust: 134.59%;
+    size-adjust: 134.64%;
   }
 
   html {
@@ -279,10 +308,19 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: var(--text-body);
-    line-height: 1.55;
+    line-height: var(--text-body--line-height);
+    letter-spacing: var(--text-body--letter-spacing);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-synthesis: none;
+  }
+  /* text drawn in a canvas takes over the page letter spacing, which closes the space in the tagline */
+  canvas {
+    letter-spacing: normal;
+  }
+  b,
+  strong {
+    font-weight: 500;
   }
   h1,
   h2,
@@ -306,11 +344,12 @@
     font: inherit;
     color: inherit;
   }
-  /* a token or a file name in a sentence is text; the browser would make it mono */
+  /* a token or a file name in a sentence: mono, at the size of the text around it */
   code,
   kbd,
   samp {
-    font-family: inherit;
+    font-family: var(--font-mono);
+    font-size: inherit;
   }
   summary {
     cursor: pointer;
@@ -336,6 +375,33 @@
   .theme-switching *::before,
   .theme-switching *::after {
     transition: none !important;
+  }
+
+  /* Type on smaller screens. Only headings and reading text step down. */
+  @media (max-width: 1079px) {
+    :root {
+      --text-display: 56px;
+      --text-h3: 24px;
+      --text-h3--letter-spacing: -0.02em;
+      --text-h4: 16px;
+      --text-h4--letter-spacing: -0.02em;
+      --text-lead: 16px;
+    }
+  }
+  @media (max-width: 809px) {
+    :root {
+      --text-display: 40px;
+      --text-display--letter-spacing: -0.02em;
+      --text-h1: 40px;
+      --text-h1--letter-spacing: -0.02em;
+      --text-h2: 26px;
+      --text-h2--line-height: 1.3;
+      --text-h2--letter-spacing: -0.01em;
+      --text-h3: 22px;
+      --text-h3--letter-spacing: -0.01em;
+      --text-quote: 22px;
+      --text-body-lg: 16px;
+    }
   }
 
   @media (max-width: 767px) {
@@ -427,12 +493,39 @@
   .text-display,
   .text-h1,
   .text-h2,
-  .text-h3,
-  .text-h4 {
+  .text-h3 {
     font-family: var(--font-display);
   }
 
-  /* Small text that names things: sentence case, the text face. Rendered by src/components/ui/Label.astro. */
+  /* The small line above a heading, column names and numbers. Rendered by src/components/ui/Label.astro. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    font-weight: var(--text-label--font-weight);
+    text-transform: uppercase;
+  }
+  /* drawn product screens and films show a client's interface at 10 to 13px: normal tracking, not the site's */
+  .cw,
+  .ss,
+  .sh,
+  .dc,
+  .qw-states,
+  .qh,
+  .eh,
+  .ts {
+    letter-spacing: 0;
+  }
+  .quote {
+    font-family: var(--font-accent);
+    font-size: var(--text-quote);
+    line-height: var(--text-quote--line-height);
+    letter-spacing: var(--text-quote--letter-spacing);
+    font-weight: var(--text-quote--font-weight);
+  }
+
+  /* Small text in the text face: a line under a picture, a meta line. */
   .caption {
     font-size: var(--text-body-sm);
     line-height: var(--text-body-sm--line-height);
@@ -479,7 +572,8 @@
   }
   /* the small line above a tab's name (a step number) */
   .tab-k {
-    font-size: var(--text-caption);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
     color: var(--color-muted);
   }
   .tab[aria-selected='true'] {
@@ -509,7 +603,7 @@
 
   /* ---------- The dark window ----------
      Rendered by src/components/ui/Terminal.astro. Navy in both themes, a title bar with three round lights, a line
-     under the open tab, lifted off whatever sits behind it. The bar is in the text face; only code is in mono. */
+     under the open tab, lifted off whatever sits behind it. The bar is in the text face; the code is in mono. */
   .term {
     display: flex;
     flex-direction: column;
@@ -675,10 +769,10 @@
     min-height: 44px;
     border-radius: var(--radius-button);
     font-family: var(--font-sans);
-    font-size: var(--text-body-sm);
-    font-weight: 550;
+    font-size: var(--text-body);
+    font-weight: 500;
     line-height: 1.25;
-    letter-spacing: 0;
+    letter-spacing: var(--text-body--letter-spacing);
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
@@ -696,6 +790,7 @@
   .pill-sm {
     min-height: var(--hit-min);
     padding: 0 16px;
+    font-size: var(--text-body-sm);
   }
   /* press feedback: the button confirms it heard the click */
   .pill:active,
@@ -833,13 +928,12 @@
     background: var(--color-accent);
   }
 
-  /* the one word a headline leans on: PT Serif italic, a touch larger and tighter so it sits level with the sans
-     (Figma: 89.69 on 83.69, -3%) */
+  /* the one word a headline leans on, in the serif. Its letters are smaller than Inter's, so it is set a touch larger */
   .accent-word {
     font-family: var(--font-accent);
-    font-style: italic;
-    font-size: 1.072em;
-    letter-spacing: -0.03em;
+    font-weight: 400;
+    font-size: 1.1em;
+    letter-spacing: -0.01em;
   }
 
   /* a link or control that is smaller than a finger: grow its box to the minimum hit height, text unchanged */

@@ -100,8 +100,9 @@ const blocks = [
   }
   .cst-client {
     font-family: var(--font-display);
-    font-size: 28px;
-    line-height: 1;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
   }
   .cst-facts {
     display: flex;
@@ -115,11 +116,13 @@ const blocks = [
   }
   .cst-facts dt {
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
     color: var(--color-muted);
   }
   .cst-facts dd {
     font-size: var(--text-body-sm);
-    line-height: 1.45;
+    letter-spacing: var(--text-body-sm--letter-spacing);
+    line-height: var(--text-body-sm--line-height);
   }
   .cst-text {
     display: flex;
@@ -135,7 +138,8 @@ const blocks = [
   .cst-h {
     font-family: var(--font-display);
     font-size: var(--text-h3);
-    font-weight: 400;
+    letter-spacing: var(--text-h3--letter-spacing);
+    font-weight: 500;
     line-height: var(--text-h3--line-height);
   }
   /* plain: one column of rows, heading left and text right, ruled like the facts strip */
@@ -168,7 +172,8 @@ const blocks = [
   }
   .cst-p {
     font-size: var(--text-body);
-    line-height: 1.6;
+    letter-spacing: var(--text-body--letter-spacing);
+    line-height: var(--text-body--line-height);
     color: var(--color-ink-2);
     text-wrap: pretty;
   }

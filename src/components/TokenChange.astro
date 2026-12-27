@@ -93,8 +93,10 @@ const current = 1;
     color: var(--color-ink-2);
   }
   .tc-token {
+    font-family: var(--font-mono);
     font-size: var(--text-body);
-    line-height: 1.4;
+    letter-spacing: var(--text-body--letter-spacing);
+    line-height: var(--text-body--line-height);
     color: var(--color-ink);
   }
   .tc-values {
@@ -107,6 +109,7 @@ const current = 1;
     gap: var(--spacing-xs);
     min-height: 44px;
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
     color: var(--color-ink);
     cursor: pointer;
   }
@@ -155,7 +158,7 @@ const current = 1;
     justify-content: flex-end;
   }
   .tc-name {
-    font-weight: 600;
+    font-weight: 500;
   }
   .tc-field {
     padding: 7px 12px;
@@ -167,7 +170,7 @@ const current = 1;
     border-radius: 6px;
     background: var(--btn);
     color: #ffffff;
-    font-weight: 600;
+    font-weight: 500;
     text-align: center;
     white-space: nowrap;
     transition: background-color 200ms var(--ease-out);

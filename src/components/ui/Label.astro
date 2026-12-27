@@ -1,11 +1,11 @@
 ---
 /**
- * Small text that names things. Sentence case, in the text face.
+ * Small text that names things. Write it in sentence case; the mono one is set in capitals by CSS.
  *
- *   caption  above a heading, or naming a group ("How it goes")
- *   meta     one step smaller: meta lines, column heads
+ *   caption  above a heading, or naming a group ("How it goes"): mono, capitals
+ *   meta     meta lines, in the text face
  *
- * Styles: .caption / .caption-sm in src/styles/global.css.
+ * Styles: .label / .caption-sm in src/styles/global.css.
  */
 interface Props {
   variant?: 'caption' | 'meta';
@@ -15,7 +15,7 @@ interface Props {
 }
 const { variant = 'caption', as: Tag = 'span', id, class: cls } = Astro.props;
 const byVariant = {
-  caption: 'caption text-ink-2',
+  caption: 'label text-ink-2',
   meta: 'caption-sm text-ink-2',
 };
 ---

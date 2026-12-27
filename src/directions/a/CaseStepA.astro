@@ -19,7 +19,7 @@ const { chapter: c, above = [] } = Astro.props;
 
 <li class="case-step">
   <div class="case-text">
-    <p class="caption m-0 text-ink-2">{c.kicker}</p>
+    <p class="label m-0 text-ink-2">{c.kicker}</p>
     <h3 class="m-0 text-h3">{c.heading}</h3>
     <p class="m-0 text-ink-2">{c.lede}</p>
     {c.proof?.filter((p) => !above.includes(p.value)).map((p) => (

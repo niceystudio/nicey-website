@@ -100,6 +100,7 @@
   max-width: 60ch;
   margin: 0;
   font-size: var(--text-body-lg);
+  letter-spacing: var(--text-body-lg--letter-spacing);
   line-height: var(--text-body-lg--line-height);
   color: var(--color-ink-2);
   text-wrap: pretty;

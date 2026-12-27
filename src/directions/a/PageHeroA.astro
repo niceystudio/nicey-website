@@ -37,7 +37,7 @@ const { label, title, size = 'h1', lede, tint = 'blue', image, over = false } = 
   <div class="ha-band">
     <Light tint={tint} {...SITE_LIGHT} />
     <div class="container-page ha-in">
-      {label && <p class="ha-label caption m-0 light-shade">{label}</p>}
+      {label && <p class="ha-label label m-0 light-shade">{label}</p>}
       <h1 class:list={['ha-title light-shade m-0 text-balance whitespace-pre-line', size === 'display' ? 'text-display max-w-[14ch]' : 'text-h1 max-w-[18ch]']}>{title}</h1>
       <div class="ha-aside light-shade">
         <p class="ha-lede m-0">{lede}</p>

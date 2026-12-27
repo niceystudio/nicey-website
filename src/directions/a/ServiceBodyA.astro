@@ -57,7 +57,7 @@ const other = p.slug === 'design-systems'
       p.offers.map((o) => (
         <section id={o.id} aria-labelledby={`${o.id}-h`} class="sv-offer">
           <div class="sv-offer-text">
-            <p class="caption text-ink-2 m-0">{o.name}</p>
+            <p class="label text-ink-2 m-0">{o.name}</p>
             <h3 id={`${o.id}-h`} class="text-h3 m-0">{o.headline}</h3>
             <p class="sv-offer-lede m-0">{o.lede}</p>
           </div>
@@ -141,6 +141,7 @@ const other = p.slug === 'design-systems'
   .sv-intro {
     max-width: 44ch;
     font-size: var(--text-body-lg);
+    letter-spacing: var(--text-body-lg--letter-spacing);
     line-height: var(--text-body-lg--line-height);
     color: var(--color-ink-2);
   }
@@ -219,6 +220,7 @@ const other = p.slug === 'design-systems'
     min-height: var(--hit-min);
     color: var(--color-ink-2);
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
     text-decoration: none;
   }
   @media (hover: hover) and (pointer: fine) {

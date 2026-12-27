@@ -47,7 +47,7 @@ export const GET: APIRoute = () => {
     if (!list.length) continue;
     lines.push(`### ${titles[g]}`, '', '| Token | Value | Dark | Note |', '| --- | --- | --- | --- |');
     for (const t of list) {
-      const v = g === 'text' ? [t.value, t.lineHeight && `lh ${t.lineHeight}`, t.letterSpacing && `ls ${t.letterSpacing}`].filter(Boolean).join(' · ') : t.value;
+      const v = g === 'text' ? [t.value, t.lineHeight && `lh ${t.lineHeight}`, t.letterSpacing && `ls ${t.letterSpacing}`, t.weight && `weight ${t.weight}`, t.tablet?.size && `tablet ${t.tablet.size}`, t.phone?.size && `phone ${t.phone.size}`].filter(Boolean).join(' · ') : t.value;
       lines.push(`| \`${t.name}\` | ${v.replace(/\|/g, '\\|')} | ${t.dark ?? ''} | ${(t.note ?? '').replace(/\|/g, '\\|')} |`);
     }
     lines.push('');

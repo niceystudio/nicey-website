@@ -37,7 +37,7 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
 
 <div class="sf" data-sf>
   <div class="sf-copy">
-    <span class="caption flex items-center gap-2 text-ink-2">
+    <span class="label flex items-center gap-2 text-ink-2">
       <i aria-hidden="true" class="block size-[7px] rounded-full bg-accent"></i>QBench · Status changes
     </span>
     <p class="sf-figure" aria-hidden="true"><span data-sf-fig>8</span><span class="sf-of"> rule sets</span></p>
@@ -108,9 +108,10 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
   .sf-figure {
     margin: var(--spacing-lg) 0 0 -0.04em;
     font-family: var(--font-display);
-    font-size: min(clamp(64px, 7vw, 112px), 30cqi);
-    line-height: 0.9;
-    font-weight: 400;
+    font-size: min(var(--text-h1), 30cqi);
+    line-height: var(--text-h1--line-height);
+    letter-spacing: var(--text-h1--letter-spacing);
+    font-weight: 500;
     white-space: nowrap;
   }
   .sf-of {
@@ -132,7 +133,7 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
     border-radius: var(--radius-pill);
     background: transparent;
     color: var(--color-ink-2);
-    font-size: var(--text-body-sm);
+    font-size: var(--text-body-sm); letter-spacing: var(--text-body-sm--letter-spacing);
     font-weight: 500;
     cursor: pointer;
     transition: transform 160ms var(--ease-out);
@@ -202,7 +203,7 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
   }
   .sf-model-t {
     fill: var(--color-on-ink);
-    font-weight: 600;
+    font-weight: 500;
   }
   :global([data-theme='dark']) .sf-model-t {
     fill: #141410;

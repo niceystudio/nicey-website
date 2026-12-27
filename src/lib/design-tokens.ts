@@ -21,6 +21,15 @@ export interface Token {
   lineHeight?: string;
   letterSpacing?: string;
   weight?: string;
+  /** --text-* only: what changes on a tablet (up to 1079px) and, on top of that, on a phone (up to 809px) */
+  tablet?: Step;
+  phone?: Step;
+}
+
+export interface Step {
+  size?: string;
+  lineHeight?: string;
+  letterSpacing?: string;
 }
 
 const groups: Group[] = ['color', 'font', 'text', 'radius', 'shadow', 'spacing', 'container', 'ease'];
@@ -84,6 +93,22 @@ for (const d of theme) {
   tokens.push({ name: d.name, group, value: d.value, dark: dv && dv !== d.value ? dv : undefined, note: d.note });
 }
 
+// the type steps on smaller screens, from the two media queries in global.css
+for (const [key, query] of [
+  ['tablet', '@media (max-width: 1079px)'],
+  ['phone', '@media (max-width: 809px)'],
+] as const) {
+  for (const d of declarations(block(css, query))) {
+    const m = d.name.match(/^(--text-[a-z0-9-]+?)(?:--(line-height|letter-spacing))?$/);
+    const t = m && tokens.find((x) => x.name === m[1]);
+    if (!t) continue;
+    const step = (t[key] ??= {});
+    if (!m[2]) step.size = d.value;
+    if (m[2] === 'line-height') step.lineHeight = d.value;
+    if (m[2] === 'letter-spacing') step.letterSpacing = d.value;
+  }
+}
+
 export const byGroup = (g: Group) => tokens.filter((t) => t.group === g);
 
 /** colour tokens sorted into the families the brand page shows */
@@ -119,7 +144,7 @@ export function tokensJson() {
           ? { fontSize: t.value, lineHeight: t.lineHeight, letterSpacing: t.letterSpacing, fontWeight: t.weight }
           : t.value,
       ...(t.note ? { $description: t.note } : {}),
-      $extensions: { css: `var(${t.name})`, ...(t.dark ? { dark: t.dark } : {}) },
+      $extensions: { css: `var(${t.name})`, ...(t.dark ? { dark: t.dark } : {}), ...(t.tablet ? { tablet: t.tablet } : {}), ...(t.phone ? { phone: t.phone } : {}) },
     };
   }
   return out;

@@ -123,8 +123,8 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
       <div class="container-page cs-hero">
         <div class:list={['cs-hero-top', s.heroVisual && !heroB && 'cs-hero-top--visual', heroB && 'cs-hero-top--b']}>
           <div class="cs-hero-copy">
-            <span class="caption text-ink-2">{s.kicker}</span>
-            <p class="m-0 text-display" style={`--name-len:${s.name.length}`}>{s.name}</p>
+            <span class="label text-ink-2">{s.kicker}</span>
+            <p class="m-0 text-h1" style={`--name-len:${s.name.length}`}>{s.name}</p>
             <h1 id="cs-title" class="m-0 max-w-[22ch] text-h2 text-balance">{s.statement}</h1>
             <p class="m-0 max-w-[52ch] text-body-lg text-pretty text-ink-2"><Gaps text={s.lede} /></p>
             {strip.length > 0 && (
@@ -195,7 +195,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
       {s.heads?.proof ? (
         <SectionHead id="numbers-head" caption={s.heads.proof.caption} class="mb-12" headingClass="max-w-[18ch]">{s.heads.proof.heading}</SectionHead>
       ) : (
-        <h2 id="numbers-head" class:list={['caption m-0 mb-5 text-ink-2', s.proofViz && 'sr-only']}>{s.numbersHeading}</h2>
+        <h2 id="numbers-head" class:list={['label m-0 mb-5 text-ink-2', s.proofViz && 'sr-only']}>{s.numbersHeading}</h2>
       )}
       <div class:list={['panel-wrap', s.proofViz && 'panel flex flex-col']}>
         {s.proofViz === 'names' && (namesLook === 'diff' ? <NamesDiff /> : <NamesField />)}
@@ -220,7 +220,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
         <section aria-labelledby="note-head" class="container-page cs-block cs-block--md">
           <div class="panel">
             <div class="cs-note">
-              <h2 id="note-head" class="caption m-0 text-ink-2">
+              <h2 id="note-head" class="label m-0 text-ink-2">
                 {s.note.heading}
               </h2>
               <p class="m-0 flex-[1_1_420px] text-body-lg">{s.note.text}</p>
@@ -240,7 +240,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
         {
           s.did.map((d, i) => (
             <li>
-              <span class="caption-sm pt-[5px] text-ink-2">{String(i + 1).padStart(2, '0')}</span>
+              <span class="label pt-[5px] text-ink-2">{String(i + 1).padStart(2, '0')}</span>
               <span class="text-body-lg">{d}</span>
             </li>
           ))
@@ -254,7 +254,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
         <section aria-labelledby="agentic-head" class="container-page cs-block">
           <div class="cs-agentic bg-band text-on-band">
             <div class="flex flex-col gap-2.5">
-              <span class="caption text-on-band-2">{s.agentic.kicker}</span>
+              <span class="label text-on-band-2">{s.agentic.kicker}</span>
               <h2 id="agentic-head" class="m-0 max-w-[26ch] text-h2">
                 {s.agentic.heading}
               </h2>
@@ -332,7 +332,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
   <section aria-label="More case studies" class="container-page cs-foot" data-human>
     <a href={caseLink(next.slug)} class="cs-next">
       <span class="cs-next-copy">
-        <span class="caption text-ink-2">Next case study</span>
+        <span class="label text-ink-2">Next case study</span>
         <span class="cs-next-name">{next.linkName}</span>
         <span class="max-w-[48ch] text-body-lg text-pretty text-ink-2">{next.statement}</span>
       </span>
@@ -427,7 +427,8 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
   }
   .cs-hero-result {
     font-size: var(--text-body-lg);
-    line-height: 1.35;
+    letter-spacing: var(--text-body-lg--letter-spacing);
+    line-height: var(--text-body-lg--line-height);
     font-weight: 500;
   }
   .cs-hero-points {
@@ -472,17 +473,20 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
   }
   .cs-strip dt {
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
     color: var(--color-muted);
   }
   .cs-strip dd {
     font-size: var(--text-body-sm);
-    line-height: 1.45;
+    letter-spacing: var(--text-body-sm--letter-spacing);
+    line-height: var(--text-body-sm--line-height);
   }
   .cs-hero-context {
     margin: 0 0 var(--spacing-xs);
     font-family: var(--font-sans);
     font-size: var(--text-caption);
-    line-height: 1.5;
+    letter-spacing: var(--text-caption--letter-spacing);
+    line-height: var(--text-caption--line-height);
     color: var(--color-ink-2);
   }
   .cs-facts {
@@ -556,7 +560,8 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
     padding-top: var(--spacing-xs);
     border-top: 1px solid var(--color-line);
     font-size: var(--text-body);
-    line-height: 1.45;
+    letter-spacing: var(--text-body--letter-spacing);
+    line-height: var(--text-body--line-height);
     font-weight: 500;
   }
 
@@ -572,6 +577,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
     background: var(--color-ink);
     color: var(--color-on-ink);
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
     line-height: var(--text-body-sm--line-height);
   }
   .cs-step--open {
@@ -659,7 +665,8 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
     border: 1px dashed var(--color-dashed);
     border-radius: var(--radius-panel);
     font-size: var(--text-body);
-    line-height: 1.5;
+    letter-spacing: var(--text-body--letter-spacing);
+    line-height: var(--text-body--line-height);
   }
 
   .cs :global(.cs-figs.cs-figs--two) {
@@ -711,9 +718,9 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
   }
   .cs-next-name {
     width: fit-content;
-    font-size: clamp(32px, 4.4vw, 60px);
-    line-height: 1;
-    letter-spacing: -0.04em;
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
     font-weight: 500;
     text-decoration: underline;
     text-decoration-color: transparent;
@@ -741,6 +748,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
     min-height: 44px;
     color: var(--color-ink-2);
     font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
     text-decoration: none;
     transition: color 200ms var(--ease-out);
   }

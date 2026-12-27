@@ -15,7 +15,7 @@ const other = getCaseStudy(c.related!.slug);
 ---
 
 <section aria-labelledby="same-head" class="container-page sca">
-  <span id="same-head" class="caption text-ink-2">More for {c.name}</span>
+  <span id="same-head" class="label text-ink-2">More for {c.name}</span>
   <a href={caseHref(other.slug)} class="sca-link">
     <span class="sca-copy">
       <span class="sca-name">{other.linkName}</span>
@@ -57,12 +57,14 @@ const other = getCaseStudy(c.related!.slug);
   }
   .sca-name {
     font-family: var(--font-display);
-    font-size: clamp(26px, 3vw, 36px);
-    line-height: 1.05;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
   }
   .sca-line {
     font-size: var(--text-body);
-    line-height: 1.5;
+    letter-spacing: var(--text-body--letter-spacing);
+    line-height: var(--text-body--line-height);
     color: var(--color-ink-2);
   }
   .sca-arr {

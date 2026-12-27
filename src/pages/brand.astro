@@ -167,10 +167,14 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
                   <code class="br-name">{t.name}</code>
                   <span class="br-val">
                     {t.value}
+                    {t.tablet && `, tablet ${t.tablet.size ?? t.value}`}
+                    {t.phone && `, phone ${t.phone.size ?? t.tablet?.size ?? t.value}`}
                     {t.lineHeight && ` / ${t.lineHeight}`}
+                    {t.letterSpacing && ` / ${t.letterSpacing}`}
+                    {t.weight && ` / ${t.weight}`}
                   </span>
                 </div>
-                <span class={`br-type-sample text-${t.name.replace('--text-', '')} ${t.name === '--text-code' ? 'font-mono' : ''}`}>
+                <span class={`br-type-sample text-${t.name.replace('--text-', '')} ${{ '--text-code': 'font-mono', '--text-label': 'label', '--text-quote': 'quote' }[t.name] ?? ''}`}>
                   Systems that hold
                 </span>
               </li>
@@ -623,19 +627,22 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     border-top: 1px solid var(--color-rule);
   }
   .br-h3 {
-    font-family: var(--font-display);
-    font-weight: 400;
+    font-family: var(--font-sans);
+    font-weight: 500;
     font-size: var(--text-h4);
-    line-height: 1.1;
+    letter-spacing: var(--text-h4--letter-spacing);
+    line-height: var(--text-h4--line-height);
   }
   .br-name {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
     color: var(--color-ink);
   }
   .br-val {
     font-family: var(--font-sans);
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
     color: var(--color-muted);
     overflow-wrap: anywhere;
   }
@@ -866,6 +873,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
   .br-used {
     font-family: var(--font-sans);
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
     color: var(--color-muted);
     overflow-wrap: anywhere;
   }
@@ -877,6 +885,7 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
     padding: var(--spacing-md);
     font-family: var(--font-sans);
     font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
     color: var(--color-ink-2);
   }
 

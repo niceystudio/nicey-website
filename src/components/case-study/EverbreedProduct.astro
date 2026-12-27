@@ -54,7 +54,7 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
       steps.map((s, i) => (
         <li>
           <button type="button" class="ep-step" data-ep-step={i} aria-pressed={i === 0 ? 'true' : 'false'}>
-            <span class="caption text-ink-2">{s.kicker}</span>
+            <span class="label text-ink-2">{s.kicker}</span>
             <span class="ep-title">{s.title}</span>
             <span class="ep-text">{s.text}</span>
           </button>
@@ -120,6 +120,7 @@ const clip = (id: string) => ({ src: `${base}/mobile-${id}.webm`, poster: `${bas
   }
   .ep-title {
     font-size: var(--text-lead);
+    letter-spacing: var(--text-lead--letter-spacing);
     line-height: var(--text-lead--line-height);
     font-weight: 500;
   }

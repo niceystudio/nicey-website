@@ -53,9 +53,11 @@ const { items, layout = 'row', as: Tag = 'h3', class: cls } = Astro.props;
     border-top: 1px solid var(--color-line-strong);
   }
   .steps-k {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: var(--text-label--letter-spacing);
+    line-height: var(--text-label--line-height);
     flex: none;
-    font-size: var(--text-body-sm);
-    line-height: var(--text-body-sm--line-height);
     font-variant-numeric: tabular-nums;
     color: var(--color-muted);
   }
@@ -67,14 +69,16 @@ const { items, layout = 'row', as: Tag = 'h3', class: cls } = Astro.props;
   }
   .steps-name {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 500;
     font-size: var(--text-h3);
+    letter-spacing: var(--text-h3--letter-spacing);
     line-height: var(--text-h3--line-height);
     text-wrap: balance;
   }
   .steps p {
     max-width: 52ch;
     font-size: var(--text-body);
+    letter-spacing: var(--text-body--letter-spacing);
     line-height: var(--text-body--line-height);
     color: var(--color-ink-2);
   }
@@ -90,14 +94,16 @@ const { items, layout = 'row', as: Tag = 'h3', class: cls } = Astro.props;
     line-height: calc(var(--text-h3) * var(--text-h3--line-height));
   }
   .steps--list .steps-name {
+    font-family: var(--font-sans);
     font-size: var(--text-h4);
+    letter-spacing: var(--text-h4--letter-spacing);
     line-height: var(--text-h4--line-height);
   }
   .steps--list .steps-k {
     line-height: calc(var(--text-h4) * var(--text-h4--line-height));
   }
   .steps li:has(.steps-k:not([aria-hidden])) .steps-k {
-    width: 7em;
+    width: 8.5em;
   }
 
   /* row: every step in one line when there is room, else two or three across */
@@ -115,10 +121,11 @@ const { items, layout = 'row', as: Tag = 'h3', class: cls } = Astro.props;
     .steps--row .steps-k,
     .steps--row li:has(.steps-k:not([aria-hidden])) .steps-k {
       width: auto;
-      line-height: var(--text-body-sm--line-height);
+      line-height: var(--text-label--line-height);
     }
     .steps--row p {
       font-size: var(--text-body-sm);
+      letter-spacing: var(--text-body-sm--letter-spacing);
       line-height: var(--text-body-sm--line-height);
     }
   }

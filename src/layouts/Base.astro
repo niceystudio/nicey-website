@@ -1,17 +1,15 @@
 ---
-import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/inter';
 import { GTM_ID, SITE } from '../lib/site';
-import '@fontsource-variable/geist-mono';
-import '@fontsource/stack-sans-headline/400.css';
-import '@fontsource/pt-serif/latin-400-italic.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/global.css';
-import textLatin from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import textLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import ConsentBar from '../components/ui/ConsentBar.astro';
 import { links } from '../data/links';
 import { founder } from '../data/people';
-import geistMonoLatin from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import monoLatin from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
 // the headline face, preloaded so headlines don't re-wrap when the font swaps in
-import headlineLatin from '@fontsource/stack-sans-headline/files/stack-sans-headline-latin-400-normal.woff2?url';
+import headlineLatin from 'inter-ui/display-latin/InterDisplay-Medium-subset.woff2?url';
 
 interface Props {
   title: string;
@@ -83,7 +81,7 @@ const org = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={textLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={geistMonoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={headlineLatin} as="font" type="font/woff2" crossorigin />
     <!-- Theme before first paint: stored choice, else the system preference. -->
     <script is:inline>
