@@ -24,7 +24,7 @@ const find = <K extends ChapterBlock['kind']>(step: number, kind: K) =>
 const drift = find(0, 'rows');
 const fields = find(1, 'rows');
 const names = find(2, 'compare');
-const code = (t: string) => `<code>${t}</code>`;
+const code = (t: string) => `<code translate="no">${t}</code>`;
 // the project section above already carries the headline numbers
 const above = [...s.numbers.map((n) => n.value), '53'];
 ---

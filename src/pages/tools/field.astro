@@ -48,7 +48,7 @@ import Shell from '../../components/studio/Shell.astro';
             </select>
           </label>
           <span class="row">
-            <input type="text" name="presetName" placeholder="Preset name" />
+            <input type="text" name="presetName" aria-label="Preset name" placeholder="Preset name" />
             <button type="button" id="save-preset">Save</button>
           </span>
           <div class="row">
@@ -97,17 +97,17 @@ import Shell from '../../components/studio/Shell.astro';
           <label>Seed
             <span class="row">
               <input type="number" name="seed" value="101" step="1" />
-              <button type="button" id="dice" title="Random seed">🎲</button>
+              <button type="button" id="dice" aria-label="Random seed" title="Random seed">🎲</button>
             </span>
           </label>
           <label>Cell size <output>32</output>
-            <input type="range" name="cell" min="8" max="56" value="32" />
+            <input type="range" aria-label="Cell size" name="cell" min="8" max="56" value="32" />
           </label>
           <label>Cell gap <output>1</output>
-            <input type="range" name="gap" min="0" max="10" value="1" />
+            <input type="range" aria-label="Cell gap" name="gap" min="0" max="10" value="1" />
           </label>
           <label data-style="cover">Wash <output>0.18</output>
-            <input type="range" name="shift" min="0.02" max="0.40" step="0.01" value="0.18" />
+            <input type="range" aria-label="Wash" name="shift" min="0.02" max="0.40" step="0.01" value="0.18" />
           </label>
           <label class="check" data-style="cover"><input type="checkbox" name="featherOn" checked /> Fade edges</label>
           <label class="check" id="anim-row"><input type="checkbox" name="animate" checked /> Animate</label>
@@ -137,20 +137,20 @@ import Shell from '../../components/studio/Shell.astro';
         <fieldset data-only="rings" data-style="cover">
           <legend class="mono">RINGS</legend>
           <label>Ring spacing <output>95</output>
-            <input type="range" name="wavelength" min="50" max="220" value="95" />
+            <input type="range" aria-label="Ring spacing" name="wavelength" min="50" max="220" value="95" />
           </label>
           <label>Reach <output>950</output>
-            <input type="range" name="decay" min="300" max="2000" step="10" value="950" />
+            <input type="range" aria-label="Reach" name="decay" min="300" max="2000" step="10" value="950" />
           </label>
         </fieldset>
 
         <fieldset data-only="drops" data-style="cover">
           <legend class="mono">DROPS</legend>
           <label>Circles <output>6</output>
-            <input type="range" name="dropCount" min="1" max="12" value="6" />
+            <input type="range" aria-label="Circles" name="dropCount" min="1" max="12" value="6" />
           </label>
           <label>Largest <output>0.27</output>
-            <input type="range" name="dropMax" min="0.10" max="0.45" step="0.01" value="0.27" />
+            <input type="range" aria-label="Largest" name="dropMax" min="0.10" max="0.45" step="0.01" value="0.27" />
           </label>
           <button type="button" id="clear-drops">Clear added circles</button>
         </fieldset>

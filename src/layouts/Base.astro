@@ -75,6 +75,8 @@ const org = {
     <script type="application/ld+json" set:html={JSON.stringify(org)} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="color-scheme" content="light dark" />
+    <!-- the browser's own bar: the page colour, day here and night from the script below (--color-page in global.css) -->
+    <meta name="theme-color" content="#ffffff" />
     <!-- icons: .ico for tools that never read the SVG, SVG for modern tabs (dark-scheme aware), manifest for Android -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -94,6 +96,7 @@ const org = {
           t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.setAttribute('data-theme', t);
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#00070c';
       })();
     </script>
     {import.meta.env.DEV && <script is:inline src="http://localhost:4747/tencil.js" async></script>}

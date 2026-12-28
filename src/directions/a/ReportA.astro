@@ -71,7 +71,7 @@ const pages = [
     <Fragment slot="tabs">
       {
         pages.map((p, i) => (
-          <button type="button" role="tab" class="term-tab" aria-selected={i === 0 ? 'true' : 'false'} data-ra-tab={i}>
+          <button type="button" role="tab" class="term-tab" id={`ra-tab-${i}`} aria-controls={`ra-page-${i}`} aria-selected={i === 0 ? 'true' : 'false'} data-ra-tab={i}>
             {p.tab}
           </button>
         ))
@@ -79,7 +79,7 @@ const pages = [
     </Fragment>
     {
       pages.map((p, i) => (
-        <pre class="term-body term-cursor ra-page" role="tabpanel" tabindex="0" aria-label={`audit report: ${p.tab}`} hidden={i !== 0} data-ra-page={i}><span><span class="term-ps">$</span> {p.cmd}</span>{'\n'}<span class="term-note"># {p.note}</span>{'\n\n'}<span class="ra-wide">{p.lines.join('\n')}</span><span class="ra-narrow">{p.narrow.join('\n')}</span></pre>
+        <pre class="term-body term-cursor ra-page" role="tabpanel" tabindex="0" id={`ra-page-${i}`} aria-labelledby={`ra-tab-${i}`} hidden={i !== 0} data-ra-page={i}><span><span class="term-ps">$</span> {p.cmd}</span>{'\n'}<span class="term-note"># {p.note}</span>{'\n\n'}<span class="ra-wide">{p.lines.join('\n')}</span><span class="ra-narrow">{p.narrow.join('\n')}</span></pre>
       ))
     }
   </Terminal>

@@ -26,19 +26,19 @@ import Tool from '../../components/studio/Tool.astro';
       <label><input type="radio" name="mode" value="loop" /> On its own</label>
       <label><input type="radio" name="mode" value="still" /> Still</label>
     </div>
-    <label>Turn near the mouse <output></output><input type="range" name="turn" min="-90" max="90" step="1" data-unit="°" /></label>
-    <label>Turn all tiles <output></output><input type="range" name="rest" min="-45" max="45" step="1" data-unit="°" /></label>
-    <label>Reach, in tiles <output></output><input type="range" name="reach" min="1" max="8" step="0.5" /></label>
-    <label>Trail, in seconds at speed 1 <output></output><input type="range" name="trail" min="0.1" max="2" step="0.1" /></label>
-    <label>Speed <output></output><input type="range" name="speed" min="0.25" max="3" step="0.05" /></label>
+    <label>Turn near the mouse <output></output><input type="range" aria-label="Turn near the mouse" name="turn" min="-90" max="90" step="1" data-unit="°" /></label>
+    <label>Turn all tiles <output></output><input type="range" aria-label="Turn all tiles" name="rest" min="-45" max="45" step="1" data-unit="°" /></label>
+    <label>Reach, in tiles <output></output><input type="range" aria-label="Reach, in tiles" name="reach" min="1" max="8" step="0.5" /></label>
+    <label>Trail, in seconds at speed 1 <output></output><input type="range" aria-label="Trail, in seconds at speed 1" name="trail" min="0.1" max="2" step="0.1" /></label>
+    <label>Speed <output></output><input type="range" aria-label="Speed" name="speed" min="0.25" max="3" step="0.05" /></label>
     <label class="check"><input type="checkbox" name="hold" /> Keep the turn when the mouse leaves</label>
   </fieldset>
 
   <fieldset>
     <legend>Grid</legend>
-    <label>Tile size <output></output><input type="range" name="size" min="120" max="480" step="10" /></label>
-    <label>Gap <output></output><input type="range" name="gap" min="0" max="60" step="1" /></label>
-    <label>Corners <output></output><input type="range" name="corner" min="0" max="50" step="1" data-unit="%" /></label>
+    <label>Tile size <output></output><input type="range" aria-label="Tile size" name="size" min="120" max="480" step="10" /></label>
+    <label>Gap <output></output><input type="range" aria-label="Gap" name="gap" min="0" max="60" step="1" /></label>
+    <label>Corners <output></output><input type="range" aria-label="Corners" name="corner" min="0" max="50" step="1" data-unit="%" /></label>
   </fieldset>
 </Tool>
 

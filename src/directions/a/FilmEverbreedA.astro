@@ -12,6 +12,7 @@
  * [Code names of surface/hover and border/selected/default: confirm with Goran — same note as EverbreedHero.]
  */
 import './film.css';
+import FilmBar from './FilmBar.astro';
 
 const ICON: Record<string, string> = {
   "quill": "M6.93912 14.0328C6.7072 14.6563 6.51032 15.2331 6.33421 15.8155C7.29345 15.1189 8.43544 14.6767 9.75193 14.5121C12.2652 14.198 14.4976 12.5385 15.6279 10.4537L14.1721 8.99888L15.5848 7.58417C15.9185 7.25004 16.2521 6.91614 16.5858 6.58248C17.0151 6.15312 17.5 5.35849 18.0129 4.2149C12.4197 5.08182 8.99484 8.50647 6.93912 14.0328ZM17 8.99739L18 9.99669C17 12.9967 14 15.9967 10 16.4967C7.33146 16.8303 5.66421 18.6636 4.99824 21.9967H3C4 15.9967 6 1.99669 21 1.99669C20.0009 4.99402 19.0018 6.99313 18.0027 7.99402C17.6662 8.33049 17.3331 8.66382 17 8.99739Z",
@@ -55,20 +56,11 @@ const week = [true, true, true, true, true, true, false];
 ---
 
 <section aria-label="Everbreed in three short scenes" class="container-page cw" data-film="everbreed">
-  <div class="cw-bar" role="tablist" aria-label="Scenes">
-    {
-      chapters.map((c, i) => (
-        <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-cw-ch={i}>
-          <span class="cw-ch-n">{String(i + 1).padStart(2, '0')}</span> {c}
-          <span class="cw-ch-fill" aria-hidden="true"></span>
-        </button>
-      ))
-    }
-  </div>
+  <FilmBar chapters={chapters} />
 
   <div class="cw-stage a-grain ev-stage">
     <!-- 01 · components (real prototype components, real sizes) -->
-    <div class="cw-scene" data-cw-scene="0">
+    <div class="cw-scene" role="tabpanel" id="film-scene-0" aria-labelledby="film-tab-0" data-cw-scene="0">
       <div class="ev-grid eb">
         <div class="cw-tile ev-chips">
           <div class="eb-row">
@@ -131,7 +123,7 @@ const week = [true, true, true, true, true, true, false];
     </div>
 
     <!-- 02 · tokens -->
-    <div class="cw-scene" data-cw-scene="1" hidden>
+    <div class="cw-scene" role="tabpanel" id="film-scene-1" aria-labelledby="film-tab-1" data-cw-scene="1" hidden>
       <div class="ev-tok">
         <div class="cw-tile et-drift">
           <div class="et-top">
@@ -142,9 +134,9 @@ const week = [true, true, true, true, true, true, false];
           {
             drift.map((r, i) => (
               <div class:list={['et-row', `is-${r.type}`]} data-et-row={i}>
-                <code>{r.figma || '—'}</code>
+                <code translate="no">{r.figma || '—'}</code>
                 <span class="et-link">ID</span>
-                <code class="et-code">{r.code}</code>
+                <code class="et-code" translate="no">{r.code}</code>
               </div>
             ))
           }
@@ -157,7 +149,7 @@ const week = [true, true, true, true, true, true, false];
             {
               fields.map(([k, v, why], i) => (
                 <div class="et-f" data-et-f={i}>
-                  <code>
+                  <code translate="no">
                     <span class="et-k">"{k}"</span>: <span class="et-v">{v}</span>
                   </code>
                   <span class="et-why">{why}</span>
@@ -172,7 +164,7 @@ const week = [true, true, true, true, true, true, false];
     </div>
 
     <!-- 03 · agents -->
-    <div class="cw-scene" data-cw-scene="2" hidden>
+    <div class="cw-scene" role="tabpanel" id="film-scene-2" aria-labelledby="film-tab-2" data-cw-scene="2" hidden>
       <div class="ev-ag">
         <div class="cw-tile ea-flow">
           <span class="q-label">From spec to screen</span>
@@ -540,7 +532,7 @@ const week = [true, true, true, true, true, true, false];
     background: #fdecea;
     color: #aa2e23;
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: var(--text-caption);
     transition: background-color 250ms, color 250ms;
   }
   .et-count.is-zero {
@@ -556,7 +548,7 @@ const week = [true, true, true, true, true, true, false];
   }
   .et-head {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: var(--text-caption);
     color: #6f747b;
   }
   .et-row code {
@@ -564,7 +556,7 @@ const week = [true, true, true, true, true, true, false];
     border: 1px solid #e0e3e7;
     border-radius: 6px;
     font-family: var(--font-sans);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     overflow-wrap: anywhere;
     transition: opacity 300ms, border-color 300ms, background-color 300ms;
   }
@@ -576,7 +568,7 @@ const week = [true, true, true, true, true, true, false];
     background: #e0e3e7;
     color: #6f747b;
     font-family: var(--font-sans);
-    font-size: 10px;
+    font-size: var(--text-caption);
     opacity: 0.3;
     transition: opacity 300ms, background-color 300ms, color 300ms;
   }
@@ -634,7 +626,7 @@ const week = [true, true, true, true, true, true, false];
   }
   .et-why {
     color: #8e97a8;
-    font-size: 11px;
+    font-size: var(--text-caption);
   }
 
   /* 03 */
@@ -678,7 +670,7 @@ const week = [true, true, true, true, true, true, false];
   .ea-n,
   .ea-t {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: var(--text-caption);
     color: #6f747b;
   }
   .ea-k {

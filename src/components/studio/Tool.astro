@@ -48,10 +48,10 @@ const { name, intro, alt, description } = Astro.props;
       <fieldset>
         <legend>Logo and headline</legend>
         <label class="check"><input type="checkbox" name="logoOn" /> Show logo</label>
-        <label>Logo across <output></output><input type="range" name="logoX" min="0" max="1" step="0.005" /></label>
-        <label>Logo down <output></output><input type="range" name="logoY" min="0" max="1" step="0.005" /></label>
+        <label>Logo across <output></output><input type="range" aria-label="Logo across" name="logoX" min="0" max="1" step="0.005" /></label>
+        <label>Logo down <output></output><input type="range" aria-label="Logo down" name="logoY" min="0" max="1" step="0.005" /></label>
         <label>Headline, a line per row<textarea name="headline" rows="2" maxlength="160"></textarea></label>
-        <label>Headline size <output></output><input type="range" name="headlineSize" min="0.03" max="0.2" step="0.005" /></label>
+        <label>Headline size <output></output><input type="range" aria-label="Headline size" name="headlineSize" min="0.03" max="0.2" step="0.005" /></label>
       </fieldset>
 
       <fieldset>

@@ -101,7 +101,7 @@ export const homeArticle: Article = {
         'Coding agents read your design system literally. They cannot ask a designer what a component is for, so the system has to write it down: descriptions on every component and token, bindings to semantic tokens, and declared slots instead of layers to guess from.',
       blocks: [
         {
-          p: 'A human engineer who joins your team learns the unwritten rules in a few weeks. An agent never does. It reads the Figma file through MCP, the token files and the component code, and builds from exactly what is there. If a button is bound to <code>violet.500</code> instead of <code>color.accent</code>, the agent copies <code>violet.500</code>, and your next theme change misses that screen.',
+          p: 'A human engineer who joins your team learns the unwritten rules in a few weeks. An agent never does. It reads the Figma file through MCP, the token files and the component code, and builds from exactly what is there. If a button is bound to <code translate="no">violet.500</code> instead of <code translate="no">color.accent</code>, the agent copies <code translate="no">violet.500</code>, and your next theme change misses that screen.',
         },
         { p: 'That is why we audit for four things on top of the usual quality checks:' },
         {

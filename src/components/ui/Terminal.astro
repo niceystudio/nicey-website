@@ -22,7 +22,7 @@ const { src, tabsLabel, class: cls, ...rest } = Astro.props;
 const hasTabs = Astro.slots.has('tabs');
 ---
 
-<div class:list={['term', cls]} {...rest}>
+<div class:list={['term', cls]} translate="no" {...rest}>
   <div class="term-bar">
     {
       hasTabs && (

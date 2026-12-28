@@ -1,8 +1,11 @@
+import { selectTab, tabKeys } from './tabs';
+
 /**
  * The engine behind the case-study films (src/directions/a/Film*.astro): a chapter bar over one stage, scenes that
  * play one after another while the stage is on screen, a cursor that moves to elements and clicks.
  * Each scene gives `play` (the animation; it checks `ctx.live(id)` between steps so a newer run can take over),
  * `set` (jump to its start or finished state) and `dur` (seconds, for the chapter's fill bar — measured play length, keep in sync when a scene changes).
+ * The button in the bar (FilmBar.astro) pauses everything where it is; a scene picked while paused shows finished.
  * Reduced motion: every scene shows its finished state, the chapters switch scenes, no cursor.
  */
 export interface FilmCtx {
@@ -31,10 +34,35 @@ export function mountFilm(root: HTMLElement, scenesFor: (root: HTMLElement) => F
   const scenes = scenesFor(root);
   let run = 0;
   let visible = false;
+  let paused = false;
+  let playing = false; // a run is under way (or paused half way), so Play goes on from there
   // ?scene=2 opens a film on its second scene (review links)
   let cur = Math.min(Math.max(Number(new URLSearchParams(location.search).get('scene')) - 1 || 0, 0), scenes.length - 1);
 
-  const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  // stands still while paused, and never wakes a run that a newer one replaced
+  let waits: { id: number; left: number; from: number; timer: number; done: () => void }[] = [];
+  const arm = (w: (typeof waits)[number]) => {
+    w.from = performance.now();
+    w.timer = window.setTimeout(() => {
+      waits = waits.filter((x) => x !== w);
+      if (w.id === run) w.done();
+    }, w.left);
+  };
+  const sleep = (ms: number) =>
+    new Promise<void>((done) => {
+      const w = { id: run, left: ms, from: 0, timer: 0, done };
+      waits.push(w);
+      if (!paused) arm(w);
+    });
+  let frozen: Animation[] = []; // the transitions and animations that were moving when it was paused
+  const stop = () => {
+    run++;
+    playing = false;
+    waits.forEach((w) => clearTimeout(w.timer));
+    waits = [];
+    frozen.forEach((a) => a.cancel()); // each jumps to where it was going
+    frozen = [];
+  };
   let last = { x: 0, y: 0 };
   // ?trace=1: record where the cursor tip really is every 40 ms (review only)
   if (new URLSearchParams(location.search).has('trace')) {
@@ -92,15 +120,15 @@ export function mountFilm(root: HTMLElement, scenesFor: (root: HTMLElement) => F
     },
   };
 
-  const show = (i: number) => {
+  const show = (i: number, done = false) => {
     cur = i;
     panes.forEach((p, k) => (p.hidden = k !== i));
     chs.forEach((c, k) => {
-      c.setAttribute('aria-selected', String(k === i));
-      c.style.setProperty('--dur', `${scenes[k].dur}s`);
-      c.classList.add('is-start');
+      c.style.setProperty('--dur', done ? '0s' : `${scenes[k].dur}s`);
+      c.classList.toggle('is-start', !done);
     });
-    if (!reduced) requestAnimationFrame(() => requestAnimationFrame(() => chs[i].classList.remove('is-start')));
+    selectTab(chs, i);
+    if (!reduced && !done) requestAnimationFrame(() => requestAnimationFrame(() => chs[i].classList.remove('is-start')));
     ctx.hideCursor();
   };
 
@@ -108,11 +136,14 @@ export function mountFilm(root: HTMLElement, scenesFor: (root: HTMLElement) => F
     scenes.forEach((s) => s.set(true));
     show(cur);
     chs.forEach((c, i) => c.addEventListener('click', () => show(i)));
+    tabKeys(chs, (i) => show(i));
     return;
   }
 
   async function loop(start: number) {
-    const id = ++run;
+    stop();
+    const id = run;
+    playing = true;
     let i = start;
     while (visible && id === run) {
       show(i);
@@ -121,17 +152,42 @@ export function mountFilm(root: HTMLElement, scenesFor: (root: HTMLElement) => F
       i = (i + 1) % scenes.length;
     }
   }
-  chs.forEach((c, i) =>
-    c.addEventListener('click', () => {
-      if (visible) loop(i);
-      else show(i);
-    }),
-  );
+  const pick = (i: number) => {
+    if (paused) {
+      stop();
+      show(i, true);
+      scenes[i].set(true);
+    } else if (visible) loop(i);
+    else show(i);
+  };
+  chs.forEach((c, i) => c.addEventListener('click', () => pick(i)));
+  tabKeys(chs, pick);
+
+  const button = root.querySelector<HTMLButtonElement>('[data-cw-play]');
+  if (button) button.hidden = false;
+  button?.addEventListener('click', () => {
+    paused = !paused;
+    button.toggleAttribute('data-on', !paused);
+    button.setAttribute('aria-label', paused ? 'Play film' : 'Pause film');
+    if (paused) {
+      waits.forEach((w) => {
+        clearTimeout(w.timer);
+        w.left = Math.max(0, w.left - (performance.now() - w.from));
+      });
+      frozen = root.getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
+      frozen.forEach((a) => a.pause());
+    } else if (playing) {
+      frozen.forEach((a) => a.play());
+      frozen = [];
+      waits.forEach(arm);
+    } else if (visible) loop(cur);
+  });
   new IntersectionObserver(
     (es) => {
       visible = es[0].isIntersecting;
+      if (paused) return; // it waits where it was paused
       if (visible) loop(cur);
-      else run++;
+      else stop();
     },
     { threshold: 0.3 },
   ).observe(stage);

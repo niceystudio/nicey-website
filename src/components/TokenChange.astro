@@ -22,7 +22,7 @@ const current = 1;
   <div class="tc-box">
     <fieldset class="tc-pick">
       <legend class="caption-sm">Change the token</legend>
-      <p class="tc-token m-0">{token.split('/').map((p, i) => <>{i > 0 && <>/<wbr /></>}{p}</>)}</p>
+      <p class="tc-token m-0" translate="no">{token.split('/').map((p, i) => <>{i > 0 && <>/<wbr /></>}{p}</>)}</p>
       <div class="tc-values">
         {
           values.map((v, i) => (
