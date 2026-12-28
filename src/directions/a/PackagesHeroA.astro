@@ -84,23 +84,21 @@ const weeks = {
   .pt-scale li {
     padding-top: var(--spacing-3xs);
     border-top: 1px solid var(--color-line);
-    font-size: var(--text-body-sm);
-    letter-spacing: var(--text-body-sm--letter-spacing);
-    line-height: var(--text-body-sm--line-height);
-    color: var(--color-ink-2);
+    font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
   }
   .pt-scale li:first-child {
-    border-top-color: var(--color-ink);
+    border-top-color: var(--color-line-strong);
   }
   .pt-scale span {
     white-space: nowrap;
   }
+  /* the week from the headline */
   .pt-done span {
-    padding: 2px var(--spacing-2xs);
-    margin-left: calc(-1 * var(--spacing-2xs));
-    border-radius: 6px;
-    background: var(--color-ink);
-    color: var(--color-on-ink);
+    font-weight: 500;
+    color: var(--color-ink);
   }
 
   /* ---------- the packages, as long as they take ---------- */
@@ -176,16 +174,22 @@ const weeks = {
     justify-content: space-between;
     padding-block: 0;
   }
+  /* no bar is as dark as the button: Get a free audit is what the eye goes to first (Goran, 28 Dec) */
   .pt-ai-ready-sprint {
-    --bar: var(--color-navy);
-    --on-bar: #ffffff;
-  }
-  :global(:root[data-theme='dark']) .pt-ai-ready-sprint {
-    --bar: var(--color-accent-solid);
-  }
-  .pt-ai-feature {
     --bar: var(--color-ice);
     --on-bar: var(--color-navy);
+  }
+  .pt-ai-feature {
+    --bar: var(--color-ice-soft);
+    --on-bar: var(--color-navy);
+  }
+  /* after dark the button is the brightest thing, so here the sprint is the deep blue */
+  :global(:root[data-theme='dark']) .pt-ai-ready-sprint {
+    --bar: var(--color-accent-solid);
+    --on-bar: #ffffff;
+  }
+  :global(:root[data-theme='dark']) .pt-ai-feature {
+    --bar: var(--color-ice);
   }
   /* no end: it fades out past the last week */
   .pt-systems-partner {
@@ -295,16 +299,13 @@ const weeks = {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       grid-auto-rows: auto;
       border-bottom: 0;
-      background: linear-gradient(var(--color-ink), var(--color-ink)) 0 43px / 100% 1px no-repeat;
+      background: linear-gradient(var(--color-line-strong), var(--color-line-strong)) 0 43px / 100% 1px no-repeat;
     }
     .pt-scale li,
     .pt-scale li:first-child {
       padding: var(--spacing-2xs) 0 0 var(--spacing-2xs);
       border-top: 0;
       border-left: 1px solid var(--color-line);
-    }
-    .pt-done span {
-      margin-left: calc(-1 * var(--spacing-3xs));
     }
     .pt-bars {
       grid-area: 2 / 1;

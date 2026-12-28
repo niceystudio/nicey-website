@@ -1,5 +1,6 @@
 ---
 import { links } from '../data/links';
+import { siteNav } from '../data/nav';
 import ThemeToggle from './ThemeToggle.astro';
 import Button from './ui/Button.astro';
 import Logo from './ui/Logo.astro';
@@ -18,14 +19,7 @@ const { variant = 'home', home = '/', overlay = false } = Astro.props;
 // one menu on every page (Emir, 11 Nov); on other pages the links go back to the homepage sections
 const base = variant === 'case' ? home : '';
 // nav A (Emir, 13 Nov), plain since 16 Nov: no numbers, no reading line (it didn't work on the case pages).
-// Goran 27 Nov: the two service pages lead the menu, then the homepage sections.
-const nav = [
-  { label: 'Design systems', href: links.exploreDesignSystems },
-  { label: 'Product design', href: links.exploreProductDesign },
-  // Goran 21 Dec: Packages joins the menu; How we work and FAQ anchors dropped to keep it short
-  { label: 'Packages', href: '/packages' },
-  ...[{ id: 'work', label: 'Work' }].map((n) => ({ label: n.label, href: `${base}#${n.id}` })),
-];
+const nav = siteNav(base);
 const path = Astro.url.pathname.replace(/\/$/, '');
 const current = (href: string) => (href.startsWith('/') && path === href ? 'page' : undefined);
 const audit = variant === 'case' ? `${home}#audit` : '#audit';
