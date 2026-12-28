@@ -36,6 +36,7 @@ const ogImageUrl = ogImage && new URL(ogImage, (Astro.site ?? SITE)).href;
 const siteUrl = (Astro.site ?? SITE).href;
 // only the live site counts visits, not previews, local builds or Lighthouse
 const gtm = process.env.VERCEL_ENV === 'production' ? GTM_ID : undefined;
+const tint = logoTint(new URL(canonical).pathname);
 // who we are, said the same way as the footer and the home page; sameAs = the profiles in links.ts
 const org = {
   '@context': 'https://schema.org',
@@ -80,7 +81,7 @@ const org = {
     <meta name="theme-color" content="#ffffff" />
     <!-- icons: .ico for tools that never read the SVG, SVG for modern tabs (white in a dark browser, and in the colours of the service pages), manifest for Android -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href={faviconFor(logoTint(new URL(canonical).pathname))} />
+    <link rel="icon" type="image/svg+xml" href={faviconFor(tint)} data-favicon={tint} />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={textLatin} as="font" type="font/woff2" crossorigin />
@@ -105,5 +106,12 @@ const org = {
   <body>
     <slot />
     <ConsentBar gtm={gtm} />
+    <script>
+      import { animateFavicon } from '../lib/favicon';
+
+      // the service pages keep their one colour, and hold still
+      const icon = document.querySelector<HTMLLinkElement>('link[data-favicon="both"]');
+      if (icon) animateFavicon(icon);
+    </script>
   </body>
 </html>
