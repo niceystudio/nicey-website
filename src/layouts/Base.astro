@@ -1,4 +1,5 @@
 ---
+import { faviconFor, logoTint } from '../lib/logo';
 import '@fontsource-variable/inter';
 import { GTM_ID, SITE } from '../lib/site';
 import '@fontsource/ibm-plex-mono/latin-400.css';
@@ -77,9 +78,9 @@ const org = {
     <meta name="color-scheme" content="light dark" />
     <!-- the browser's own bar: the page colour, day here and night from the script below (--color-page in global.css) -->
     <meta name="theme-color" content="#ffffff" />
-    <!-- icons: .ico for tools that never read the SVG, SVG for modern tabs (dark-scheme aware), manifest for Android -->
+    <!-- icons: .ico for tools that never read the SVG, SVG for modern tabs (white in a dark browser, and in the colours of the service pages), manifest for Android -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={faviconFor(logoTint(new URL(canonical).pathname))} />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={textLatin} as="font" type="font/woff2" crossorigin />

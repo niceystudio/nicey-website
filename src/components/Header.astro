@@ -1,6 +1,7 @@
 ---
 import { links } from '../data/links';
 import { siteNav } from '../data/nav';
+import { logoTint } from '../lib/logo';
 import ThemeToggle from './ThemeToggle.astro';
 import Button from './ui/Button.astro';
 import Logo from './ui/Logo.astro';
@@ -28,7 +29,7 @@ const audit = variant === 'case' ? `${home}#audit` : '#audit';
 <a href="#main" class="skip-link pill pill-ink pill-sm">Skip to content</a>
 <header class:list={['site-head', overlay ? 'site-head--overlay' : 'border-b border-line', overlay === 'pale' && 'site-head--pale']} data-site-head>
   <nav aria-label="Main" class="head-nav container-page py-4">
-    <a href={home === '/' ? links.home : home} class="hit head-logo"><Logo name tone={overlay === 'pale' ? 'color' : overlay ? 'white' : 'auto'} size={32} label="Nicey, home" /></a>
+    <a href={home === '/' ? links.home : home} class="hit head-logo"><Logo name tone={overlay === 'pale' ? 'color' : overlay ? 'white' : 'auto'} tint={logoTint(path)} size={32} label="Nicey, home" /></a>
     <!-- desktop: everything on one row -->
     <!-- desktop: links in the middle, Free audit + theme on the right (Emir, 12 Nov) -->
     <div class="head-row head-links text-body">

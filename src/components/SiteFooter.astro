@@ -5,6 +5,7 @@
  */
 import Logo from './ui/Logo.astro';
 import { links } from '../data/links';
+import { BANDS, type Tint } from '../lib/light-field';
 import { publishedCaseStudies, caseHref } from '../data/case-studies';
 
 /* 24 Nov: the footer is Direction A's only. The Human | Machine switch, the animated wordmark and the extra audit
@@ -14,7 +15,10 @@ interface Props {
   mdHref?: string;
   /** kept for callers; every page is Direction A now */
   directionA?: boolean;
+  /** dark, for pages that end on <BookCallA place="closing" />: the same tint as there, the light fades into it */
+  band?: Tint;
 }
+const { band } = Astro.props;
 const year = new Date().getFullYear();
 const cols = [
   {
@@ -40,10 +44,10 @@ const contact = [
 ];
 ---
 
-<footer class="site-foot border-t border-line">
+<footer class:list={['site-foot', band ? 'site-foot--band' : 'border-t border-line']} style={band && `--color-band:${BANDS[band]}`}>
   <div class="container-page site-foot-grid">
     <div class="flex max-w-[36ch] flex-col gap-4">
-      <a href={links.home} class="hit self-start"><Logo name size={40} label="Nicey, home" /></a>
+      <a href={links.home} class="hit self-start"><Logo name tone={band ? 'white' : 'auto'} size={40} label="Nicey, home" /></a>
       <p class="m-0 text-body-sm text-pretty text-ink-2">
         Nicey Studio is a design systems studio for legacy products and teams scaling with agents. We turn drifted UI
         into one system of tokens, components and documentation that designers, engineers and coding agents read the
@@ -97,6 +101,18 @@ const contact = [
 <style>
   .site-foot {
     padding-block: var(--spacing-2xl) var(--spacing-lg);
+  }
+  /* the same colours by day and by night */
+  .site-foot--band {
+    --color-ink: var(--color-on-band);
+    --color-ink-2: color-mix(in srgb, var(--color-on-band) 74%, var(--color-band));
+    --color-line: var(--color-term-rule);
+    --color-focus: var(--color-on-band);
+    position: relative;
+    margin-top: -1px;
+    padding-top: var(--spacing-lg);
+    background: var(--color-band);
+    color: var(--color-ink);
   }
   .site-foot-grid {
     display: flex;

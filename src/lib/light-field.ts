@@ -95,6 +95,9 @@ export const RAMPS: Record<Tint, string[]> = {
   pink: '#0e0109 #260219 #480730 #5c1542 #6e2453 #7f3363 #914374 #a25284 #b36195 #c371a5 #d382b5 #e193c4 #efa4d3 #fcb6e2 #fecdec #ffe8f6 #fff4fb'.split(' '),
 };
 
+/** the dark a light fades into at the end of a page: the brand navy, and the same depth in the pink light's colour */
+export const BANDS: Record<Tint, string> = { blue: 'var(--color-navy)', pink: RAMPS.pink[1] };
+
 /** the white version: white in the light and in the depth of the folds, colour only where one turns into the other */
 const WHITE_RAMPS: Record<Tint, string[]> = {
   blue: '#ffffff #f0f8fe #e1f1fc #d2eafa #c3e3f9 #b7ddf7 #abd6f4 #9fd0f2 #acd6f4 #b9ddf6 #c6e4f8 #d4eaf9 #e1f0fb #eef7fd #f4fafe #f9fcfe #ffffff'.split(' '),

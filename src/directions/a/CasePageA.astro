@@ -2,7 +2,7 @@
 /**
  * A case study page: the shell and the sections every case study shares.
  *   hero on the light → the project (facts, story, numbers) → slot: what is particular to this project
- *   → working together → questions → call on the light → more case studies
+ *   → working together → questions → more case studies → call on the light
  *
  * Data: src/data/case-studies.ts.
  * The m key swaps the page for its Markdown twin (MachineView).
@@ -122,7 +122,6 @@ const team = [
       </section>
 
       {answered.length > 0 && <Faq items={answered} heading="About this project" id="questions" />}
-      <BookCallA tint={tint} />
 
       <section id="more" aria-labelledby="more-head" class="container-page cp-sec">
         <SectionHead id="more-head">More case studies</SectionHead>
@@ -136,9 +135,11 @@ const team = [
           ))}
         </ul>
       </section>
+
+      <BookCallA tint={tint} />
     </main>
     <div class="cp-machine"><MachineView markdown={caseMarkdown(s, pageUrl)} mdHref={mdHref} /></div>
-    <SiteFooter mdHref={mdHref} directionA />
+    <SiteFooter mdHref={mdHref} directionA band={tint} />
   </div>
 </Base>
 

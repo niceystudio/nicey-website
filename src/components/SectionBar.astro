@@ -5,6 +5,7 @@
  * Goran 28 Dec: it no longer lists the sections of the page, that was confusing next to the site's own links.
  */
 import { siteNav } from '../data/nav';
+import { logoTint } from '../lib/logo';
 import Button from './ui/Button.astro';
 import Logo from './ui/Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
@@ -15,7 +16,7 @@ const home = path === '' ? '' : '/';
 
 <div class="sb" data-section-bar>
   <div class="sb-bar">
-    <a href="/" class="sb-logo"><Logo size={28} label="Nicey, home" /></a>
+    <a href="/" class="sb-logo"><Logo tint={logoTint(path)} size={28} label="Nicey, home" /></a>
     <button type="button" class="sb-toggle" aria-expanded="false" aria-controls="section-bar-menu" data-sb-toggle>
       Menu
       <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
