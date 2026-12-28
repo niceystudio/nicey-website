@@ -9,10 +9,8 @@
 /* chapter bar: tabs on the page, the active one filled while it plays */
 .cw-bar {
   display: flex;
-  border: 1px solid var(--a-rule);
-  border-bottom: 0;
-  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-  background: var(--color-surface);
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -61,6 +59,47 @@
 .cw-bar button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
+}
+
+/* the tabs and the pause button share one frame; on phones the tabs scroll and the button stays (FilmBar.astro) */
+.cw-head {
+  display: flex;
+  border: 1px solid var(--a-rule);
+  border-bottom: 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.cw-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--a-rule);
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: color 160ms var(--ease-out);
+}
+.cw-play[hidden],
+.cw-i-pause,
+.cw-play[data-on] .cw-i-play {
+  display: none;
+}
+.cw-play[data-on] .cw-i-pause {
+  display: block;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cw-play:hover {
+    color: var(--color-ink);
+  }
+}
+.cw-play:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -4px;
 }
 
 /* the canvas: a quiet grey stage like Bitovi's component wall; one height so scenes don't jump */
@@ -131,7 +170,7 @@
 }
 .cw-name {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: var(--text-caption);
   color: #6b7588;
   transition: color 200ms;
 }

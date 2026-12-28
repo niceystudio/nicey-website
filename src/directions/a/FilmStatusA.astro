@@ -9,6 +9,7 @@
  *   03 Bulk — many tests at once, with an honest answer: "6 tests can move to completed, 2 can't".
  */
 import './film.css';
+import FilmBar from './FilmBar.astro';
 
 const chapters = ['Draw', 'Move', 'Bulk'];
 const nodes = [
@@ -44,20 +45,11 @@ const tests = [
 ---
 
 <section aria-label="QBench status workflows in three short scenes" class="container-page cw" data-film="status">
-  <div class="cw-bar" role="tablist" aria-label="Scenes">
-    {
-      chapters.map((c, i) => (
-        <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-cw-ch={i}>
-          <span class="cw-ch-n">{String(i + 1).padStart(2, '0')}</span> {c}
-          <span class="cw-ch-fill" aria-hidden="true"></span>
-        </button>
-      ))
-    }
-  </div>
+  <FilmBar chapters={chapters} />
 
   <div class="cw-stage a-grain">
     <!-- 01 · draw -->
-    <div class="cw-scene" data-cw-scene="0">
+    <div class="cw-scene" role="tabpanel" id="film-scene-0" aria-labelledby="film-tab-0" data-cw-scene="0">
       <div class="fd">
         <div class="cw-tile fd-side">
           <div class="fd-top">
@@ -108,7 +100,7 @@ const tests = [
     </div>
 
     <!-- 02 · move -->
-    <div class="cw-scene" data-cw-scene="1" hidden>
+    <div class="cw-scene" role="tabpanel" id="film-scene-1" aria-labelledby="film-tab-1" data-cw-scene="1" hidden>
       <div class="fm">
         <div class="cw-tile fm-src">
           <span class="fd-k">Starts from</span>
@@ -149,7 +141,7 @@ const tests = [
     </div>
 
     <!-- 03 · bulk -->
-    <div class="cw-scene" data-cw-scene="2" hidden>
+    <div class="cw-scene" role="tabpanel" id="film-scene-2" aria-labelledby="film-tab-2" data-cw-scene="2" hidden>
       <div class="fb">
         <div class="cw-tile fb-table">
           <div class="fb-top">

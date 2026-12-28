@@ -27,7 +27,7 @@ export const designSystemsArticle: Article = {
           table: {
             head: ['Layer', 'What it holds', 'Example'],
             rows: [
-              ['Tokens', 'Named values: colour, type, spacing, radius, elevation, motion', '<code>color.accent</code>, <code>space.md</code>'],
+              ['Tokens', 'Named values: colour, type, spacing, radius, elevation, motion', '<code translate="no">color.accent</code>, <code translate="no">space.md</code>'],
               ['Components', 'Reusable UI built only from tokens, with every state and property', 'Button, Input, Table, Dialog'],
               ['Patterns', 'Components combined to solve recurring problems', 'Filters, empty states, multi-step forms'],
               ['Documentation', 'What each part is, when to use it, what it must never do', 'One line in Figma, the contract in code'],
@@ -76,9 +76,9 @@ export const designSystemsArticle: Article = {
             head: ['Check', 'Why an agent needs it', 'Fail looks like'],
             rows: [
               ['Component descriptions', 'Tells the agent what a component is for and when not to use it', 'Agent uses a Tag where a Badge belongs'],
-              ['Semantic token binding', 'The agent copies the token it sees; semantic tokens survive theme changes', '<code>violet.500</code> hard-wired into a new screen'],
+              ['Semantic token binding', 'The agent copies the token it sees; semantic tokens survive theme changes', '<code translate="no">violet.500</code> hard-wired into a new screen'],
               ['Declared slots', 'Icons and actions are properties, not layers to reverse-engineer', 'Agent rebuilds an input with a custom icon wrapper'],
-              ['Token descriptions', 'Explains intent, so the agent picks the right one of two similar tokens', '<code>surface.raised</code> used for a disabled state'],
+              ['Token descriptions', 'Explains intent, so the agent picks the right one of two similar tokens', '<code translate="no">surface.raised</code> used for a disabled state'],
             ],
           },
         },
@@ -98,7 +98,7 @@ export const designSystemsArticle: Article = {
         'Good token architecture has three layers: primitives hold the raw palette and scales, semantic tokens name what a value is for, and component tokens map those meanings onto specific parts. Every token also gets a narrowed scope, a code name and an ID that survives renames.',
       blocks: [
         {
-          p: 'Primitives answer “what values exist?” (<code>violet.500</code>, <code>space.4</code>). Semantic tokens answer “what is this for?” (<code>color.accent</code>, <code>border.critical.default</code>). Component tokens answer “what does this part use?” (<code>button.surface.primary.hover</code>). Themes and brands swap the semantic layer; components never have to change.',
+          p: 'Primitives answer “what values exist?” (<code translate="no">violet.500</code>, <code translate="no">space.4</code>). Semantic tokens answer “what is this for?” (<code translate="no">color.accent</code>, <code translate="no">border.critical.default</code>). Component tokens answer “what does this part use?” (<code translate="no">button.surface.primary.hover</code>). Themes and brands swap the semantic layer; components never have to change.',
         },
         {
           p: 'At QBench the three layers came to 256 primitives and 178 semantic tokens, with component tokens on top, and 99.5% of values across 1,610 component variants are bound to a token.',

@@ -60,17 +60,17 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}.ligh
           <label><input type="radio" name="tint" value="blue" checked /> Blue</label>
           <label><input type="radio" name="tint" value="pink" /> Pink</label>
         </div>
-        <label>Glow behind the logo <output></output><input type="range" name="glow" min="0" max="1" step="0.01" /></label>
-        <label>Grain <output></output><input type="range" name="grain" min="0" max="4" step="0.1" /></label>
-        <label>Speed <output></output><input type="range" name="speed" min="0.25" max="3" step="0.05" /></label>
+        <label>Glow behind the logo <output></output><input type="range" aria-label="Glow behind the logo" name="glow" min="0" max="1" step="0.01" /></label>
+        <label>Grain <output></output><input type="range" aria-label="Grain" name="grain" min="0" max="4" step="0.1" /></label>
+        <label>Speed <output></output><input type="range" aria-label="Speed" name="speed" min="0.25" max="3" step="0.05" /></label>
       </fieldset>
 
       <fieldset>
         <legend>Curtain</legend>
-        <label>Angle <output></output><input type="range" name="angle" min="-45" max="45" step="1" /></label>
-        <label>Softness <output></output><input type="range" name="softness" min="0.2" max="2" step="0.01" /></label>
-        <label>Waves <output></output><input type="range" name="waves" min="0" max="8" step="0.1" /></label>
-        <label>Slide <output></output><input type="range" name="slide" min="-0.4" max="0.5" step="0.001" /></label>
+        <label>Angle <output></output><input type="range" aria-label="Angle" name="angle" min="-45" max="45" step="1" /></label>
+        <label>Softness <output></output><input type="range" aria-label="Softness" name="softness" min="0.2" max="2" step="0.01" /></label>
+        <label>Waves <output></output><input type="range" aria-label="Waves" name="waves" min="0" max="8" step="0.1" /></label>
+        <label>Slide <output></output><input type="range" aria-label="Slide" name="slide" min="-0.4" max="0.5" step="0.001" /></label>
         <label>Seed (0 is the Figma pose)<input type="number" name="seed" min="0" max="99999" step="1" /></label>
       </fieldset>
 
@@ -78,8 +78,8 @@ const css = `.light{${room('blue')}}.light[data-tint=pink]{${room('pink')}}.ligh
         <legend>Logo and tagline</legend>
         <label class="check"><input type="checkbox" name="logoOn" /> Show logo</label>
         <label class="check"><input type="checkbox" name="taglineOn" /> Show tagline</label>
-        <label>Logo across <output></output><input type="range" name="logoX" min="0" max="1" step="0.001" /></label>
-        <label>Logo down <output></output><input type="range" name="logoY" min="0" max="1" step="0.001" /></label>
+        <label>Logo across <output></output><input type="range" aria-label="Logo across" name="logoX" min="0" max="1" step="0.001" /></label>
+        <label>Logo down <output></output><input type="range" aria-label="Logo down" name="logoY" min="0" max="1" step="0.001" /></label>
       </fieldset>
 
       <fieldset>

@@ -1,47 +1,33 @@
 ---
 /**
- * The bar that comes in from the top once the page's own navigation has scrolled away with the light (the pages with <Header overlay />). It names the
- * section you are in and opens a menu with every section and the other pages. The same idea as the floating bar on
- * babarogic.com, at the top instead of the bottom.
+ * The bar that comes in from the top once the page's own navigation has scrolled away: the logo, the site's menu and
+ * Free audit. On phones the menu sits behind a button.
+ * Goran 28 Dec: it no longer lists the sections of the page, that was confusing next to the site's own links.
  */
-import { links } from '../data/links';
+import { siteNav } from '../data/nav';
 import Button from './ui/Button.astro';
 import Logo from './ui/Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
-interface Props {
-  /** the sections, by id, in page order */
-  sections: { id: string; label: string }[];
-}
-const { sections } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '');
-const pages = [
-  { href: links.exploreDesignSystems, label: 'Design systems' },
-  { href: links.exploreProductDesign, label: 'Product design' },
-  { href: '/packages', label: 'Compare packages' },
-  ...(path === '' ? [] : [{ href: '/#work', label: 'Our work' }]),
-].filter((p) => p.href !== path);
+const home = path === '' ? '' : '/';
 ---
 
 <div class="sb" data-section-bar>
   <div class="sb-bar">
     <a href="/" class="sb-logo"><Logo size={28} label="Nicey, home" /></a>
     <button type="button" class="sb-toggle" aria-expanded="false" aria-controls="section-bar-menu" data-sb-toggle>
-      <span class="sr-only">Menu, now at: </span>
-      <span data-sb-current>Jump to section</span>
+      Menu
       <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
     </button>
-    <Button href={path === '' ? '#audit' : '/#audit'} size="sm">Free audit</Button>
+    <nav class="sb-menu" id="section-bar-menu" aria-label="Pages">
+      <ul role="list">
+        {siteNav(home).map((n) => <li><a href={n.href} aria-current={n.href === path ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+      <div class="sb-theme"><span>Theme</span><ThemeToggle /></div>
+    </nav>
+    <Button href={`${home}#audit`} size="sm">Free audit</Button>
   </div>
-  <nav class="sb-menu" id="section-bar-menu" aria-label="Sections and pages" data-sb-menu>
-    <ul>
-      {sections.map((s) => <li><a href={`#${s.id}`} data-sb-link={s.id}>{s.label}</a></li>)}
-    </ul>
-    <ul class="sb-pages">
-      {pages.map((p) => <li><a href={p.href}>{p.label}</a></li>)}
-    </ul>
-    <div class="sb-theme"><span>Theme</span><ThemeToggle /></div>
-  </nav>
 </div>
 
 <style>
@@ -59,14 +45,11 @@ const pages = [
     transform: translate(-50%, 0);
     visibility: visible;
   }
-  .sb-bar,
-  .sb-menu {
+  .sb-bar {
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-code);
     background: var(--color-page);
     box-shadow: var(--shadow-sm);
-  }
-  .sb-bar {
     display: flex;
     align-items: center;
     gap: var(--spacing-3xs);
@@ -79,14 +62,10 @@ const pages = [
     width: 44px;
     height: 44px;
   }
-  /* a fixed width, so the bar does not change size as the section changes */
   .sb-toggle {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--spacing-2xs);
-    width: 176px;
-    min-width: 0;
     min-height: 44px;
     padding: 0 var(--spacing-xs);
     border: 0;
@@ -98,11 +77,6 @@ const pages = [
     white-space: nowrap;
     cursor: pointer;
   }
-  /* a long name is cut off here; the menu shows it in full */
-  .sb-toggle [data-sb-current] {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .sb-toggle svg {
     flex: none;
     transition: transform 200ms var(--ease-out);
@@ -111,6 +85,10 @@ const pages = [
     transform: rotate(180deg);
   }
   .sb-menu {
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-code);
+    background: var(--color-page);
+    box-shadow: var(--shadow-sm);
     position: absolute;
     top: calc(100% + var(--spacing-2xs));
     inset-inline: 0;
@@ -148,7 +126,6 @@ const pages = [
     background: var(--color-surface);
     color: var(--color-ink);
   }
-  .sb-pages,
   .sb-theme {
     margin-top: 6px !important;
     padding-top: 6px !important;
@@ -170,9 +147,31 @@ const pages = [
       color: var(--color-ink);
     }
   }
-  @media (max-width: 374px) {
-    .sb-toggle {
-      width: clamp(136px, 100vw - 204px, 176px);
+  /* the same width as the header's own switch: the links stand in the bar, the theme button is up in the header */
+  @media (min-width: 900px) {
+    .sb-toggle,
+    .sb-theme {
+      display: none;
+    }
+    .sb-menu {
+      position: static;
+      max-height: none;
+      overflow: visible;
+      padding: 0 var(--spacing-xs);
+      border: 0;
+      background: none;
+      box-shadow: none;
+      opacity: 1;
+      visibility: inherit;
+      transform: none;
+      transition: none;
+    }
+    .sb-menu ul {
+      display: flex;
+      gap: var(--spacing-3xs);
+    }
+    .sb-menu a {
+      white-space: nowrap;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -189,9 +188,6 @@ const pages = [
   const head = document.querySelector<HTMLElement>('[data-site-head]');
   if (bar && head) {
     const toggle = bar.querySelector<HTMLButtonElement>('[data-sb-toggle]')!;
-    const label = bar.querySelector<HTMLElement>('[data-sb-current]')!;
-    const links = [...bar.querySelectorAll<HTMLAnchorElement>('[data-sb-link]')];
-    const none = label.textContent!;
 
     const open = (on: boolean) => {
       bar.toggleAttribute('data-open', on);
@@ -218,21 +214,5 @@ const pages = [
       bar.toggleAttribute('data-shown', !e.isIntersecting);
       if (e.isIntersecting) open(false);
     }).observe(head);
-
-    // the section you are in is the one that crosses a line 40% down the screen
-    const on = new Set<string>();
-    const seen = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) on[e.isIntersecting ? 'add' : 'delete'](e.target.id);
-        const now = links.find((a) => on.has(a.dataset.sbLink!));
-        for (const a of links) a === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
-        label.textContent = now?.textContent ?? none;
-      },
-      { rootMargin: '-40% 0px -60% 0px' },
-    );
-    for (const a of links) {
-      const section = document.getElementById(a.dataset.sbLink!);
-      if (section) seen.observe(section);
-    }
   }
 </script>

@@ -14,6 +14,7 @@
  * NOTE: hover / pressed token names in scene 2 follow the default's pattern — check them against the QBench file.
  */
 import './film.css';
+import FilmBar from './FilmBar.astro';
 
 const chapters = ['Components', 'Variables', 'Agent docs'];
 const collections = [
@@ -53,20 +54,11 @@ const log = [
 ---
 
 <section aria-label="The QBench system in three short scenes" class="container-page cw" data-film="qbench">
-  <div class="cw-bar" role="tablist" aria-label="Scenes">
-    {
-      chapters.map((c, i) => (
-        <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-cw-ch={i}>
-          <span class="cw-ch-n">{String(i + 1).padStart(2, '0')}</span> {c}
-          <span class="cw-ch-fill" aria-hidden="true"></span>
-        </button>
-      ))
-    }
-  </div>
+  <FilmBar chapters={chapters} />
 
   <div class="cw-stage a-grain">
     <!-- ───────── scene 1 · components ───────── -->
-    <div class="cw-scene" data-cw-scene="0">
+    <div class="cw-scene" role="tabpanel" id="film-scene-0" aria-labelledby="film-tab-0" data-cw-scene="0">
       <div class="cw-grid">
         <div class="cw-tile cw-in">
           <div class="q-field">
@@ -120,7 +112,7 @@ const log = [
     </div>
 
     <!-- ───────── scene 2 · variables ───────── -->
-    <div class="cw-scene" data-cw-scene="1" hidden>
+    <div class="cw-scene" role="tabpanel" id="film-scene-1" aria-labelledby="film-tab-1" data-cw-scene="1" hidden>
       <div class="sv">
         <div class="cw-tile sv-coll">
           <span class="q-label">Variables</span>
@@ -141,12 +133,12 @@ const log = [
           {
             chain.map((r, i) => (
               <div class="sv-row" data-sv-row={i}>
-                <span class="sv-chip">
+                <span class="sv-chip" translate="no">
                   <span class:list={['sv-sw', r.ring && 'sv-sw--ring']} style={`--sw:${r.hex}`}></span>
                   <span set:html={slashes(r.prim)} />
                 </span>
                 <span class="sv-arr" aria-hidden="true"></span>
-                <span class="sv-chip sv-chip--tok" set:html={slashes(r.token)} />
+                <span class="sv-chip sv-chip--tok" translate="no" set:html={slashes(r.token)} />
                 <span class="sv-arr" aria-hidden="true"></span>
                 <span class="sv-state">{r.state}</span>
               </div>
@@ -161,7 +153,7 @@ const log = [
     </div>
 
     <!-- ───────── scene 3 · agent docs ───────── -->
-    <div class="cw-scene" data-cw-scene="2" hidden>
+    <div class="cw-scene" role="tabpanel" id="film-scene-2" aria-labelledby="film-tab-2" data-cw-scene="2" hidden>
       <div class="sa3">
         <div class="cw-tile sa3-doc">
           <span class="sa3-file">Input.md · written for people and agents</span>
@@ -264,7 +256,7 @@ const log = [
   }
   .sv-head {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: var(--text-caption);
     color: #6b7588;
   }
   .sv-row {
@@ -283,7 +275,7 @@ const log = [
     border: 1px solid #e3e7ee;
     border-radius: 6px;
     font-family: var(--font-sans);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     overflow-wrap: anywhere;
   }
   .sv-chip--tok {
@@ -320,7 +312,7 @@ const log = [
   }
   .sv-state {
     font-family: var(--font-sans);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     color: #6b7588;
   }
   /* phones (Emir, 28 Nov: the names broke letter by letter in three narrow columns): each row reads top to bottom
@@ -338,7 +330,6 @@ const log = [
     }
     .sv-state {
       order: -1;
-      font-size: 11px;
     }
     .sv-chip {
       justify-self: start;
@@ -389,7 +380,7 @@ const log = [
   }
   .sa3-file {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: var(--text-caption);
     color: #6b7588;
   }
   .sa3-md {
@@ -418,7 +409,7 @@ const log = [
   }
   .md-code {
     font-family: var(--font-sans);
-    font-size: 11.5px;
+    font-size: var(--text-caption);
     color: #244d9e;
   }
   .sa3-log {

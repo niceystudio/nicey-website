@@ -110,13 +110,13 @@ const tabList = [
     )}
     <!-- no aria-live here: it types every 16 ms and tours on its own; a picked state is announced in [data-qw-live] (20 Nov review) -->
     <p class="sr-only" aria-live="polite" data-qw-live></p>
-    <div class="qw-agent term" data-md-skip>
+    <div class="qw-agent term" translate="no" data-md-skip>
       {
         tabs ? (
           <div class="qw-agent-bar term-bar">
             <div class="qw-tabs term-tabs" role="tablist" aria-label="Who is reading">
               {tabList.map((t, i) => (
-                <button type="button" role="tab" class="qw-tab term-tab" data-tab={t.id} aria-selected={(terminal ? i === 0 : i === 2) ? 'true' : 'false'}>
+                <button type="button" role="tab" class="qw-tab term-tab" id={`qw-tab-${t.id}`} aria-controls="qw-panel" data-tab={t.id} aria-selected={(terminal ? i === 0 : i === 2) ? 'true' : 'false'}>
                   {t.label}
                 </button>
               ))}
@@ -134,7 +134,7 @@ const tabList = [
           </div>
         )
       }
-      <pre class="qw-agent-out term-body term-cursor" data-out>{tabs ? readers[0][terminal ? 'figma' : 'agent'].join('\n') : states[0].read.join('\n')}</pre>
+      <pre class="qw-agent-out term-body term-cursor" id={tabs ? 'qw-panel' : undefined} role={tabs ? 'tabpanel' : undefined} aria-labelledby={tabs ? `qw-tab-${terminal ? 'figma' : 'agent'}` : undefined} data-out>{tabs ? readers[0][terminal ? 'figma' : 'agent'].join('\n') : states[0].read.join('\n')}</pre>
     </div>
   </div>
   {
@@ -357,6 +357,7 @@ const tabList = [
     const showTab = (id: string) => {
       tab = id;
       selectTab(tabEls, tabEls.findIndex((x) => x.dataset.tab === id));
+      out.setAttribute('aria-labelledby', `qw-tab-${id}`);
       if (srcEl) srcEl.textContent = SRC[tab];
       read(current);
     };

@@ -1,0 +1,39 @@
+---
+/**
+ * The bar above a case-study film: one tab per scene, and the button that pauses the film. The engine is
+ * src/lib/film.ts, the look is film.css. Each scene carries role="tabpanel", id="film-scene-N" and
+ * aria-labelledby="film-tab-N", counted from 0.
+ */
+interface Props {
+  chapters: readonly string[];
+}
+const { chapters } = Astro.props;
+---
+
+<div class="cw-head">
+  <div class="cw-bar" role="tablist" aria-label="Scenes">
+    {
+      chapters.map((c, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`film-tab-${i}`}
+          aria-controls={`film-scene-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-cw-ch={i}
+        >
+          <span class="cw-ch-n">{String(i + 1).padStart(2, '0')}</span> {c}
+          <span class="cw-ch-fill" aria-hidden="true"></span>
+        </button>
+      ))
+    }
+  </div>
+  {/* shown by film.ts, and only when the film moves */}
+  <button type="button" class="cw-play" data-cw-play data-on aria-label="Pause film" hidden>
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <path class="cw-i-play" d="M7 4.8v10.4a.6.6 0 0 0 .92.5l8.1-5.2a.6.6 0 0 0 0-1l-8.1-5.2A.6.6 0 0 0 7 4.8Z"></path>
+      <path class="cw-i-pause" d="M5.5 4.5h3v11h-3zM11.5 4.5h3v11h-3z"></path>
+    </svg>
+  </button>
+</div>

@@ -64,6 +64,8 @@
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => {
       b.setAttribute('aria-pressed', String(dark));
     });
+    const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (bar) bar.content = getComputedStyle(root).getPropertyValue('--color-page').trim();
   }
 
   function apply(theme: Theme) {

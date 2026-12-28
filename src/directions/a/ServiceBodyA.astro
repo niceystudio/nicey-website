@@ -35,7 +35,7 @@ const other = p.slug === 'design-systems'
   : { href: links.exploreDesignSystems, label: 'Design systems', line: 'Audit, tokens, components and AI-ready documentation.' };
 ---
 
-<PageHeroA title={p.h1.join(' ')} lede={p.lede} tint={p.tint} image={p.heroImage}>
+<PageHeroA title={p.h1.join(' ')} lede={p.lede} tint={p.tint} image={p.heroImage} over={p.slug === 'design-systems'}>
   <Button variant="on-band" href={links.bookCall} target="_blank" rel="noopener">
     Book a call<span class="sr-only"> (opens in a new tab)</span>
   </Button>
