@@ -1,0 +1,142 @@
+---
+/**
+ * Says that the site uses Google Analytics: one terminal line, bottom left, on every page (Base.astro).
+ * It is a notice, not a question: analytics starts with the page, and "ok" only puts the line away for good.
+ * Quiet on purpose: it waits until the visitor has scrolled past the first screen, blocks nothing, and the cursor
+ * blinks three times.
+ *
+ * localStorage 'nicey-consent': 'seen' after ok. The bar used to ask yes or no: 'granted' counts as seen, and
+ * 'denied' is still respected, so those visitors get no analytics and no notice.
+ *
+ *   gtm   the Google Tag Manager container. Leave it out and the bar still works, but loads nothing (previews, tests)
+ */
+interface Props {
+  gtm?: string;
+}
+const { gtm } = Astro.props;
+---
+
+<div class="cb" role="region" aria-label="Analytics notice" data-notice data-gtm={gtm} data-md-skip hidden>
+  <span class="cb-mark" aria-hidden="true">›</span>
+  <span>we use analytics cookies</span>
+  <i class="cb-cursor" aria-hidden="true"></i>
+  <button type="button" data-notice-ok>ok</button>
+</div>
+
+<style>
+  .cb {
+    position: fixed;
+    left: var(--spacing-md);
+    bottom: var(--spacing-md);
+    z-index: 45; /* under the open phone menu */
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2xs);
+    min-height: var(--hit-min);
+    padding: 0 4px 0 14px;
+    border: 1px solid var(--color-term-light);
+    border-radius: var(--radius-pill);
+    background: var(--color-term);
+    color: var(--color-term-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    letter-spacing: var(--text-code--letter-spacing);
+    white-space: nowrap;
+  }
+  .cb[hidden] {
+    display: none;
+  }
+  .cb-mark {
+    color: var(--color-term-accent);
+  }
+  .cb-cursor {
+    width: 7px;
+    height: 14px;
+    background: var(--color-term-accent);
+    animation: cb-blink 1s steps(1) 3;
+  }
+  @keyframes cb-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .cb button {
+    min-height: var(--hit-min);
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-chip);
+    background: transparent;
+    color: var(--color-term-accent);
+    font: inherit;
+    cursor: pointer;
+  }
+  .cb button:focus-visible {
+    outline: 2px solid var(--color-term-accent);
+    outline-offset: -4px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cb button:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  @media (max-width: 639px) {
+    .cb {
+      left: var(--spacing-sm);
+      bottom: var(--spacing-sm);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cb-cursor {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const KEY = 'nicey-consent';
+  const bar = document.querySelector<HTMLElement>('[data-notice]')!;
+  const w = window as unknown as { dataLayer?: unknown[] };
+
+  // Google reads its commands from the arguments object, so this can't be an arrow function
+  function gtag(..._command: unknown[]) {
+    (w.dataLayer ??= []).push(arguments);
+  }
+
+  function start() {
+    if (!bar.dataset.gtm) return;
+    // analytics only, never ads
+    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    gtag('js', new Date());
+    // the standard GTM start event: without it the container's page view triggers never fire
+    w.dataLayer!.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtm.js?id=${bar.dataset.gtm}`;
+    document.head.append(s);
+  }
+
+  bar.querySelector('[data-notice-ok]')!.addEventListener('click', () => {
+    try {
+      localStorage.setItem(KEY, 'seen');
+    } catch {}
+    bar.hidden = true;
+  });
+
+  /** past most of the first screen, so the bar never sits on the hero */
+  function onScroll() {
+    if (scrollY < innerHeight * 0.6) return;
+    removeEventListener('scroll', onScroll);
+    bar.hidden = false;
+  }
+
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem(KEY);
+  } catch {}
+  if (stored !== 'denied') start();
+  if (!stored) {
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+</script>

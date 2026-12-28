@@ -58,7 +58,7 @@ import Button from '../components/ui/Button.astro';
   import { track } from '../lib/track';
 
   const from = (window as unknown as { __bookedFrom?: string }).__bookedFrom;
-  // after load, so Tag Manager's own start and consent commands (ConsentBar.astro) are in line first
+  // after load, so Tag Manager's own start and consent commands (AnalyticsNotice.astro) are in line first
   if (from) {
     const known = ['audit', 'ai-ready'].includes(from) ? from : 'site';
     addEventListener('load', () => track(known === 'audit' ? 'audit_requested' : 'call_booked', { source: known }));
