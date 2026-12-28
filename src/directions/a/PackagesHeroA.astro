@@ -97,8 +97,16 @@ const weeks = {
   }
   /* the week from the headline */
   .pt-done span {
+    margin-left: calc(-1 * var(--spacing-3xs));
+    padding: var(--spacing-3xs);
+    border-radius: var(--radius-swatch);
+    background: var(--color-sage);
     font-weight: 500;
     color: var(--color-ink);
+  }
+  /* the others step back (Goran, 28 Dec) */
+  .pt-scale li:not(.pt-done) span {
+    opacity: 0.7;
   }
 
   /* ---------- the packages, as long as they take ---------- */

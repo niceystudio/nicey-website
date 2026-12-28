@@ -5,6 +5,7 @@
  *   head      column names. The first may be '' when the row names speak for themselves
  *   rows      one array per row; the first cell names the row. Cells are HTML, so <code> and links work
  *   caption   says what the table is, above it
+ *   boxed     in a grey panel, with equal columns and the column names as the headings: for comparing a few things
  *
  * In a narrow column every row becomes a small block with the column names inside, so nothing scrolls sideways.
  * The roles keep it a table for screen readers when that happens.
@@ -13,12 +14,13 @@ interface Props {
   head: readonly string[];
   rows: readonly (readonly string[])[];
   caption?: string;
+  boxed?: boolean;
   class?: string;
 }
-const { head, rows, caption, class: cls } = Astro.props;
+const { head, rows, caption, boxed, class: cls } = Astro.props;
 ---
 
-<div class:list={['tbl', head.length > 3 && 'tbl--wide', cls]}>
+<div class:list={['tbl', head.length > 3 && 'tbl--wide', boxed && 'tbl--boxed', cls]}>
   <table role="table">
     {caption && <caption>{caption}</caption>}
     <thead role="rowgroup">
@@ -104,6 +106,44 @@ const { head, rows, caption, class: cls } = Astro.props;
   }
   .tbl-k {
     display: none;
+  }
+
+  .tbl--boxed {
+    padding: var(--spacing-lg);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+  }
+  @container (min-width: 760px) {
+    .tbl--boxed table {
+      table-layout: fixed;
+    }
+    .tbl--boxed thead > tr > * {
+      padding-bottom: var(--spacing-md);
+      font-size: var(--text-body);
+      letter-spacing: var(--text-body--letter-spacing);
+      line-height: var(--text-body--line-height);
+      font-weight: 500;
+      color: var(--color-ink);
+    }
+    .tbl--boxed thead > tr > :first-child {
+      width: 136px;
+    }
+    .tbl--boxed tbody > tr > * {
+      padding-block: var(--spacing-md);
+    }
+    .tbl--boxed tbody > tr:last-child > * {
+      padding-bottom: 0;
+    }
+    .tbl--boxed tbody th {
+      font-weight: 400;
+      color: var(--color-muted);
+    }
+  }
+  @media (max-width: 639px) {
+    .tbl--boxed {
+      padding: var(--spacing-xs) var(--spacing-md);
+    }
   }
 
   /* one block per row. Four columns and more run out of room sooner */

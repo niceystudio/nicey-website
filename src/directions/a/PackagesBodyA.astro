@@ -28,7 +28,7 @@ const rows: [string, (p: P) => string][] = [
 
 <section id="compare" class="container-page pk-sec" aria-labelledby="pk-cmp-h">
   <SectionHead id="pk-cmp-h">Side by side.</SectionHead>
-  <Table head={['', ...packages.map((p) => p.name)]} rows={rows.map(([label, get]) => [label, ...packages.map(get)])} />
+  <Table boxed head={['', ...packages.map((p) => p.name)]} rows={rows.map(([label, get]) => [label, ...packages.map(get)])} />
 </section>
 
 <div class="container-page pk-details">

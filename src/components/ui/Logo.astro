@@ -3,21 +3,25 @@
  * The Nicey logo, drawn from Figma (Branding, 44:466, 44:390 and 79:138).
  *
  *   tone   auto      colour in the light theme, white in the dark one (default)
- *          color     navy and pink, for light grounds
+ *          color     navy with coloured corners, for light grounds
  *          white     one colour, for navy, dark light and photos
+ *   tint   the corners: both (default), blue, pink. logoTint(path) in src/lib/logo.ts gives the one for a page
  *   name   adds "Nicey" beside the mark, spaced as in Figma
  *   size   height of the mark in px
  *   label  accessible name; without it the logo is decorative
  */
 import { CUT_BAR, LOGO, LOGO_BOX, LOGO_NAME_AT, NAME } from '../../lib/light-field';
+import { LOGO_CORNERS, type LogoTint } from '../../lib/logo';
 interface Props {
   tone?: 'auto' | 'color' | 'white';
+  tint?: LogoTint;
   name?: boolean;
   size?: number;
   label?: string;
   class?: string;
 }
-const { tone = 'auto', name = false, size = 40, label, class: cls } = Astro.props;
+const { tone = 'auto', tint = 'both', name = false, size = 40, label, class: cls } = Astro.props;
+const corners = LOGO_CORNERS[tint];
 const K = 134.271 / LOGO_BOX;
 const tones = tone === 'auto' ? (['color', 'white'] as const) : ([tone] as const);
 const w = name ? 484 : 134.271;
@@ -50,8 +54,8 @@ const w = name ? 484 : 134.271;
                 <path d={LOGO.shadeRight} />
                 <path d={LOGO.shadeLeft} />
               </g>
-              <path d={LOGO.blue} fill="#172f4a" />
-              <path d={LOGO.pink} fill="#f9b6e0" />
+              <path d={LOGO.blue} fill={corners.left} />
+              <path d={LOGO.pink} fill={corners.right} />
             </>
           )}
         </g>
