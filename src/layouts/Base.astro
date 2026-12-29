@@ -5,7 +5,7 @@ import { GTM_ID, SITE } from '../lib/site';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/global.css';
 import textLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import ConsentBar from '../components/ui/ConsentBar.astro';
+import AnalyticsNotice from '../components/ui/AnalyticsNotice.astro';
 import { links } from '../data/links';
 import { founder } from '../data/people';
 import monoLatin from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
@@ -105,7 +105,6 @@ const org = {
   </head>
   <body>
     <slot />
-    <ConsentBar gtm={gtm} />
     <script>
       import { animateFavicon } from '../lib/favicon';
 
@@ -113,5 +112,6 @@ const org = {
       const icon = document.querySelector<HTMLLinkElement>('link[data-favicon="both"]');
       if (icon) animateFavicon(icon);
     </script>
+    <AnalyticsNotice gtm={gtm} />
   </body>
 </html>
