@@ -5,6 +5,8 @@
  *   tone   auto      colour in the light theme, white in the dark one (default)
  *          color     navy with coloured corners, for light grounds
  *          white     one colour, for navy, dark light and photos
+ *          white-tint  white with the page's coloured corners (see tint): the header on a hero
+ *          auto-tint   auto, with white-tint in the dark theme: the bar that follows the hero
  *   tint   the corners: both (default), blue, pink. logoTint(path) in src/lib/logo.ts gives the one for a page
  *   name   adds "Nicey" beside the mark, spaced as in Figma
  *   size   height of the mark in px
@@ -14,7 +16,7 @@ import { CUT_BAR, LOGO, LOGO_BOX, LOGO_NAME_AT, NAME } from '../../lib/light-fie
 import type { LogoTint } from '../../lib/logo';
 import { LOGO_CORNERS } from '../../lib/logo-corners';
 interface Props {
-  tone?: 'auto' | 'color' | 'white';
+  tone?: 'auto' | 'color' | 'white' | 'white-tint' | 'auto-tint';
   tint?: LogoTint;
   name?: boolean;
   size?: number;
@@ -23,13 +25,17 @@ interface Props {
 }
 const { tone = 'auto', tint = 'both', name = false, size = 40, label, class: cls } = Astro.props;
 const corners = LOGO_CORNERS[tint];
+// a corner without its colour is navy on light grounds, white on dark ones
+const onDark = { left: tint === 'pink' ? '#ffffff' : corners.left, right: tint === 'blue' ? '#ffffff' : corners.right };
 const K = 134.271 / LOGO_BOX;
-const tones = tone === 'auto' ? (['color', 'white'] as const) : ([tone] as const);
+const auto = tone === 'auto' || tone === 'auto-tint';
+const tinted = tone === 'white-tint' || tone === 'auto-tint';
+const tones = auto ? (['color', 'white'] as const) : ([tone === 'color' ? 'color' : 'white'] as const);
 const w = name ? 484 : 134.271;
 ---
 
 <svg
-  class:list={['logo', tone === 'auto' && 'logo--auto', cls]}
+  class:list={['logo', auto && 'logo--auto', cls]}
   width={(size * w) / 134.271}
   height={size}
   viewBox={`0 0 ${w} 134.271`}
@@ -45,8 +51,8 @@ const w = name ? 484 : 134.271;
           {t === 'white' ? (
             <g fill="#ffffff">
               <path d={CUT_BAR} transform="translate(-700.961 -540.961)" />
-              <path d={LOGO.blue} />
-              <path d={LOGO.pink} />
+              <path d={LOGO.blue} fill={tinted ? onDark.left : undefined} />
+              <path d={LOGO.pink} fill={tinted ? onDark.right : undefined} />
             </g>
           ) : (
             <>
@@ -60,7 +66,7 @@ const w = name ? 484 : 134.271;
             </>
           )}
         </g>
-        {name && <path d={NAME} transform={`translate(${LOGO_NAME_AT.join(' ')})`} fill={t === 'white' ? '#ffffff' : '#081b30'} />}
+        {name && <path d={NAME} transform={`translate(${LOGO_NAME_AT.join(' ')})`} fill={t === 'color' ? '#081b30' : '#ffffff'} />}
       </g>
     ))
   }
