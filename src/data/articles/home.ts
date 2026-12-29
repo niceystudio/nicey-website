@@ -158,6 +158,7 @@ export const homeArticle: Article = {
             '<strong>Will you start with an audit?</strong> A partner who quotes a full build before reading your files is guessing.',
           ],
         },
+        { p: 'Comparing quotes? See <a href="/design-system-cost">what a design system costs</a> and what the price should include.' },
       ],
     },
     {
