@@ -13,11 +13,13 @@ import { htmlToMarkdown } from '../lib/html-markdown';
 import { designSystemsPage, productDesignPage } from '../data/service-pages';
 import { publishedCaseStudies, caseHref } from '../data/case-studies';
 import PackagesBodyA from '../directions/a/PackagesBodyA.astro';
+import CostBodyA from '../directions/a/CostBodyA.astro';
 
 export const GET: APIRoute = async ({ site }) => {
   const base = site!;
   const container = await AstroContainer.create();
   const packages = htmlToMarkdown(await container.renderToString(PackagesBodyA), base);
+  const cost = htmlToMarkdown(await container.renderToString(CostBodyA), base);
   const page = (url: string, md: string) => [`<!-- ${url} -->`, '', md.trim()].join('\n');
   const parts = [
     siteMarkdown(base).trim(),
@@ -25,6 +27,7 @@ export const GET: APIRoute = async ({ site }) => {
     page(new URL('/design-systems', base).href, await serviceMarkdown(designSystemsPage, base)),
     page(new URL('/product-design', base).href, await serviceMarkdown(productDesignPage, base)),
     page(new URL('/packages', base).href, `# Packages\n\n${packages}`),
+    page(new URL('/design-system-cost', base).href, cost),
     ...publishedCaseStudies.map((c) => {
       const url = new URL(caseHref(c.slug), base).href;
       return page(url, caseMarkdown(c, url));

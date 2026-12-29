@@ -17,14 +17,16 @@ import Table from '../../components/ui/Table.astro';
 
 interface Props {
   article: Article;
+  /** the page's hero already says the title and the lede, so the article starts at the byline */
+  underHero?: boolean;
 }
-const { article: a } = Astro.props;
+const { article: a, underHero = false } = Astro.props;
 const minutes = readingMinutes(a);
 const updated = new Date(a.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const num = (i: number) => i + 1;
 ---
 
-<section id={a.id} aria-labelledby={`${a.id}-title`} class="container-page pb-section ar" data-ar>
+<section id={a.id} aria-labelledby={underHero ? undefined : `${a.id}-title`} aria-label={underHero ? a.title : undefined} class="container-page pb-section ar" data-ar>
   <div class="ar-grid">
     <aside class="ar-side" data-md-skip>
       <nav class="ar-toc" aria-label={`Contents: ${a.title}`}>
@@ -46,9 +48,13 @@ const num = (i: number) => i + 1;
 
     <article class="ar-body">
       <header class="ar-head">
-        <Label variant="caption">{a.caption}</Label>
-        <h2 id={`${a.id}-title`} class="ar-title m-0">{a.title}</h2>
-        <p class="ar-lede m-0">{a.lede}</p>
+        {!underHero && (
+          <>
+            <Label variant="caption">{a.caption}</Label>
+            <h2 id={`${a.id}-title`} class="ar-title m-0">{a.title}</h2>
+            <p class="ar-lede m-0">{a.lede}</p>
+          </>
+        )}
         <p class="ar-meta label m-0">
           <span>By {a.author}</span>
           <span aria-hidden="true">·</span>

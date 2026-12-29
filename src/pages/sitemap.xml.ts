@@ -23,6 +23,7 @@ const pages: { path: string; sources: string[] }[] = [
   { path: '/', sources: [...shared, 'src/data/articles/home.ts', 'src/data/case-studies-a.ts'] },
   { path: '/design-systems', sources: [...shared, 'src/data/service-pages.ts', 'src/data/articles/design-systems.ts'] },
   { path: '/packages', sources: [...shared, 'src/data/packages.ts'] },
+  { path: '/design-system-cost', sources: [...shared, 'src/data/articles/design-system-cost.ts', 'src/data/packages.ts'] },
   { path: '/product-design', sources: [...shared, 'src/data/service-pages.ts', 'src/data/articles/product-design.ts'] },
   ...publishedCaseStudies.map((c) => ({
     path: caseHref(c.slug),

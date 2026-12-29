@@ -13,6 +13,7 @@ module.exports = {
         'http://localhost/design-systems/',
         'http://localhost/product-design/',
         'http://localhost/packages/',
+        'http://localhost/design-system-cost/',
         'http://localhost/work/qbench-design-system/',
         'http://localhost/work/qbench-status-workflows/',
         'http://localhost/work/everbreed/',

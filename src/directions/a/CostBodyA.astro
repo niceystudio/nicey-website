@@ -1,0 +1,20 @@
+---
+/** /design-system-cost content. Copy: src/data/articles/design-system-cost.ts. The Markdown twin renders this component alone. */
+import { costArticle, costFaq, costPage } from '../../data/articles/design-system-cost';
+import { links } from '../../data/links';
+import Button from '../../components/ui/Button.astro';
+import Faq from '../../components/Faq.astro';
+import PageHeroA from './PageHeroA.astro';
+import ArticleA from './ArticleA.astro';
+import BookCallA from './BookCallA.astro';
+---
+
+<PageHeroA title={costPage.h1} lede={costPage.lede}>
+  <Button variant="on-band" href={links.startAudit} target="_blank" rel="noopener">
+    Get a free audit<span class="sr-only"> (opens in a new tab)</span>
+  </Button>
+  <Button variant="on-band-outline" href="/packages">Compare packages</Button>
+</PageHeroA>
+<ArticleA article={costArticle} underHero />
+<Faq items={costFaq} heading="Questions about cost" />
+<BookCallA offer="audit" />
