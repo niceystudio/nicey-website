@@ -11,7 +11,8 @@
  *   label  accessible name; without it the logo is decorative
  */
 import { CUT_BAR, LOGO, LOGO_BOX, LOGO_NAME_AT, NAME } from '../../lib/light-field';
-import { LOGO_CORNERS, type LogoTint } from '../../lib/logo';
+import type { LogoTint } from '../../lib/logo';
+import { LOGO_CORNERS } from '../../lib/logo-corners';
 interface Props {
   tone?: 'auto' | 'color' | 'white';
   tint?: LogoTint;
