@@ -103,7 +103,7 @@ export const components: Component[] = [
     name: 'Logo',
     file: 'src/components/ui/Logo.astro',
     what: 'The N mark, alone or with the name. Colour on light grounds, white on dark ones; auto follows the theme.',
-    api: ["tone: 'auto' | 'color' | 'white' | 'white-tint' (default auto); white-tint keeps the coloured corners, for the header on a hero", 'name: adds Nicey beside the mark', 'size: mark height in px (default 40)', 'label: accessible name; leave it out when text next to it already says Nicey'],
+    api: ["tone: 'auto' | 'color' | 'white' | 'white-tint' | 'auto-tint' (default auto); the tint ones keep the coloured corners on dark, for the header on a hero and the bar that follows it", 'name: adds Nicey beside the mark', 'size: mark height in px (default 40)', 'label: accessible name; leave it out when text next to it already says Nicey'],
   },
   {
     name: 'Light',
