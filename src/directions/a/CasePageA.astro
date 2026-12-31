@@ -86,6 +86,12 @@ const team = [
         <h2 id="project-head" class="sr-only">The project</h2>
         <div class="cp-project">
           <dl class="cp-facts m-0">
+            {c.url && (
+              <div>
+                <dt class="label text-ink-2">Company</dt>
+                <dd class="m-0"><a href={c.url} class="cp-client" target="_blank" rel="noopener">{c.name}<span class="sr-only"> (opens in a new tab)</span></a></dd>
+              </div>
+            )}
             {c.facts.filter((f) => f.term !== 'Result').map((f) => (
               <div>
                 <dt class="label text-ink-2">{f.term}</dt>
@@ -167,6 +173,15 @@ const team = [
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3xs);
+  }
+  .cp-client {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .cp-client:hover {
+    text-decoration-thickness: 2px;
   }
   .cp-story {
     display: flex;
