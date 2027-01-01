@@ -85,6 +85,7 @@ export interface CaseStudy {
     name: string;
     /** the client's website: adds a Company row, the name linked, above the facts */
     url?: string;
+    /** overview and facts may carry a Markdown link to the client's site: [words](https://…) */
     overview: string[];
     facts: { term: string; detail: string }[];
     /** the big 'The project' heading (24 Nov layout); not used since Goran's one-hero review (3 Dec) */
@@ -216,7 +217,7 @@ export const caseStudies: CaseStudy[] = [
       name: 'QBench',
       url: 'https://qbench.com',
       overview: [
-        'QBench makes lab information management software (LIMS) for labs in regulated industries. The product grew for years without a designer, and its Figma files grew with it.',
+        'QBench makes lab information management software ([LIMS](https://qbench.com/qbench-lims)) for labs in regulated industries. The product grew for years without a designer, and its Figma files grew with it.',
         'We rebuilt the design system as one Figma library, gave every variable the name developers type, and wrote the docs an AI agent reads before it builds a screen.',
       ],
       facts: [
@@ -497,7 +498,7 @@ export const caseStudies: CaseStudy[] = [
       facts: [
         { term: 'Industry', detail: 'Lab software (LIMS), regulated industries' },
         { term: 'Year', detail: '2026' },
-        { term: 'The work', detail: 'Product design: status workflows, single and bulk' },
+        { term: 'The work', detail: 'Product design: [status workflows](https://qbench.com/products/lims-automation-and-workflows), single and bulk' },
         { term: 'Result', detail: '8 → 1: every place a status can change now follows one model' },
       ],
       related: { slug: 'qbench-design-system', label: 'QBench design system' },
@@ -506,7 +507,7 @@ export const caseStudies: CaseStudy[] = [
         'Labs need the same steps every time, so the rules had to live in one model that every place follows.',
       ],
       results: [
-        'Now every place follows one workflow. People get the same steps in the same order: fields first, then signature, PIN and comment together.',
+        'Now there’s one workflow across every screen. People get the same steps in the same order: fields first, then signature, PIN and comment together.',
         'Imports, automations and the API stop when a move needs a person, and in bulk the modal says how many tests can’t move and lets people go on with the rest.',
       ],
     },
