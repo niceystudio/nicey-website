@@ -1,8 +1,10 @@
 ---
 /** /design-system-audit content. Copy: src/data/articles/design-system-audit.ts. The Markdown twin renders this component alone. */
-import { auditArticle, auditFaq, auditPage } from '../../data/articles/design-system-audit';
+import { auditArticle, auditChecklist, auditChecklistMarkdown, auditDefinition, auditFaq, auditPage } from '../../data/articles/design-system-audit';
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
+import CopyPrompt from '../../components/CopyPrompt.astro';
+import SectionHead from '../../components/SectionHead.astro';
 import Faq from '../../components/Faq.astro';
 import PageHeroA from './PageHeroA.astro';
 import ProcessA from './ProcessA.astro';
@@ -16,10 +18,110 @@ import BookCallA from './BookCallA.astro';
   </Button>
   <Button variant="on-band-outline" href="#audit">See an example report</Button>
 </PageHeroA>
+<section class="container-page au-def" aria-labelledby="au-def-h">
+  <SectionHead id="au-def-h">{auditDefinition.heading}</SectionHead>
+  <p class="text-lead m-0">{auditDefinition.text}</p>
+</section>
 {/* an example report drawn in characters: the guide below says the same in words, so the Markdown twin skips it */}
 <div data-md-skip>
   <ProcessA caption="Example report" heading="See what you get." />
 </div>
 <ArticleA article={auditArticle} underHero />
+<section id="checklist" class="container-page au-check" aria-labelledby="au-check-h">
+  <div class="au-head">
+    <SectionHead id="au-check-h">{auditChecklist.heading}</SectionHead>
+    <p class="text-body-lg m-0">{auditChecklist.text}</p>
+    <CopyPrompt
+      text={auditChecklistMarkdown}
+      label="Copy the checklist"
+      done="Copied"
+      failed="Couldn't copy. Select the list instead"
+      event="checklist_copied"
+    />
+  </div>
+  <div class="panel au-groups">
+    {auditChecklist.groups.map((g) => (
+      <div class="au-group">
+        <h3 class="text-h4 m-0">{g.name}</h3>
+        <ul role="list">
+          {g.items.map((i) => <li>{i}</li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
 <Faq items={auditFaq} heading="Questions about the audit" />
 <BookCallA offer="audit" />
+
+<style>
+  .au-def,
+  .au-check {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-lg);
+    padding-bottom: var(--spacing-section);
+  }
+  .au-def p {
+    max-width: 60ch;
+    text-wrap: pretty;
+  }
+  .au-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+  }
+  .au-groups {
+    display: flex;
+    flex-direction: column;
+  }
+  .au-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
+  }
+  .au-group + .au-group {
+    border-top: 1px solid var(--color-line);
+  }
+  .au-group ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .au-group li {
+    position: relative;
+    padding-left: 28px;
+    text-wrap: pretty;
+  }
+  /* an empty box: a list to work through, not one we have ticked */
+  .au-group li::before {
+    content: '';
+    position: absolute;
+    top: 0.25em;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--color-muted);
+    border-radius: 4px;
+  }
+  @media (min-width: 1024px) {
+    .au-def,
+    .au-check {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: var(--spacing-3xl);
+    }
+    .au-head {
+      position: sticky;
+      top: 104px;
+      align-self: start;
+    }
+    .au-group {
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: var(--spacing-lg);
+    }
+  }
+</style>
