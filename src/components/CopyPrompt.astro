@@ -2,6 +2,7 @@
 /**
  * "Copy prompt for your agent" (idea 2 from the 11 Nov research, Clerk; placed in the free-audit section, 12 Nov).
  * 24 Nov (Emir): a secondary button (pill-outline) instead of the dashed chip.
+ * /design-system-audit uses the same button for its checklist, with its own text and labels (1 Jan).
  * One click puts a prompt on the clipboard that points the visitor's own coding agent at /ai-ready.md.
  */
 import { aiReadyPrompt } from '../lib/ai-ready';
@@ -10,20 +11,33 @@ import { SITE } from '../lib/site';
 interface Props {
   /** Show the /ai-ready.md link next to the button (Direction A hides it — Emir, 20 Nov). */
   showFile?: boolean;
+  /** what lands on the clipboard; the agent prompt by default */
+  text?: string;
+  label?: string;
+  done?: string;
+  failed?: string;
+  /** the name the click is counted under */
+  event?: 'prompt_copied' | 'checklist_copied';
 }
-const { showFile = true } = Astro.props;
-const prompt = aiReadyPrompt((Astro.site ?? SITE));
+const {
+  showFile = true,
+  text = aiReadyPrompt(Astro.site ?? SITE),
+  label = 'Copy prompt for your agent',
+  done = 'Copied. Paste it into your agent',
+  failed = "Couldn't copy. Open the prompt file instead",
+  event = 'prompt_copied',
+} = Astro.props;
 ---
 
 <div class="cp">
-  <button type="button" class="cp-btn pill pill-outline pill-lg" data-copy-prompt={prompt}>
+  <button type="button" class="cp-btn pill pill-outline pill-lg" data-copy-prompt={text} data-done={done} data-failed={failed} data-event={event}>
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
       ><rect x="5" y="5" width="9" height="9" rx="2"></rect><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"></path></svg
     >
-    <span data-copy-label>Copy prompt for your agent</span>
+    <span data-copy-label>{label}</span>
   </button>
-  {/* hidden in A, but it comes back if copying fails: the way to recover (20 Nov review) */}
-  <a href="/ai-ready.md" class="hit cp-file" hidden={!showFile} data-copy-file>/ai-ready.md</a>
+  {/* only the agent prompt has a file to open. Hidden in A, but it comes back if copying fails: the way to recover (20 Nov review) */}
+  {event === 'prompt_copied' && <a href="/ai-ready.md" class="hit cp-file" hidden={!showFile} data-copy-file>/ai-ready.md</a>}
   <span class="sr-only" aria-live="polite" data-copy-live></span>
 </div>
 
@@ -56,6 +70,7 @@ const prompt = aiReadyPrompt((Astro.site ?? SITE));
   document.querySelectorAll<HTMLButtonElement>('[data-copy-prompt]').forEach((btn) => {
     const label = btn.querySelector<HTMLElement>('[data-copy-label]')!;
     const live = btn.parentElement?.querySelector<HTMLElement>('[data-copy-live]');
+    const idle = label.textContent;
     let t = 0;
     btn.addEventListener('click', async () => {
       let ok = true;
@@ -64,7 +79,7 @@ const prompt = aiReadyPrompt((Astro.site ?? SITE));
       } catch {
         ok = false;
       }
-      label.textContent = ok ? 'Copied. Paste it into your agent' : "Couldn't copy. Open the prompt file instead";
+      label.textContent = (ok ? btn.dataset.done : btn.dataset.failed) ?? '';
       if (live) live.textContent = label.textContent;
       btn.classList.toggle('is-done', ok);
       clearTimeout(t);
@@ -73,9 +88,9 @@ const prompt = aiReadyPrompt((Astro.site ?? SITE));
         btn.parentElement?.querySelector<HTMLElement>('[data-copy-file]')?.removeAttribute('hidden');
         return;
       }
-      track('prompt_copied');
+      track(btn.dataset.event === 'checklist_copied' ? 'checklist_copied' : 'prompt_copied');
       t = window.setTimeout(() => {
-        label.textContent = 'Copy prompt for your agent';
+        label.textContent = idle;
         btn.classList.remove('is-done');
       }, 2200);
     });
