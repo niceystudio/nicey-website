@@ -4,6 +4,7 @@
  * Free audit. On phones the menu sits behind a button.
  * Goran 28 Dec: it no longer lists the sections of the page, that was confusing next to the site's own links.
  */
+import { links } from '../data/links';
 import { siteNav } from '../data/nav';
 import { logoTint } from '../lib/logo';
 import Button from './ui/Button.astro';
@@ -27,7 +28,7 @@ const home = path === '' ? '' : '/';
       </ul>
       <div class="sb-theme"><span>Theme</span><ThemeToggle /></div>
     </nav>
-    <Button href={`${home}#audit`} size="sm">Free audit</Button>
+    <Button href={path === '' || path === links.auditPage ? '#audit' : links.auditPage} size="sm">Free audit</Button>
   </div>
 </div>
 

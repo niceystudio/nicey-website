@@ -11,7 +11,7 @@ export const homeArticle: Article = {
   caption: 'Field guide',
   title: 'What a design systems agency does, and when you need one',
   lede: 'A plain guide to hiring outside help for your design system and product design: what the work includes, the signs it is time, how coding agents change the brief, and how to pick a partner.',
-  updated: '2026-12-26',
+  updated: '2027-01-01',
   author: founder.name,
   about: ['Design systems agency', 'Design systems', 'Product design', 'AI-ready design systems', 'Design tokens'],
   sections: [
@@ -43,13 +43,13 @@ export const homeArticle: Article = {
       id: 'signs-you-need-a-design-system-partner',
       title: 'Signs your product needs a design system partner',
       answer:
-        'You need outside help when drift costs more than it saves: every new screen needs a design review to catch inconsistencies, engineers rebuild components that already exist, and coding agents produce UI that is almost, but not quite, on-brand.',
+        'You need outside help when your UI has become inconsistent and fixing it costs more time than it saves: every new screen needs a design review to catch inconsistencies, engineers rebuild components that already exist, and coding agents produce UI that is almost, but not quite, on-brand.',
       blocks: [
         { p: 'The symptoms are usually visible before anyone names them. Look for these:' },
         {
           list: [
             'The same colour exists under several names in Figma and in code, and nobody is sure which one is right.',
-            'There are two or more component libraries, or a library that most files no longer use.',
+            'The Figma library is messy: there are two or more of them, or one that most files no longer use.',
             'Dark mode, a second brand or a white-label client is on the roadmap and feels impossible.',
             'Design review spends its time on spacing and colour instead of on the problem being solved.',
             'Your team uses Cursor, Claude Code or Copilot, and the screens they produce need heavy cleanup.',
@@ -158,6 +158,7 @@ export const homeArticle: Article = {
             '<strong>Will you start with an audit?</strong> A partner who quotes a full build before reading your files is guessing.',
           ],
         },
+        { p: 'Comparing quotes? See <a href="/design-system-cost">what a design system costs</a> and what the price should include.' },
       ],
     },
     {
@@ -170,7 +171,7 @@ export const homeArticle: Article = {
           p: 'The audit looks at five pillars: Figma inspect (values bound to tokens), agentic readiness, conventions, component API with every state, and zero drift between design and code when we have repo access. You get the report, then a call to walk through it.',
         },
         {
-          p: 'Prefer to check on your own first? Paste the <a href="/ai-ready.md">self-check prompt</a> into Claude Code, Cursor or any agent with Figma access. It only reads your file, and nothing is sent to us. When you are ready, <a href="/#audit">get the full audit</a> or book a short intro call.',
+          p: 'Prefer to check on your own first? Paste the <a href="/ai-ready.md">self-check prompt</a> into Claude Code, Cursor or any agent with Figma access. It only reads your file, and nothing is sent to us. When you are ready, <a href="/design-system-audit">get the full audit</a> or book a short intro call.',
         },
       ],
     },

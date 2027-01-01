@@ -15,12 +15,19 @@ import Steps from '../../components/ui/Steps.astro';
 
 import SelfCheckA from './SelfCheckA.astro';
 
+/** the homepage's words by default; /design-system-audit passes its own */
+interface Props {
+  caption?: string;
+  heading?: string;
+}
+const { caption = 'Free audit', heading = 'It starts with a free audit.' } = Astro.props;
+
 const steps = [{ name: 'Share your Figma file' }, { name: 'Get the report' }, { name: 'Talk it through' }, { name: 'Build, pilot, roll out' }];
 ---
 
 <section id="audit" aria-labelledby="start-head" class="container-page flex flex-col gap-12 pb-section">
-  <SectionHead id="start-head" caption="Free audit" headingClass="max-w-[16ch]">
-    It starts with a free audit.
+  <SectionHead id="start-head" caption={caption} headingClass="max-w-[16ch]">
+    {heading}
   </SectionHead>
 
   <div class="panel pa-box">

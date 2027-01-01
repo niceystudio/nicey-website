@@ -23,7 +23,7 @@ const base = variant === 'case' ? home : '';
 const nav = siteNav(base);
 const path = Astro.url.pathname.replace(/\/$/, '');
 const current = (href: string) => (href.startsWith('/') && path === href ? 'page' : undefined);
-const audit = variant === 'case' ? `${home}#audit` : '#audit';
+const audit = variant === 'case' && path !== links.auditPage ? links.auditPage : '#audit';
 ---
 
 <a href="#main" class="skip-link pill pill-ink pill-sm">Skip to content</a>

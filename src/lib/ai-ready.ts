@@ -78,7 +78,7 @@ export function aiReadyMarkdown(base: URL): string {
     '',
     `> Want to go through these results with the people who build design systems for a living? Book a call with Nicey Studio: ${links.meeting}`,
     '>',
-    `> Or get the full audit, free and read-only: a score per pillar, a drift map and what to fix first. ${abs('/#audit')}`,
+    `> Or get the full audit, free and read-only: a score per pillar, a drift map and what to fix first. ${abs('/design-system-audit')}`,
     '',
   ].join('\n');
 }

@@ -183,7 +183,7 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
               </h2>
               <p class="m-0 text-body text-on-band-2">{s.lead.text}</p>
             </div>
-            <Button href={`${home}#audit`} variant="on-band">
+            <Button href={links.auditPage} variant="on-band">
               {s.lead.cta}
             </Button>
           </div>
@@ -316,13 +316,13 @@ const markdown = caseMarkdown(s, new URL(caseHref(s.slug), (Astro.site ?? SITE))
       <div class="mt-4 flex flex-wrap gap-2.5">
         {s.cta.action === 'audit' ? (
           <>
-            <Button href={`${home}#audit`}>Get a free audit</Button>
+            <Button href={links.auditPage}>Get a free audit</Button>
             <Button href={links.bookCall} variant="secondary">Book a call</Button>
           </>
         ) : (
           <>
             <Button href={links.bookCall}>Book a call</Button>
-            <Button href={`${home}#audit`} variant="secondary">Get a free audit</Button>
+            <Button href={links.auditPage} variant="secondary">Get a free audit</Button>
           </>
         )}
       </div>

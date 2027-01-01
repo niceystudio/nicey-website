@@ -1,0 +1,51 @@
+---
+/** /design-system-audit: the free audit, with an example report (Goran, 1 Jan). Content: AuditBodyA. */
+import '../directions/a/a.css';
+import { SITE } from '../lib/site';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import SectionBar from '../components/SectionBar.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import AuditBodyA from '../directions/a/AuditBodyA.astro';
+import { articleLd } from '../data/article-types';
+import { auditArticle, auditFaq, auditPage } from '../data/articles/design-system-audit';
+
+const site = Astro.site ?? SITE;
+const pageUrl = new URL(`/${auditPage.slug}`, site).href;
+const home = new URL('/', site).href;
+const mdHref = `/${auditPage.slug}.md`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    articleLd(auditArticle, pageUrl),
+    {
+      '@type': 'Service',
+      name: auditPage.name,
+      description: auditPage.metaDescription,
+      serviceType: 'Design system audit',
+      url: pageUrl,
+      provider: { '@type': 'Organization', name: 'Nicey Studio', url: home },
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+    },
+    { '@type': 'FAQPage', mainEntity: auditFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Nicey', item: home },
+        { '@type': 'ListItem', position: 2, name: auditPage.name, item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Base title={auditPage.metaTitle} description={auditPage.metaDescription} markdownHref={mdHref} jsonLd={jsonLd} ogType="article">
+  <div class="dir-a">
+    <Header variant="case" overlay />
+    <SectionBar />
+    <main id="main" tabindex="-1" data-human>
+      <AuditBodyA />
+    </main>
+    <SiteFooter mdHref={mdHref} directionA band="blue" />
+  </div>
+</Base>
