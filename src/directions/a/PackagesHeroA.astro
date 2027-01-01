@@ -1,44 +1,307 @@
 ---
-/** The top of /packages: the headline, and the three steps right under it (PackageStepsA). */
+/**
+ * The top of /packages: the headline, one paragraph and the buttons come first. The timeline under them is secondary
+ * (Goran, 1 Jan), so it is a slim strip: every offer on twelve weeks, drawn to scale.
+ *
+ * Wide: three rows. The audit, the design system and the AI feature follow each other on the first; the app fix and
+ * Embedded partner need nothing first, so they start in week 1 on their own. Under 1024px the names do not fit in the
+ * bars, so each offer is a line of text over a thin bar.
+ *
+ * Lengths come from `time` in packages.ts; only the order and the first weeks are set here. Each bar links to its row
+ * below. One sweep in time order when the page opens, none under reduced motion.
+ */
+import { packages, type Package } from '../../data/packages';
 import { links } from '../../data/links';
-import PackageStepsA from './PackageStepsA.astro';
+import Button from '../../components/ui/Button.astro';
+
+const WEEKS = 12;
+const plan: { id: Package['id']; from: number; row: number }[] = [
+  { id: 'free-audit', from: 1, row: 1 },
+  { id: 'ai-ready-sprint', from: 2, row: 1 },
+  { id: 'ai-feature', from: 8, row: 1 },
+  { id: 'ai-built-app', from: 1, row: 2 },
+  { id: 'embedded-partner', from: 1, row: 3 },
+];
+const bars = plan.map(({ id, from, row }) => {
+  const p = packages.find((x) => x.id === id)!;
+  const to = p.per ? WEEKS + 1 : from + parseInt(p.time, 10);
+  const cost = p.per ? `${p.priceLabel} a ${p.per}` : p.priceLabel;
+  const time = p.per ? 'start any time' : p.time;
+  return { id, name: p.name, cost, time, style: `--from:${from};--to:${to};--row:${row}` };
+});
 ---
 
-<section class="ps container-page" aria-labelledby="ps-h">
-  <div class="ps-head">
-    <h1 id="ps-h" class="text-h1 m-0 text-balance">Start free. Go as far as you need.</h1>
-    <p class="ps-lede m-0">Start at the step that fits, and stop when you have what you need. Built your app with AI? <a href={links.fixAppPage}>Start with the app fix</a>.</p>
+<section class="pt container-page" aria-labelledby="pt-h">
+  <div class="pt-head">
+    <h1 id="pt-h" class="text-h1 m-0 text-balance">Start free. Go as far as you need.</h1>
+    <p class="pt-lede m-0">The audit shows what to fix first. Then pick a project with a fixed price, or add our team to yours by the month. Built your app with AI? <a href={links.fixAppPage}>Start with the app fix</a>.</p>
+    <div class="pt-ctas">
+      <Button href={links.auditPage}>Get a free audit</Button>
+      <Button variant="secondary" href={links.bookCall} target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
+    </div>
   </div>
-  <PackageStepsA />
+  <div class="pt-chart">
+    <ol class="pt-scale" aria-hidden="true">
+      {Array.from({ length: WEEKS }, (_, i) => <li><span>Week {i + 1}</span></li>)}
+    </ol>
+    <ul class="pt-bars" role="list" aria-label="How long each one takes">
+      {bars.map((b) => (
+        <li class={`pt-bar pt-${b.id}`} style={b.style}>
+          <a href={`#${b.id}`}><span class="pt-name">{b.name}</span>{' '}<span class="pt-cost">{b.cost}<span class="pt-time">, {b.time}</span></span></a>
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>
 
 <style>
-  .ps {
+  .pt {
+    --sweep: 1200ms;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-lg);
+    gap: var(--spacing-xl);
     padding-block: var(--spacing-lg) var(--spacing-3xl);
   }
-  .ps-head {
+  .pt-head {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
+    gap: var(--spacing-sm);
   }
-  .ps-lede {
+  .pt-lede {
+    max-width: 62ch;
     font-size: var(--text-lead);
     line-height: var(--text-lead--line-height);
     letter-spacing: var(--text-lead--letter-spacing);
     color: var(--color-ink-2);
     text-wrap: pretty;
   }
-  .ps-lede a {
+  .pt-lede a {
     color: var(--color-ink);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  @media (min-width: 900px) {
-    .ps {
+  .pt-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-2xs);
+  }
+
+  /* ---------- the weeks: a line from each down the chart, quiet ---------- */
+  .pt-chart {
+    position: relative;
+    display: grid;
+    grid-template-rows: 32px auto;
+  }
+  .pt-scale,
+  .pt-bars {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pt-scale {
+    grid-area: 1 / 1 / 3 / 2;
+    background: linear-gradient(var(--color-line), var(--color-line)) 0 31px / 100% 1px no-repeat;
+  }
+  .pt-scale li {
+    padding: var(--spacing-3xs) 0 0 var(--spacing-2xs);
+    border-left: 1px solid var(--color-line);
+    font-size: var(--text-caption);
+    letter-spacing: var(--text-caption--letter-spacing);
+    line-height: var(--text-caption--line-height);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  /* ---------- the offers: a line of text over a thin bar ---------- */
+  .pt-bars {
+    grid-area: 2 / 1;
+    row-gap: var(--spacing-3xs);
+    padding-top: var(--spacing-2xs);
+  }
+  .pt-bar {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .pt-bar a {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: var(--spacing-3xs);
+    padding-block: var(--spacing-3xs);
+    color: var(--color-ink);
+    font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
+    line-height: var(--text-body-sm--line-height);
+    text-decoration: none;
+  }
+  .pt-name,
+  .pt-cost {
+    grid-row: 1;
+    justify-self: start;
+    background: var(--color-page);
+    white-space: nowrap;
+  }
+  .pt-name {
+    grid-column: 1 / 8;
+    padding-right: var(--spacing-2xs);
+    font-weight: 500;
+  }
+  .pt-cost {
+    grid-column: 6 / -1;
+    justify-self: end;
+    padding-left: var(--spacing-2xs);
+    color: var(--color-ink-2);
+  }
+  .pt-bar a::before {
+    content: '';
+    grid-row: 2;
+    grid-column: var(--from) / var(--to);
+    height: 12px;
+    border-radius: 6px;
+    background: var(--bar);
+  }
+  .pt-free-audit {
+    --bar: var(--color-pink);
+  }
+  .pt-ai-built-app {
+    --bar: var(--color-pink-mist);
+  }
+  .pt-ai-ready-sprint {
+    --bar: var(--color-ice);
+  }
+  .pt-ai-feature {
+    --bar: var(--color-ice-soft);
+  }
+  :global(:root[data-theme='dark']) .pt-embedded-partner {
+    --mix: 35%;
+  }
+  /* no end: it fades out at the last week */
+  .pt-embedded-partner {
+    --bar: linear-gradient(to right, color-mix(in srgb, var(--color-ice) var(--mix, 60%), var(--color-page)) 40%, var(--color-page));
+  }
+  @media (hover: hover) {
+    .pt-bar a:hover .pt-name {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+  }
+  @media (max-width: 1023px) {
+    /* every third week has room for its name */
+    .pt-scale li:not(:nth-child(3n + 1)) {
+      border-color: transparent;
+    }
+    .pt-scale li:not(:nth-child(3n + 1)) span {
+      display: none;
+    }
+  }
+
+  /* too tight for the time: the scale shows it */
+  @media (max-width: 389px), (min-width: 1024px) and (max-width: 1199px) {
+    .pt-time {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* ---------- wide: the names are in the bars, three rows ---------- */
+  @media (min-width: 1024px) {
+    .pt {
       padding-top: var(--spacing-xl);
+    }
+    .pt-bars {
+      grid-template-rows: repeat(3, var(--hit-min));
+      row-gap: var(--spacing-2xs);
+      padding-top: var(--spacing-xs);
+    }
+    .pt-bar {
+      display: block;
+      grid-column: var(--from) / var(--to);
+      grid-row: var(--row);
+      padding-right: 2px;
+    }
+    .pt-bar a {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+      height: 100%;
+      padding: 0 var(--spacing-xs);
+      border-radius: 12px;
+      background: var(--bar);
+      color: var(--color-navy);
+    }
+    .pt-bar a::before {
+      display: none;
+    }
+    .pt-name,
+    .pt-cost {
+      padding: 0;
+      background: none;
+      color: inherit;
+    }
+    /* one week has room for the name only, and the scale says the rest */
+    .pt-free-audit a {
+      justify-content: center;
+      padding: 0;
+    }
+    .pt-free-audit .pt-cost {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .pt-embedded-partner a {
+      color: var(--color-ink);
+    }
+  }
+
+  /* ---------- the sweep: time passes once, and a line leads it ---------- */
+  .pt-chart::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-left: 2px solid var(--color-hot);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pt-chart {
+      overflow: clip;
+    }
+    .pt-bars {
+      animation: pt-reveal var(--sweep) ease-in-out 300ms backwards;
+    }
+    .pt-chart::after {
+      animation: pt-line var(--sweep) ease-in-out 300ms;
+    }
+  }
+  @keyframes pt-reveal {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes pt-line {
+    from {
+      transform: none;
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    to {
+      transform: translateX(100%);
+      opacity: 0;
     }
   }
 </style>

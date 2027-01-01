@@ -1,9 +1,7 @@
 ---
 /**
  * What we sell in three steps, each card higher than the one before (Goran, 1 Jan): free audit, project, Embedded partner.
- * On /packages and on the homepage, so the two always say the same. Names and prices come from packages.ts.
- *
- *   as   the heading level of the cards
+ * On the homepage (PackagesBandA); /packages has the timeline instead. Names and prices come from packages.ts.
  *
  * Each card grows up from the baseline in its own column, one after the other, when they come on screen; the partner
  * rises longest and highest. On narrow screens the last two fade up. No motion under reduced motion.
@@ -12,10 +10,6 @@ import { packages } from '../../data/packages';
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
 
-interface Props {
-  as?: 'h2' | 'h3';
-}
-const { as: Tag = 'h2' } = Astro.props;
 const projects = packages.filter((p) => p.step === 'project');
 const lowest = projects.reduce((a, b) => (a.price! < b.price! ? a : b));
 const weeks = projects.map((p) => parseInt(p.time, 10));
@@ -25,21 +19,21 @@ const partner = packages.find((p) => p.step === 'partner')!;
 <ol class="ps-steps" role="list" data-steps>
   <li class="ps-step ps-start">
     <p class="ps-when m-0">1 week</p>
-    <Tag class="text-h3 m-0">Free audit</Tag>
+    <h3 class="text-h3 m-0">Free audit</h3>
     <p class="ps-text m-0">See what drifted and what to fix first.</p>
     <p class="ps-price text-h3 m-0">Free</p>
     <Button href={links.auditPage}>Get a free audit</Button>
   </li>
   <li class="ps-step ps-project">
     <p class="ps-when m-0">{Math.min(...weeks)} to {Math.max(...weeks)} weeks</p>
-    <Tag class="text-h3 m-0">Project</Tag>
+    <h3 class="text-h3 m-0">Project</h3>
     <p class="ps-text m-0">We fix it: an app, a design system or one AI feature.</p>
     <p class="ps-price text-h3 m-0">From {lowest.priceLabel}</p>
     <Button variant="on-band" href="/packages#offers">See projects</Button>
   </li>
   <li class="ps-step ps-partner">
     <p class="ps-when m-0">Month to month</p>
-    <Tag class="text-h3 m-0">{partner.name}</Tag>
+    <h3 class="text-h3 m-0">{partner.name}</h3>
     <p class="ps-text m-0">Our team inside yours. Design system, product design or both: you decide.</p>
     <p class="ps-price text-h3 m-0">{partner.priceLabel} a {partner.per}</p>
     <Button variant="on-band" href={links.bookCall} target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
