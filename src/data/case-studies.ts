@@ -83,6 +83,8 @@ export interface CaseStudy {
    *  3 Dec: real copy from the page's own content; unknown facts (HQ, founded, size) left out. */
   client?: {
     name: string;
+    /** the client's website: adds a Company row, the name linked, above the facts */
+    url?: string;
     overview: string[];
     facts: { term: string; detail: string }[];
     /** the big 'The project' heading (24 Nov layout); not used since Goran's one-hero review (3 Dec) */
@@ -212,6 +214,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     client: {
       name: 'QBench',
+      url: 'https://qbench.com',
       overview: [
         'QBench makes lab information management software (LIMS) for labs in regulated industries. The product grew for years without a designer, and its Figma files grew with it.',
         'We rebuilt the design system as one Figma library, gave every variable the name developers type, and wrote the docs an AI agent reads before it builds a screen.',
@@ -486,6 +489,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     client: {
       name: 'QBench',
+      url: 'https://qbench.com',
       overview: [
         'QBench makes lab software for regulated industries, where every test moves through statuses, often with a required field or a signature on the way.',
         'We designed one workflow model: an admin draws it once, and every place that can change a status follows it.',
