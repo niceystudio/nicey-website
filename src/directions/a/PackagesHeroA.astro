@@ -1,20 +1,7 @@
 ---
-/**
- * The top of /packages: three steps up, from free to monthly (Goran, 1 Jan). Each step is one choice with one button;
- * the rows right below say which project fits which problem. Prices come from packages.ts.
- *
- * On load each step grows up from the baseline in its own column, one after the other; the partner rises longest and highest.
- * On narrow screens they come in one after the other. No motion under reduced motion.
- */
-import { packages } from '../../data/packages';
+/** The top of /packages: the headline, and the three steps right under it (PackageStepsA). */
 import { links } from '../../data/links';
-import Button from '../../components/ui/Button.astro';
-
-const projects = packages.filter((p) => p.step === 'project');
-const lowest = projects.reduce((a, b) => (a.price! < b.price! ? a : b));
-const weeks = projects.map((p) => parseInt(p.time, 10));
-const partner = packages.find((p) => p.step === 'partner')!;
-const out = { target: '_blank', rel: 'noopener' };
+import PackageStepsA from './PackageStepsA.astro';
 ---
 
 <section class="ps container-page" aria-labelledby="ps-h">
@@ -22,29 +9,7 @@ const out = { target: '_blank', rel: 'noopener' };
     <h1 id="ps-h" class="text-h1 m-0 text-balance">Start free. Go as far as you need.</h1>
     <p class="ps-lede m-0">Start at the step that fits, and stop when you have what you need. Built your app with AI? <a href={links.fixAppPage}>Start with the app fix</a>.</p>
   </div>
-  <ol class="ps-steps" role="list">
-    <li class="ps-step ps-start">
-      <p class="ps-when m-0">1 week</p>
-      <h2 class="text-h3 m-0">Free audit</h2>
-      <p class="ps-text m-0">See what drifted and what to fix first.</p>
-      <p class="ps-price text-h3 m-0">Free</p>
-      <Button href={links.startAudit} {...out}>Get a free audit<span class="sr-only"> (opens in a new tab)</span></Button>
-    </li>
-    <li class="ps-step ps-project">
-      <p class="ps-when m-0">{Math.min(...weeks)} to {Math.max(...weeks)} weeks</p>
-      <h2 class="text-h3 m-0">Project</h2>
-      <p class="ps-text m-0">We fix it: an app, a design system or one AI feature.</p>
-      <p class="ps-price text-h3 m-0">From {lowest.priceLabel}</p>
-      <Button variant="on-band" href="#offers">See projects</Button>
-    </li>
-    <li class="ps-step ps-partner">
-      <p class="ps-when m-0">Month to month</p>
-      <h2 class="text-h3 m-0">{partner.name}</h2>
-      <p class="ps-text m-0">Our team inside yours. Design system, product design or both: you decide.</p>
-      <p class="ps-price text-h3 m-0">{partner.priceLabel} a {partner.per}</p>
-      <Button variant="on-band" href={links.bookCall} {...out}>Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
-    </li>
-  </ol>
+  <PackageStepsA prices />
 </section>
 
 <style>
@@ -71,124 +36,9 @@ const out = { target: '_blank', rel: 'noopener' };
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .ps-steps {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-sm);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  /* the steps are light in both themes, so the words and the button on them stay navy */
-  .ps-step {
-    --color-ink: var(--color-navy);
-    --color-on-ink: #ffffff;
-    --color-button-ring: rgb(8 27 48 / 0.18);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-2xs);
-    padding: var(--spacing-md);
-    position: relative;
-    isolation: isolate;
-    color: var(--color-navy);
-  }
-  /* the colour is a layer of its own, so it can rise while the words stand still */
-  .ps-step::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    border-radius: var(--radius-panel);
-    background: var(--bg);
-  }
-  .ps-start {
-    --bg: var(--color-pink-mist);
-  }
-  .ps-project {
-    --bg: var(--color-ice-soft);
-  }
-  .ps-partner {
-    --bg: var(--color-ice);
-  }
-  .ps-when {
-    font-size: var(--text-body-sm);
-    line-height: var(--text-body-sm--line-height);
-  }
-  .ps-text {
-    max-width: 32ch;
-    text-wrap: pretty;
-  }
-  .ps-price {
-    margin-top: auto;
-    padding-block: var(--spacing-sm) var(--spacing-2xs);
-  }
   @media (min-width: 900px) {
     .ps {
       padding-top: var(--spacing-xl);
-    }
-    /* each step stands higher than the one before */
-    .ps-steps {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: end;
-    }
-    .ps-start {
-      min-height: 296px;
-    }
-    .ps-project {
-      min-height: 344px;
-    }
-    .ps-partner {
-      min-height: 392px;
-    }
-  }
-
-  /* ---------- the steps grow up from one baseline: --at is when, --go how long ---------- */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
-    .ps-start {
-      --at: 0ms;
-      --go: 450ms;
-    }
-    .ps-project {
-      --at: 250ms;
-      --go: 600ms;
-    }
-    .ps-partner {
-      --at: 550ms;
-      --go: 800ms;
-    }
-    .ps-step::before {
-      animation: ps-rise var(--go) var(--ease-out) var(--at) backwards;
-    }
-    .ps-step > :global(*) {
-      animation: ps-show 300ms var(--ease-out) calc(var(--at) + var(--go) / 3) backwards;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
-    .ps-step:not(.ps-start) {
-      animation: ps-up 450ms var(--ease-out) 150ms backwards;
-    }
-    .ps-partner.ps-step {
-      animation-delay: 300ms;
-    }
-  }
-  @keyframes ps-rise {
-    from {
-      clip-path: inset(100% 0 0 round var(--radius-panel));
-    }
-    to {
-      clip-path: inset(0 round var(--radius-panel));
-    }
-  }
-  @keyframes ps-show {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes ps-up {
-    from {
-      opacity: 0;
-      transform: translateY(32px);
     }
   }
 </style>

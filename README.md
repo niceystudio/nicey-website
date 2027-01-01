@@ -17,7 +17,7 @@ npm run build    # type check + production build
 | `/` homepage | `src/pages/index.astro` → `src/directions/a/HomeA.astro` |
 | `/work/<slug>` case studies | `src/pages/work/[slug].astro` → `src/components/case-study/CaseStudy.astro` |
 | `/design-systems`, `/product-design` service pages | `src/pages/design-systems.astro`, `product-design.astro` → `src/directions/a/ServicePageA.astro` |
-| `/packages` | `src/pages/packages.astro` → `src/directions/a/PackagesBodyA.astro`, the three steps in `PackagesHeroA.astro`, a row per offer in `PackageRowsA.astro`, scope and prices in `src/data/packages.ts`. The homepage lists the same packages without prices (`PackagesBandA.astro`) |
+| `/packages` | `src/pages/packages.astro` → `src/directions/a/PackagesBodyA.astro`, the three steps in `PackageStepsA.astro`, a row per offer in `PackageRowsA.astro`, scope and prices in `src/data/packages.ts`. The homepage shows the same steps without prices (`PackagesBandA.astro`) |
 | `/fix-ai-built-app` package page | `src/pages/fix-ai-built-app.astro` → `src/directions/a/FixAppBodyA.astro`, copy in `src/data/fix-app-page.ts`, scope and price in `src/data/packages.ts` |
 | `/modernize-legacy-ui` for legacy products shipping with AI | `src/pages/modernize-legacy-ui.astro` → `src/directions/a/LegacyBodyA.astro`, copy in `src/data/legacy-ui-page.ts` |
 | `/regulated-software-design` for regulated software | `src/pages/regulated-software-design.astro` → `src/directions/a/RegulatedBodyA.astro`, copy in `src/data/regulated-page.ts` |
