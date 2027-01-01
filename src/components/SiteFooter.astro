@@ -20,28 +20,42 @@ interface Props {
 }
 const { band } = Astro.props;
 const year = new Date().getFullYear();
+/* Names here: two words when possible, and a noun for the thing, not a sentence. Services say what we do, Who we help
+   says whose problem it is. The page titles stay long. */
+const caseNames: Record<string, string> = {
+  'qbench-design-system': 'QBench system',
+  'qbench-status-workflows': 'QBench workflows',
+};
 const cols = [
   {
     head: 'Services',
     items: [
-      { href: links.auditPage, label: 'Free design system audit' },
+      { href: links.auditPage, label: 'Free audit' },
       { href: '/design-systems', label: 'Design systems' },
       { href: '/product-design', label: 'Product design' },
-      { href: links.fixAppPage, label: 'Fix your AI-built app' },
-      { href: '/design-system-cost', label: 'Design system cost' },
+      { href: '/packages', label: 'Packages' },
+      { href: '/design-system-cost', label: 'Cost guide' },
       { href: '/#how', label: 'How we work' },
       { href: '/#faq', label: 'FAQ' },
     ],
   },
   {
+    head: 'Who we help',
+    items: [
+      { href: links.legacyPage, label: 'Legacy products' },
+      { href: links.fixAppPage, label: 'AI-built apps' },
+      { href: links.regulatedPage, label: 'Regulated software' },
+    ],
+  },
+  {
     head: 'Case studies',
-    items: publishedCaseStudies.map((c) => ({ href: caseHref(c.slug), label: c.linkName })),
+    items: publishedCaseStudies.map((c) => ({ href: caseHref(c.slug), label: caseNames[c.slug] ?? c.linkName })),
   },
 ];
 // contact split by purpose (Emir, 11 Nov). The Markdown twin, llms.txt and the sitemap stay
 // discoverable for agents through <link rel="alternate"> in the head and robots.txt, not as footer links.
 const contact = [
-  { head: 'Start a project', items: [{ href: links.bookCall, label: 'Book a call' }, { href: links.auditPage, label: 'Get a free audit' }, { href: `mailto:${links.email}`, label: links.email }] },
+  { head: 'Start a project', items: [{ href: links.bookCall, label: 'Book a call' }, { href: `mailto:${links.email}`, label: links.email }] },
   { head: 'Follow', items: [{ href: links.linkedin, label: 'LinkedIn' }, { href: links.github, label: 'GitHub' }] },
 ];
 ---
@@ -122,13 +136,13 @@ const contact = [
   }
   .site-foot-cols {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--spacing-lg) var(--spacing-lg);
   }
   @media (min-width: 1024px) {
     .site-foot-grid {
       display: grid;
-      grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr);
+      grid-template-columns: minmax(260px, 1fr) minmax(0, 2.6fr);
       gap: var(--spacing-2xl);
     }
   }

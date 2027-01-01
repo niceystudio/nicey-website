@@ -24,6 +24,8 @@ const pages: { path: string; sources: string[] }[] = [
   { path: '/design-systems', sources: [...shared, 'src/data/service-pages.ts', 'src/data/articles/design-systems.ts'] },
   { path: '/packages', sources: [...shared, 'src/data/packages.ts'] },
   { path: '/fix-ai-built-app', sources: [...shared, 'src/data/fix-app-page.ts', 'src/data/packages.ts'] },
+  { path: '/modernize-legacy-ui', sources: [...shared, 'src/data/legacy-ui-page.ts', 'src/data/packages.ts'] },
+  { path: '/regulated-software-design', sources: [...shared, 'src/data/regulated-page.ts', 'src/data/packages.ts'] },
   { path: '/design-system-audit', sources: [...shared, 'src/data/articles/design-system-audit.ts', 'src/data/packages.ts'] },
   { path: '/design-system-cost', sources: [...shared, 'src/data/articles/design-system-cost.ts', 'src/data/packages.ts'] },
   { path: '/product-design', sources: [...shared, 'src/data/service-pages.ts', 'src/data/articles/product-design.ts'] },

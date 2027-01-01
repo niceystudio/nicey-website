@@ -1,0 +1,35 @@
+---
+/**
+ * One section of a landing page: the heading, then whatever it holds, with the page's own rhythm.
+ *   id       of the heading
+ *   caption  a small label above it, when it adds something
+ */
+import SectionHead from '../../components/SectionHead.astro';
+interface Props {
+  id: string;
+  heading: string;
+  caption?: string;
+}
+const { id, heading, caption } = Astro.props;
+---
+
+<section class="container-page sec-a" aria-labelledby={id}>
+  <SectionHead id={id} caption={caption} headingClass="max-w-[24ch] text-balance">{heading}</SectionHead>
+  <slot />
+</section>
+
+<style>
+  .sec-a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
+  }
+  .sec-a :global(.tbl-v a) {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 4px;
+  }
+</style>

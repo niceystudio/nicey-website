@@ -1,0 +1,48 @@
+---
+/** /regulated-software-design: product design for regulated software. Content: RegulatedBodyA. */
+import '../directions/a/a.css';
+import { SITE } from '../lib/site';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import SectionBar from '../components/SectionBar.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import RegulatedBodyA from '../directions/a/RegulatedBodyA.astro';
+import { regulatedFaq, regulatedPage } from '../data/regulated-page';
+
+const site = Astro.site ?? SITE;
+const pageUrl = new URL(`/${regulatedPage.slug}`, site).href;
+const home = new URL('/', site).href;
+const mdHref = `/${regulatedPage.slug}.md`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      name: regulatedPage.name,
+      description: regulatedPage.metaDescription,
+      serviceType: 'Product design for regulated software',
+      url: pageUrl,
+      provider: { '@type': 'Organization', name: 'Nicey Studio', url: home },
+    },
+    { '@type': 'FAQPage', mainEntity: regulatedFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Nicey', item: home },
+        { '@type': 'ListItem', position: 2, name: regulatedPage.name, item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Base title={regulatedPage.metaTitle} description={regulatedPage.metaDescription} markdownHref={mdHref} jsonLd={jsonLd}>
+  <div class="dir-a">
+    <Header variant="case" overlay />
+    <SectionBar />
+    <main id="main" tabindex="-1" data-human>
+      <RegulatedBodyA />
+    </main>
+    <SiteFooter mdHref={mdHref} directionA band="blue" />
+  </div>
+</Base>

@@ -1,0 +1,74 @@
+---
+/** /modernize-legacy-ui content. Copy: src/data/legacy-ui-page.ts, package facts: src/data/packages.ts. The Markdown twin renders this component alone. */
+import { causes, example, legacyFaq, legacyPage, legacyProof, legacySteps, sprintPackage } from '../../data/legacy-ui-page';
+import { links } from '../../data/links';
+import Button from '../../components/ui/Button.astro';
+import Figure from '../../components/ui/Figure.astro';
+import Steps from '../../components/ui/Steps.astro';
+import Table from '../../components/ui/Table.astro';
+import Faq from '../../components/Faq.astro';
+import AgenticCompare from '../../components/case-study/AgenticCompare.astro';
+import PageHeroA from './PageHeroA.astro';
+import PackageDetailA from './PackageDetailA.astro';
+import SectionA from './SectionA.astro';
+import BookCallA from './BookCallA.astro';
+---
+
+<PageHeroA title={legacyPage.h1} lede={legacyPage.lede}>
+  <Button variant="on-band" href={links.startAudit} target="_blank" rel="noopener">
+    Get a free audit<span class="sr-only"> (opens in a new tab)</span>
+  </Button>
+  <Button variant="on-band-outline" href="#what-you-get">See what you get</Button>
+</PageHeroA>
+
+<SectionA id="lg-causes" heading={causes.heading}>
+  <Table boxed even head={causes.head} rows={causes.rows} />
+</SectionA>
+
+{/* a small animation; the table above says the same in words, so the Markdown twin skips it */}
+<div data-md-skip>
+  <AgenticCompare kicker={example.kicker} heading={example.heading} />
+</div>
+
+<SectionA id="lg-proof" heading={legacyProof.heading} caption={legacyProof.caption}>
+  <p class="lg-text m-0">{legacyProof.text}</p>
+  <div class="lg-figs">
+    {legacyProof.items.map((n) => <Figure value={n.value} size="sm">{n.label}</Figure>)}
+  </div>
+  <Button variant="secondary" href={legacyProof.link.href}>{legacyProof.link.label}</Button>
+</SectionA>
+
+<SectionA id="lg-steps" heading={legacySteps.heading}>
+  <Steps items={legacySteps.items} />
+</SectionA>
+
+<div class="container-page lg-detail">
+  <PackageDetailA pkg={sprintPackage} id="what-you-get" heading="What you get in the sprint" own />
+</div>
+
+<Faq items={legacyFaq} heading="Questions about legacy products" />
+<BookCallA />
+
+<style>
+  .lg-text {
+    max-width: 60ch;
+    font-size: var(--text-body-lg);
+    letter-spacing: var(--text-body-lg--letter-spacing);
+    line-height: var(--text-body-lg--line-height);
+    color: var(--color-ink-2);
+  }
+  .lg-figs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-lg);
+    width: 100%;
+  }
+  @media (min-width: 810px) {
+    .lg-figs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .lg-detail {
+    padding-bottom: var(--spacing-section);
+  }
+</style>
