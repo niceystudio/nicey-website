@@ -111,7 +111,7 @@ export const auditArticle: Article = {
           list: [
             '<strong>Fix it yourselves.</strong> Start at the top of the list and work down.',
             `<strong>Build it with us.</strong> <a href="${packageHref(sprint.id)}">${sprint.name}</a> is a project: ${sprint.priceLabel}, ${sprint.time}. You get one system in Figma and in code.`,
-            `<strong>Keep us on.</strong> <a href="${packageHref(partner.id)}">${partner.name}</a> is ${partner.priceLabel} per ${partner.per} for design systems, once the system is in place.`,
+            `<strong>Keep us on.</strong> <a href="${packageHref(partner.id)}">${partner.name}</a> is ${partner.priceLabel} per ${partner.per} and works on whatever you need next.`,
           ],
         },
       ],

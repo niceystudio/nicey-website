@@ -1,6 +1,6 @@
 /**
  * What we sell, in three steps (Goran, 1 Jan): a free audit, then a project with a fixed price, then Embedded partner
- * by the month. New work becomes another project, not another step. The ids are in public links, so they stay when a
+ * by the month: our team inside the client's, one price, and they decide what we work on. It needs nothing first. New work becomes another project, not another step. The ids are in public links, so they stay when a
  * name changes: 'ai-ready-sprint' is Build your design system.
  *
  * The projects: fixed scope, fixed price, fixed date (Goran, 21 Dec). Prices and scope live here only; /packages,
@@ -163,17 +163,19 @@ export const packages: Package[] = [
       { label: 'For design systems', href: '/design-systems#embedded-partner' },
       { label: 'For product design', href: '/product-design#embedded-partner' },
     ],
-    outcome: 'We work inside your team, so your design system and your product keep moving together.',
-    for: 'Teams that want us there every month.',
+    outcome: 'Our team works inside yours. Design system, product design or both: you decide.',
+    for: 'Teams that want design help every month.',
     priceLabel: '$6,000',
     price: 6000,
     per: 'month',
     time: 'Monthly',
     payment: 'Monthly, in advance',
-    needsFirst: 'Design systems: a system in place. Product design: a call.',
+    needsFirst: 'Nothing. You can start here.',
     includes: [
-      'Design systems, $6,000 per month: a drift review with the numbers, new components and office hours',
-      'Product design, priced after a call: flows, screens and prototypes in your code',
+      'Our team, in your tools and your repo',
+      'Design systems: components, tokens, docs and drift reviews',
+      'Product design: flows, screens and prototypes in your code',
+      'You set the priorities, and can change them as you go',
     ],
     notIncluded: ['A fixed scope with an end date (that is a project)'],
     offers: [{ label: 'Embedded partner for design systems', href: '/design-systems#embedded-partner' }],

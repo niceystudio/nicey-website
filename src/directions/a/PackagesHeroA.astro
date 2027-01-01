@@ -17,7 +17,7 @@ const out = { target: '_blank', rel: 'noopener' };
 <section class="ps container-page" aria-labelledby="ps-h">
   <div class="ps-head">
     <h1 id="ps-h" class="text-h1 m-0 text-balance">Start free. Go as far as you need.</h1>
-    <p class="ps-lede m-0">Take the steps in order, and stop after any of them. Built your app with AI? <a href={links.fixAppPage}>Start with the app fix</a>.</p>
+    <p class="ps-lede m-0">Start at the step that fits, and stop when you have what you need. Built your app with AI? <a href={links.fixAppPage}>Start with the app fix</a>.</p>
   </div>
   <ol class="ps-steps" role="list">
     <li class="ps-step ps-start">
@@ -37,8 +37,8 @@ const out = { target: '_blank', rel: 'noopener' };
     <li class="ps-step ps-partner">
       <p class="ps-when m-0">Month to month</p>
       <h2 class="text-h3 m-0">{partner.name}</h2>
-      <p class="ps-text m-0">We stay on your team, so design keeps up with the product.</p>
-      <p class="ps-price text-h3 m-0">From {partner.priceLabel} a {partner.per}</p>
+      <p class="ps-text m-0">Our team inside yours. Design system, product design or both: you decide.</p>
+      <p class="ps-price text-h3 m-0">{partner.priceLabel} a {partner.per}</p>
       <Button variant="on-band" href={links.bookCall} {...out}>Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
     </li>
   </ol>

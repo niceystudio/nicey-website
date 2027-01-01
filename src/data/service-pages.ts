@@ -115,10 +115,10 @@ export const designSystemsPage: ServicePage = {
     {
       id: 'embedded-partner',
       name: 'Embedded partner, monthly',
-      headline: 'A systems team, without hiring one yet.',
-      lede: 'We stay on monthly to keep the system current.',
+      headline: 'Our team inside yours, every month.',
+      lede: 'We build the system with you or keep it current. Need product design too? Same team, same price.',
       youGet: ['A monthly drift review with the numbers', 'New components as the roadmap needs them', 'Office hours for your team'],
-      cta: { href: '/packages#embedded-partner', label: 'See the package' },
+      cta: { href: '/packages#embedded-partner', label: 'See how it works' },
     },
     {
       id: 'free-audit-to-start',
@@ -153,7 +153,7 @@ export const designSystemsPage: ServicePage = {
       { q: 'Do you build in code, or only in Figma?', a: 'Both. Figma stays the source of truth, and we build matching components in your stack, mapped together.' },
       { q: 'Can the system handle dark mode and several brands?', a: 'Yes. Light, dark and each brand are modes of one token model. Components never change between them.' },
       { q: 'What does “AI-ready” actually mean?', a: 'Components and tokens have descriptions, components use semantic tokens, and inputs declare their slots. Your agents get a rules file too.' },
-      { q: 'What does the monthly partnership include?', a: 'A monthly drift review with the numbers, new components as you need them, updated agent context and office hours.' },
+      { q: 'What does the monthly partnership include?', a: 'Our team working inside yours. For a design system that means drift reviews, new components, updated agent context and office hours. You can also use the time for product design.' },
     ],
   },
   article: designSystemsArticle,
@@ -209,8 +209,8 @@ export const productDesignPage: ServicePage = {
     {
       id: 'embedded-partner',
       name: 'Embedded partner, monthly',
-      headline: 'A product designer on your team, every month.',
-      lede: 'We work in your tools and your repo, on whatever the roadmap needs next.',
+      headline: 'Our team inside yours, every month.',
+      lede: 'We work in your tools and your repo, on what you need next. Need a design system too? Same team, same price.',
       youGet: ['Flows and screens with every state', 'Prototypes in your code', 'Pairing with your engineers'],
       cta: { href: '/packages#embedded-partner', label: 'See how it works' },
     },

@@ -10,7 +10,7 @@ import List from '../../components/ui/List.astro';
 import Steps from '../../components/ui/Steps.astro';
 
 type Row = Pick<Package, 'name' | 'step' | 'problem' | 'outcome' | 'priceLabel' | 'time' | 'pages'> & { id: string; pkg?: Package };
-const row = (p: Package): Row => ({ ...p, priceLabel: p.per ? `From ${p.priceLabel}` : p.priceLabel, time: p.per ? `per ${p.per}` : p.time, pkg: p });
+const row = (p: Package): Row => ({ ...p, time: p.per ? `per ${p.per}` : p.time, pkg: p });
 const rows: Row[] = [...packages.filter((p) => p.step !== 'partner').map(row), regulatedWork, ...packages.filter((p) => p.step === 'partner').map(row)];
 const tags = { start: 'Free', project: 'Project', partner: 'Monthly' };
 ---

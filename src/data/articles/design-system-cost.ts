@@ -53,7 +53,7 @@ export const costArticle: Article = {
             rows: [
               row(audit, 'A score per pillar, the top findings and what to fix first'),
               row(sprint, 'Tokens, primitive and core components in Figma and in code, docs and agent rules'),
-              row(partner, 'A monthly drift review, new components and office hours'),
+              row(partner, 'Our team inside yours: the system, product design or both'),
             ],
           },
         },
