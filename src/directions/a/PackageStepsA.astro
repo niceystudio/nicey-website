@@ -3,8 +3,7 @@
  * What we sell in three steps, each card higher than the one before (Goran, 1 Jan): free audit, project, Embedded partner.
  * On /packages and on the homepage, so the two always say the same. Names and prices come from packages.ts.
  *
- *   prices   shows the price on each card (/packages). Without it a card lists its offers instead (homepage)
- *   as       the heading level of the cards
+ *   as   the heading level of the cards
  *
  * Each card grows up from the baseline in its own column, one after the other, when they come on screen; the partner
  * rises longest and highest. On narrow screens the last two fade up. No motion under reduced motion.
@@ -14,10 +13,9 @@ import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
 
 interface Props {
-  prices?: boolean;
   as?: 'h2' | 'h3';
 }
-const { prices = false, as: Tag = 'h2' } = Astro.props;
+const { as: Tag = 'h2' } = Astro.props;
 const projects = packages.filter((p) => p.step === 'project');
 const lowest = projects.reduce((a, b) => (a.price! < b.price! ? a : b));
 const weeks = projects.map((p) => parseInt(p.time, 10));
@@ -29,29 +27,21 @@ const partner = packages.find((p) => p.step === 'partner')!;
     <p class="ps-when m-0">1 week</p>
     <Tag class="text-h3 m-0">Free audit</Tag>
     <p class="ps-text m-0">See what drifted and what to fix first.</p>
-    {prices && <p class="ps-price text-h3 m-0">Free</p>}
+    <p class="ps-price text-h3 m-0">Free</p>
     <Button href={links.auditPage}>Get a free audit</Button>
   </li>
   <li class="ps-step ps-project">
     <p class="ps-when m-0">{Math.min(...weeks)} to {Math.max(...weeks)} weeks</p>
     <Tag class="text-h3 m-0">Project</Tag>
-    <p class="ps-text m-0">{prices ? 'We fix it: an app, a design system or one AI feature.' : 'Fixed scope, price and date.'}</p>
-    {prices ? (
-      <p class="ps-price text-h3 m-0">From {lowest.priceLabel}</p>
-    ) : (
-      <ul class="ps-list" role="list">{projects.map((p) => <li><a href={p.pages[0].href}>{p.name}</a></li>)}</ul>
-    )}
-    <Button variant="on-band" href={prices ? '#offers' : '/packages#offers'}>See projects</Button>
+    <p class="ps-text m-0">We fix it: an app, a design system or one AI feature.</p>
+    <p class="ps-price text-h3 m-0">From {lowest.priceLabel}</p>
+    <Button variant="on-band" href="/packages#offers">See projects</Button>
   </li>
   <li class="ps-step ps-partner">
     <p class="ps-when m-0">Month to month</p>
     <Tag class="text-h3 m-0">{partner.name}</Tag>
     <p class="ps-text m-0">Our team inside yours. Design system, product design or both: you decide.</p>
-    {prices ? (
-      <p class="ps-price text-h3 m-0">{partner.priceLabel} a {partner.per}</p>
-    ) : (
-      <ul class="ps-list" role="list">{partner.pages.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
-    )}
+    <p class="ps-price text-h3 m-0">{partner.priceLabel} a {partner.per}</p>
     <Button variant="on-band" href={links.bookCall} target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
   </li>
 </ol>
@@ -85,7 +75,6 @@ const partner = packages.find((p) => p.step === 'partner')!;
   .ps-step {
     --color-ink: var(--color-navy);
     --color-on-ink: #ffffff;
-    --color-line-strong: rgb(8 27 48 / 0.35);
     --color-button-ring: rgb(8 27 48 / 0.18);
     display: flex;
     flex-direction: column;
@@ -122,47 +111,15 @@ const partner = packages.find((p) => p.step === 'partner')!;
     max-width: 32ch;
     text-wrap: pretty;
   }
-  .ps-list {
-    margin: var(--spacing-xs) 0 var(--spacing-md);
-    padding: 0;
-    list-style: none;
-  }
-  .ps-list a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--spacing-lg);
-    color: inherit;
-    font-weight: 500;
-    text-decoration: underline;
-    text-decoration-color: var(--color-line-strong);
-    text-underline-offset: 5px;
-  }
-  .ps-step > :global(.pill) {
-    margin-top: auto;
-  }
-  .ps-text + :global(.pill) {
-    margin-top: var(--spacing-sm);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .ps-list a:hover {
-      text-decoration-color: currentColor;
-    }
-  }
   .ps-price {
     margin-top: auto;
     padding-block: var(--spacing-sm) var(--spacing-2xs);
-  }
-  .ps-price + :global(.pill) {
-    margin-top: 0;
   }
   @media (min-width: 900px) {
     /* each step stands higher than the one before */
     .ps-steps {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: end;
-    }
-    .ps-text + :global(.pill) {
-      margin-top: auto;
     }
     .ps-start {
       min-height: 296px;
