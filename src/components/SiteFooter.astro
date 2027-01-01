@@ -24,7 +24,7 @@ const cols = [
   {
     head: 'Services',
     items: [
-      { href: '/#audit', label: 'Free design system audit' },
+      { href: links.auditPage, label: 'Free design system audit' },
       { href: '/design-systems', label: 'Design systems' },
       { href: '/product-design', label: 'Product design' },
       { href: '/design-system-cost', label: 'Design system cost' },
@@ -40,7 +40,7 @@ const cols = [
 // contact split by purpose (Emir, 11 Nov). The Markdown twin, llms.txt and the sitemap stay
 // discoverable for agents through <link rel="alternate"> in the head and robots.txt, not as footer links.
 const contact = [
-  { head: 'Start a project', items: [{ href: links.bookCall, label: 'Book a call' }, { href: '/#audit', label: 'Get a free audit' }, { href: `mailto:${links.email}`, label: links.email }] },
+  { head: 'Start a project', items: [{ href: links.bookCall, label: 'Book a call' }, { href: links.auditPage, label: 'Get a free audit' }, { href: `mailto:${links.email}`, label: links.email }] },
   { head: 'Follow', items: [{ href: links.linkedin, label: 'LinkedIn' }, { href: links.github, label: 'GitHub' }] },
 ];
 ---

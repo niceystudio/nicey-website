@@ -17,6 +17,7 @@ npm run build    # type check + production build
 | `/` homepage | `src/pages/index.astro` → `src/directions/a/HomeA.astro` |
 | `/work/<slug>` case studies | `src/pages/work/[slug].astro` → `src/components/case-study/CaseStudy.astro` |
 | `/design-systems`, `/product-design` service pages | `src/pages/design-systems.astro`, `product-design.astro` → `src/directions/a/ServicePageA.astro` |
+| `/design-system-audit` free audit | `src/pages/design-system-audit.astro` → `src/directions/a/AuditBodyA.astro`, copy in `src/data/articles/design-system-audit.ts` |
 | `/design-system-cost` guide | `src/pages/design-system-cost.astro` → `src/directions/a/CostBodyA.astro`, copy in `src/data/articles/design-system-cost.ts` |
 | `/tools` | `src/pages/tools.astro`: every studio tool on one page, for the team. Unlisted |
 | `/tools/light`, `bands`, `ribbon`, `tiles`, `field` | `src/pages/tools/`: shape a background, save it as PNG or MP4 (the old pixel field: PNG or SVG). Unlisted. The old `/studio/...` addresses redirect here |
@@ -31,7 +32,7 @@ npm run build    # type check + production build
 - **Homepage sections:** `src/directions/a/` (one file per section, e.g. `HeroA`, `ServicesA`, `ProcessA`)
 - **Service pages:** `src/data/service-pages.ts` (hero, one section per included/ line, steps, FAQ). A photo or video spot without a file is a placeholder that names the suggested asset (`src/components/ui/Media.astro`).
 - **Share images:** `public/share/`, one 1200×630 picture per page, named after its path (`work-everbreed.jpg`, `home.jpg`). The headline is part of the picture. The build fails when a page has none.
-- **Articles at the bottom of a page** (after Book a call): `src/data/articles/` (`home.ts`, `design-systems.ts`, `product-design.ts`; `design-system-cost.ts` has a page of its own), rendered by `src/directions/a/ArticleA.astro`. Each H2 opens with a one- or two-sentence answer that stands on its own, for AI search.
+- **Articles at the bottom of a page** (after Book a call): `src/data/articles/` (`home.ts`, `design-systems.ts`, `product-design.ts`; `design-system-audit.ts` and `design-system-cost.ts` have a page of their own), rendered by `src/directions/a/ArticleA.astro`. Each H2 opens with a one- or two-sentence answer that stands on its own, for AI search.
 - **Type:** Inter Display (headings), Inter (text), IBM Plex Mono (labels, code) and Happy Times (quotes), on the scale of designsystems.surf. Sizes are fixed px that step at 1080px and 810px: the `--text-*` tokens and "Type on smaller screens" in `src/styles/global.css`. See them on `/brand`. The studio tools still draw exported pictures in Stack Sans Headline and PT Serif, like the share images.
 - **Styles and tokens:** `src/styles/global.css`, direction A in `src/directions/a/a.css` and `a-case.css`
 

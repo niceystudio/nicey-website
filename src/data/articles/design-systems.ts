@@ -172,7 +172,7 @@ export const designSystemsArticle: Article = {
           },
         },
         {
-          p: 'The output is a short list of what to fix first, ordered by how much drift each fix removes. You can <a href="/#audit">get the full audit from us</a> for free, or run the same pillars with your own agent using the <a href="/ai-ready.md">self-check</a>.',
+          p: 'The output is a short list of what to fix first, ordered by how much drift each fix removes. You can <a href="/design-system-audit">get the full audit from us</a> for free, or run the same pillars with your own agent using the <a href="/ai-ready.md">self-check</a>.',
         },
         { p: 'Planning the work after the audit? See <a href="/design-system-cost">what a design system costs</a>.' },
       ],

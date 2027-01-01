@@ -44,7 +44,7 @@ export const packages: Package[] = [
     needsFirst: 'A Figma file',
     includes: ['A score per pillar', 'Top findings, with examples', 'What to fix first, plus a call'],
     notIncluded: ['Changes to your file. We only read it.'],
-    offers: [{ label: 'Free audit to start', href: '/design-systems#free-audit-to-start' }],
+    offers: [{ label: 'What the audit checks', href: links.auditPage }],
     cta: { label: 'Get a free audit', href: links.startAudit, external: true },
   },
   {

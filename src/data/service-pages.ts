@@ -62,7 +62,7 @@ export const designSystemsPage: ServicePage = {
   // ~60 characters with the query first, so Google shows it whole (SEO plan, Phase 1)
   metaTitle: 'Design Systems: Audit, Tokens & AI-Ready Docs · Nicey',
   metaDescription:
-    'Design systems people and coding agents read the same way: audit, tokens, components from Figma to code and AI-ready docs. Start with a free audit.',
+    'Fix inconsistent UI and messy Figma libraries with one design system, in Figma and in code, that your team can maintain. Start with a free audit.',
   caption: 'Design systems',
   h1: ['Design systems', 'people and agents', 'read the same way.'],
   lede: 'For products with years of drift. We rebuild your system in Figma and code, and write it down so nobody guesses.',
@@ -126,7 +126,7 @@ export const designSystemsPage: ServicePage = {
       headline: 'Start with the free audit.',
       lede: 'Send your Figma file. Free and read-only, we never edit it.',
       youGet: ['A score per pillar', 'Top findings, with examples', 'What to fix first, plus a call'],
-      cta: { href: '/#audit', label: 'Get a free audit' },
+      cta: { href: '/design-system-audit', label: 'Get a free audit' },
     },
   ],
   numbers: {

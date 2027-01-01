@@ -15,6 +15,8 @@ export const links = {
   /** "Get a free audit" in the "It starts with a free audit" section: the audit starts with an intro call */
   startAudit: 'https://cal.com/nicey/intro?source=audit',
   /** the service pages (src/pages/design-systems.astro, product-design.astro) */
+  /** the free audit's own page; on the homepage the buttons go to its #audit section instead */
+  auditPage: '/design-system-audit',
   exploreDesignSystems: '/design-systems',
   exploreProductDesign: '/product-design',
   /** site footer and structured data: contact and profiles */

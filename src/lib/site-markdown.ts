@@ -22,7 +22,7 @@ export function siteMarkdown(base: URL): string {
     `- [Product design](${abs('/product-design.md')}): product and UX design, design engineering, AI workflows in delivery; with a guide to product design with AI in the loop`,
     `- [Packages](${abs('/packages.md')}): fixed scope, price and timeline: free audit, AI-ready sprint, AI feature on your system, systems partner`,
     `- [Design system cost](${abs('/design-system-cost.md')}): what a design system costs, what changes the price, what a quote should include and when to wait`,
-    `- [Free audit](${abs('/#audit')}): share your Figma file; get a score per pillar, the top findings, and what to fix first`,
+    `- [Free audit](${abs('/design-system-audit.md')}): share your Figma file; get a score per pillar, the top findings, and what to fix first`,
     `- [Book a call](${links.bookCall}), or write to ${links.email}`,
     '',
     '## Design system',
