@@ -7,7 +7,7 @@ export function siteMarkdown(base: URL): string {
   return [
     '# Nicey Studio',
     '',
-    '> A design systems agency. We build design systems that people and AI agents read the same way. You can start with a free, read-only audit of your Figma file.',
+    '> An AI design systems agency for B2B products. We build design systems that people and AI agents read the same way. You can start with a free, read-only audit of your Figma file.',
     '',
     `Everything below in one file: [llms-full.txt](${abs('/llms-full.txt')})`,
     '',

@@ -13,7 +13,7 @@ export const homeArticle: Article = {
   lede: 'A plain guide to hiring outside help for your design system and product design: what the work includes, the signs it is time, how coding agents change the brief, and how to pick a partner.',
   updated: '2027-01-01',
   author: founder.name,
-  about: ['Design systems agency', 'Design systems', 'Product design', 'AI-ready design systems', 'Design tokens'],
+  about: ['AI design systems agency', 'Design systems agency', 'Design systems', 'Product design', 'AI-ready design systems', 'Design tokens'],
   sections: [
     {
       id: 'what-a-design-systems-agency-does',
