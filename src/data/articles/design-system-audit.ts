@@ -21,11 +21,39 @@ export const auditPage = {
   metaDescription: `Inconsistent UI or a messy Figma library? Get a free design system audit: a score, the top findings with examples and what to fix first, in ${audit.time}.`,
 };
 
+/** right under the headline, so people and AI tools get the answer before the example */
+export const auditDefinition = {
+  heading: 'What is a design system audit?',
+  text: `A design system audit checks whether your components, tokens and docs still match what your team ships. You get a score, the problems with examples, and the order to fix them in. Ours is free, takes ${audit.time} and needs only your Figma file. With repo access, we also compare Figma with the code.`,
+};
+
+/** the five pillars of lib/ai-ready.ts in plain words, for people to tick off themselves */
+export const auditChecklist = {
+  heading: 'Design system audit checklist',
+  text: 'Check your own system first. Copy the list into Notion, Linear or GitHub.',
+  groups: [
+    { name: 'Figma inspect', items: ['Colors, spacing and radius use variables or styles, not typed values', 'Shadows use shared styles', 'No detached components in your design files'] },
+    { name: 'Agentic readiness', items: ['Each component says what it is for and when to use it', 'Components use tokens named by purpose, not by color', 'Icon and action slots are properties, not hidden layers'] },
+    { name: 'Conventions', items: ['Each variable has a code name, and no two share one', 'Variables only show up where they can be used'] },
+    { name: 'Component API', items: ['Sizes and states have the same names on every component', 'Buttons, inputs and tabs have focus and pressed states', 'No two components do the same job'] },
+    { name: 'Zero drift', items: ['Tokens in code match the variables in Figma', 'No raw colors or one-off shadows in code', 'Screens in code use the shared components, not one-off versions'] },
+  ],
+};
+
+export const auditChecklistMarkdown = [
+  `# ${auditChecklist.heading}`,
+  ...auditChecklist.groups.flatMap((g) => ['', `## ${g.name}`, '', ...g.items.map((i) => `- [ ] ${i}`)]),
+  '',
+].join('\n');
+
 export const auditFaq = [
   { q: 'Is the audit really free?', a: 'Yes. There is nothing to pay, and the report is yours whether or not you work with us after.' },
+  { q: 'Figma can audit my file. Why ask you?', a: 'Use it. It is good at finding raw values and detached components. We tell you which problems matter, what to merge and what to fix first. With repo access, we also check if the code still matches.' },
   { q: 'What do you need from us?', a: 'Your Figma file. Repo access is optional. With it, we also check your tokens against the code.' },
   { q: 'Will you change anything in our file?', a: 'No. We only read it.' },
   { q: 'We have a library, but nobody trusts it. Is that a good fit?', a: 'Yes. The audit shows which parts hold up, which are duplicates and which to replace.' },
+  { q: 'How often should we audit?', a: 'Once before a big change, such as a redesign or a new product. After that, a short check every quarter is enough for most teams.' },
+  { q: 'What is the difference from a UX audit?', a: 'A UX audit looks at whether people can use the product. A design system audit looks at the parts the product is built from.' },
   { q: 'Can we fix the findings ourselves?', a: 'Yes. Every finding comes with an example, and the list is in the order we would fix it.' },
 ];
 
@@ -101,7 +129,7 @@ export const auditArticle: Article = {
       title: 'Should you use a tool or hire someone to audit?',
       answer: 'Use a tool to count problems. Ask a person to decide which ones matter and what to merge.',
       blocks: [
-        { p: 'You can start with both for free. Run our <a href="/ai-ready.md">self-check</a> with your own coding agent, then send us the file if you want a second opinion.' },
+        { p: 'You can start for free. Use the <a href="#checklist">checklist below</a>, or run our <a href="/ai-ready.md">self-check</a> with your own coding agent, then send us the file if you want a second opinion.' },
       ],
     },
   ],
