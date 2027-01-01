@@ -187,6 +187,7 @@ export const productDesignPage: ServicePage = {
       lede: 'Dense data, roles and approvals. Every state designed on your system.',
       youGet: ['Flows and journey maps', 'Screens with every state', 'Prototypes tested with real users'],
       picture: { src: '/work/qbench/status/05-sign.webp', alt: 'QBench: the signature step that completes the required actions before a status change', width: 2160, height: 1350 },
+      cta: { href: '/regulated-software-design', label: 'For regulated software' },
     },
     {
       id: 'design-engineering',

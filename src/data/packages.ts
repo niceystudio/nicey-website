@@ -100,6 +100,7 @@ export const packages: Package[] = [
       { when: 'Week 6', what: 'Pilot screen built on the system. Handover.' },
     ],
     offers: [
+      { label: 'For legacy products', href: links.legacyPage },
       { label: 'Audit and consolidation', href: '/design-systems#audit-and-consolidation' },
       { label: 'Token architecture', href: '/design-systems#token-architecture-and-theming' },
       { label: 'Component library', href: '/design-systems#component-library-figma-to-code' },

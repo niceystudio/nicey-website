@@ -18,6 +18,8 @@ export const links = {
   /** the free audit's own page; on the homepage the buttons go to its #audit section instead */
   auditPage: '/design-system-audit',
   fixAppPage: '/fix-ai-built-app',
+  legacyPage: '/modernize-legacy-ui',
+  regulatedPage: '/regulated-software-design',
   exploreDesignSystems: '/design-systems',
   exploreProductDesign: '/product-design',
   /** site footer and structured data: contact and profiles */

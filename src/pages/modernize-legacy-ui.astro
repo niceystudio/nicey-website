@@ -1,0 +1,49 @@
+---
+/** /modernize-legacy-ui: for legacy products that now ship faster with AI. Content: LegacyBodyA. */
+import '../directions/a/a.css';
+import { SITE } from '../lib/site';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import SectionBar from '../components/SectionBar.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import LegacyBodyA from '../directions/a/LegacyBodyA.astro';
+import { legacyFaq, legacyPage, sprintPackage } from '../data/legacy-ui-page';
+
+const site = Astro.site ?? SITE;
+const pageUrl = new URL(`/${legacyPage.slug}`, site).href;
+const home = new URL('/', site).href;
+const mdHref = `/${legacyPage.slug}.md`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      name: legacyPage.name,
+      description: legacyPage.metaDescription,
+      serviceType: 'Design system and UI modernization',
+      url: pageUrl,
+      provider: { '@type': 'Organization', name: 'Nicey Studio', url: home },
+      offers: { '@type': 'Offer', price: sprintPackage.price, priceCurrency: 'USD' },
+    },
+    { '@type': 'FAQPage', mainEntity: legacyFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Nicey', item: home },
+        { '@type': 'ListItem', position: 2, name: legacyPage.name, item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Base title={legacyPage.metaTitle} description={legacyPage.metaDescription} markdownHref={mdHref} jsonLd={jsonLd}>
+  <div class="dir-a">
+    <Header variant="case" overlay />
+    <SectionBar />
+    <main id="main" tabindex="-1" data-human>
+      <LegacyBodyA />
+    </main>
+    <SiteFooter mdHref={mdHref} directionA band="blue" />
+  </div>
+</Base>

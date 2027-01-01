@@ -1,0 +1,53 @@
+---
+/** /regulated-software-design content. Copy: src/data/regulated-page.ts. The Markdown twin renders this component alone. */
+import { regulatedFaq, regulatedHero, regulatedPage, regulatedWork, rules, starts } from '../../data/regulated-page';
+import { links } from '../../data/links';
+import Button from '../../components/ui/Button.astro';
+import Figure from '../../components/ui/Figure.astro';
+import Media from '../../components/ui/Media.astro';
+import Table from '../../components/ui/Table.astro';
+import Faq from '../../components/Faq.astro';
+import PageHeroA from './PageHeroA.astro';
+import SectionA from './SectionA.astro';
+import BookCallA from './BookCallA.astro';
+---
+
+<PageHeroA title={regulatedPage.h1} lede={regulatedPage.lede} image={regulatedHero}>
+  <Button variant="on-band" href={links.bookCall} target="_blank" rel="noopener">
+    Book a call<span class="sr-only"> (opens in a new tab)</span>
+  </Button>
+  <Button variant="on-band-outline" href="#rg-work">See our lab software work</Button>
+</PageHeroA>
+
+<SectionA id="rg-rules" heading={rules.heading}>
+  <Table boxed even head={rules.head} rows={rules.rows} />
+</SectionA>
+
+<SectionA id="rg-work" heading={regulatedWork.heading} caption={regulatedWork.caption}>
+  <Figure value={regulatedWork.figure.value}>{regulatedWork.figure.label}</Figure>
+  <div class="rg-shots">
+    {regulatedWork.shots.map((s) => <Media ratio="4 / 3" {...s} />)}
+  </div>
+  <Button variant="secondary" href={regulatedWork.link.href}>{regulatedWork.link.label}</Button>
+</SectionA>
+
+<SectionA id="rg-start" heading={starts.heading}>
+  <Table boxed even head={starts.head} rows={starts.rows} />
+</SectionA>
+
+<Faq items={regulatedFaq} heading="Questions about regulated software" />
+<BookCallA />
+
+<style>
+  .rg-shots {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-lg) var(--spacing-md);
+    width: 100%;
+  }
+  @media (min-width: 810px) {
+    .rg-shots {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -14,6 +14,8 @@ module.exports = {
         'http://localhost/product-design/',
         'http://localhost/packages/',
         'http://localhost/fix-ai-built-app/',
+        'http://localhost/modernize-legacy-ui/',
+        'http://localhost/regulated-software-design/',
         'http://localhost/design-system-audit/',
         'http://localhost/design-system-cost/',
         'http://localhost/work/qbench-design-system/',
