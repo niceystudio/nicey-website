@@ -1,34 +1,23 @@
 ---
 /**
- * The top of /packages: the headline, one paragraph and the buttons come first. The timeline under them is secondary
- * (Goran, 1 Jan), so it is a slim strip: every offer on twelve weeks, drawn to scale.
+ * The top of /packages: the headline, one paragraph and the buttons come first. The timeline under them is there to make
+ * the hero more engaging (Goran, 1 Jan), so it says little: the same three steps as the cards below, on twelve weeks.
+ * The bars go where the buttons on the cards go (PackageStepsA). The cards carry the prices, the rows the offers.
  *
- * Wide: three rows. The audit, the design system and the AI feature follow each other on the first; the app fix and
- * Embedded partner need nothing first, so they start in week 1 on their own. Under 1024px the names do not fit in the
- * bars, so each offer is a line of text over a thin bar.
- *
- * Lengths come from `time` in packages.ts; only the order and the first weeks are set here. Each bar links to its row
- * below. One sweep in time order when the page opens, none under reduced motion.
+ * A project is drawn at its longest `time` in packages.ts. Under 1024px each step is a line of text over a thin bar.
+ * One sweep in time order when the page opens, none under reduced motion.
  */
-import { packages, type Package } from '../../data/packages';
+import { packages } from '../../data/packages';
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
 
 const WEEKS = 12;
-const plan: { id: Package['id']; from: number; row: number }[] = [
-  { id: 'free-audit', from: 1, row: 1 },
-  { id: 'ai-ready-sprint', from: 2, row: 1 },
-  { id: 'ai-feature', from: 8, row: 1 },
-  { id: 'ai-built-app', from: 1, row: 2 },
-  { id: 'embedded-partner', from: 1, row: 3 },
+const longest = Math.max(...packages.filter((p) => p.step === 'project').map((p) => parseInt(p.time, 10)));
+const bars = [
+  { id: 'start', name: 'Free audit', note: '1 week', from: 1, to: 2, href: links.auditPage },
+  { id: 'project', name: 'Project', note: 'Design system, app fix or AI feature', from: 2, to: 2 + longest, href: '#offers' },
+  { id: 'partner', name: 'Embedded partner', note: 'Month to month', from: 1, to: WEEKS + 1, href: links.bookCall, external: true },
 ];
-const bars = plan.map(({ id, from, row }) => {
-  const p = packages.find((x) => x.id === id)!;
-  const to = p.per ? WEEKS + 1 : from + parseInt(p.time, 10);
-  const cost = p.per ? `${p.priceLabel} a ${p.per}` : p.priceLabel;
-  const time = p.per ? 'start any time' : p.time;
-  return { id, name: p.name, cost, time, style: `--from:${from};--to:${to};--row:${row}` };
-});
 ---
 
 <section class="pt container-page" aria-labelledby="pt-h">
@@ -45,9 +34,11 @@ const bars = plan.map(({ id, from, row }) => {
       {Array.from({ length: WEEKS }, (_, i) => <li><span>Week {i + 1}</span></li>)}
     </ol>
     <ul class="pt-bars" role="list" aria-label="How long each one takes">
-      {bars.map((b) => (
-        <li class={`pt-bar pt-${b.id}`} style={b.style}>
-          <a href={`#${b.id}`}><span class="pt-name">{b.name}</span>{' '}<span class="pt-cost">{b.cost}<span class="pt-time">, {b.time}</span></span></a>
+      {bars.map((b, i) => (
+        <li class={`pt-bar pt-${b.id}`} style={`--from:${b.from};--to:${b.to};--row:${i + 1}`}>
+          <a href={b.href} target={b.external ? '_blank' : undefined} rel={b.external ? 'noopener' : undefined}>
+            <span class="pt-name">{b.name}</span>{' '}<span class="pt-cost">{b.note}</span>{b.external && <span class="sr-only"> (book a call, opens in a new tab)</span>}
+          </a>
         </li>
       ))}
     </ul>
@@ -146,12 +137,12 @@ const bars = plan.map(({ id, from, row }) => {
     white-space: nowrap;
   }
   .pt-name {
-    grid-column: 1 / 8;
+    grid-column: 1 / 9;
     padding-right: var(--spacing-2xs);
     font-weight: 500;
   }
   .pt-cost {
-    grid-column: 6 / -1;
+    grid-column: 3 / -1;
     justify-self: end;
     padding-left: var(--spacing-2xs);
     color: var(--color-ink-2);
@@ -164,23 +155,17 @@ const bars = plan.map(({ id, from, row }) => {
     border-radius: 6px;
     background: var(--bar);
   }
-  .pt-free-audit {
+  .pt-start {
     --bar: var(--color-pink);
   }
-  .pt-ai-built-app {
-    --bar: var(--color-pink-mist);
-  }
-  .pt-ai-ready-sprint {
+  .pt-project {
     --bar: var(--color-ice);
   }
-  .pt-ai-feature {
-    --bar: var(--color-ice-soft);
-  }
-  :global(:root[data-theme='dark']) .pt-embedded-partner {
+  :global(:root[data-theme='dark']) .pt-partner {
     --mix: 35%;
   }
   /* no end: it fades out at the last week */
-  .pt-embedded-partner {
+  .pt-partner {
     --bar: linear-gradient(to right, color-mix(in srgb, var(--color-ice) var(--mix, 60%), var(--color-page)) 40%, var(--color-page));
   }
   @media (hover: hover) {
@@ -200,14 +185,10 @@ const bars = plan.map(({ id, from, row }) => {
     }
   }
 
-  /* too tight for the time: the scale shows it */
-  @media (max-width: 389px), (min-width: 1024px) and (max-width: 1199px) {
-    .pt-time {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+  @media (max-width: 359px) {
+    .pt-project .pt-cost {
+      font-size: var(--text-caption);
+      letter-spacing: var(--text-caption--letter-spacing);
     }
   }
 
@@ -247,18 +228,18 @@ const bars = plan.map(({ id, from, row }) => {
       color: inherit;
     }
     /* one week has room for the name only, and the scale says the rest */
-    .pt-free-audit a {
+    .pt-start a {
       justify-content: center;
       padding: 0;
     }
-    .pt-free-audit .pt-cost {
+    .pt-start .pt-cost {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
     }
-    .pt-embedded-partner a {
+    .pt-partner a {
       color: var(--color-ink);
     }
   }

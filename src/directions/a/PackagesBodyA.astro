@@ -1,6 +1,6 @@
 ---
 /**
- * /packages content (Goran, 21 Dec): the headline with the timeline, a row per offer, how fixed pricing works, FAQ.
+ * /packages content (Goran, 21 Dec): the headline with the timeline, the three steps as cards, a row per offer, how fixed pricing works, FAQ.
  * Data: src/data/packages.ts. The Markdown twin (/packages.md) renders this component alone.
  */
 import { pricingRules, packageFaq } from '../../data/packages';
@@ -8,11 +8,17 @@ import List from '../../components/ui/List.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import Faq from '../../components/Faq.astro';
 import PackageRowsA from './PackageRowsA.astro';
+import PackageStepsA from './PackageStepsA.astro';
 import PackagesHeroA from './PackagesHeroA.astro';
 import BookCallA from './BookCallA.astro';
 ---
 
 <PackagesHeroA />
+
+<section id="steps" class="container-page pk-steps" aria-labelledby="pk-steps-h">
+  <h2 id="pk-steps-h" class="sr-only">Three ways to work with us</h2>
+  <PackageStepsA />
+</section>
 
 <PackageRowsA />
 
@@ -29,6 +35,9 @@ import BookCallA from './BookCallA.astro';
 <BookCallA />
 
 <style>
+  .pk-steps {
+    padding-bottom: var(--spacing-section);
+  }
   .pk-sec {
     display: flex;
     flex-direction: column;
