@@ -6,7 +6,7 @@ export const homeFaqs = [
   },
   {
     q: 'How much does it cost?',
-    a: 'Every package has a fixed price, listed on the packages page. The audit is free.',
+    a: 'The audit is free. Projects have a fixed price, and Embedded partner has one price a month. Both are on the packages page.',
   },
   {
     q: 'We have a live product with legacy code. Can you still help?',
@@ -18,6 +18,6 @@ export const homeFaqs = [
   },
   {
     q: 'Who maintains the system after you leave?',
-    a: 'Your team, with the docs and routine we set up. Or we stay on as your systems partner, monthly.',
+    a: 'Your team, with the docs and routine we set up. Or we stay on as your embedded partner, monthly.',
   },
 ];

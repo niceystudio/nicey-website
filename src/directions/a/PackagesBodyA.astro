@@ -1,38 +1,26 @@
 ---
 /**
- * /packages content (Goran, 21 Dec): the packages, how they compare, what is in each, how fixed pricing works, FAQ.
+ * /packages content (Goran, 21 Dec): the headline with the timeline, the three steps as cards, a row per offer, how fixed pricing works, FAQ.
  * Data: src/data/packages.ts. The Markdown twin (/packages.md) renders this component alone.
  */
-import { packages, pricingRules, packageFaq } from '../../data/packages';
+import { pricingRules, packageFaq } from '../../data/packages';
 import List from '../../components/ui/List.astro';
-import Table from '../../components/ui/Table.astro';
 import SectionHead from '../../components/SectionHead.astro';
 import Faq from '../../components/Faq.astro';
-import PackageDetailA from './PackageDetailA.astro';
+import PackageRowsA from './PackageRowsA.astro';
+import PackageStepsA from './PackageStepsA.astro';
 import PackagesHeroA from './PackagesHeroA.astro';
 import BookCallA from './BookCallA.astro';
-
-type P = (typeof packages)[number];
-// what you end with, the price and the time are in the timeline right above
-const rows: [string, (p: P) => string][] = [
-  ['For', (p) => p.for],
-  ['Payment', (p) => p.payment],
-  ['Needs first', (p) => p.needsFirst],
-];
 ---
 
 <PackagesHeroA />
 
-<section id="compare" class="container-page pk-sec" aria-labelledby="pk-cmp-h">
-  <SectionHead id="pk-cmp-h">Side by side.</SectionHead>
-  <Table boxed head={['', ...packages.map((p) => p.name)]} rows={rows.map(([label, get]) => [label, ...packages.map(get)])} />
+<section id="steps" class="container-page pk-steps" aria-labelledby="pk-steps-h">
+  <h2 id="pk-steps-h" class="sr-only">Three ways to work with us</h2>
+  <PackageStepsA />
 </section>
 
-<div class="container-page pk-details">
-  {packages.map((p) => (
-    <PackageDetailA pkg={p} />
-  ))}
-</div>
+<PackageRowsA />
 
 <section id="pricing" class="container-page pk-sec pk-rules" aria-labelledby="pk-rules-h">
   <SectionHead id="pk-rules-h">{pricingRules.heading}</SectionHead>
@@ -47,13 +35,13 @@ const rows: [string, (p: P) => string][] = [
 <BookCallA />
 
 <style>
+  .pk-steps {
+    padding-bottom: var(--spacing-section);
+  }
   .pk-sec {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xl);
-    padding-bottom: var(--spacing-section);
-  }
-  .pk-details {
     padding-bottom: var(--spacing-section);
   }
   .pk-offers {

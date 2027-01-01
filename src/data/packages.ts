@@ -1,13 +1,22 @@
 /**
- * The packages: fixed scope, fixed price, fixed date (Goran, 21 Dec). Prices and scope live here only; /packages,
+ * What we sell, in three steps (Goran, 1 Jan): a free audit, then a project with a fixed price, then Embedded partner
+ * by the month: our team inside the client's, one price, and they decide what we work on. It needs nothing first. New work becomes another project, not another step. The ids are in public links, so they stay when a
+ * name changes: 'ai-ready-sprint' is Build your design system.
+ *
+ * The projects: fixed scope, fixed price, fixed date (Goran, 21 Dec). Prices and scope live here only; /packages,
  * its Markdown twin, the homepage band and the JSON-LD all read this file.
  * Prices confirmed by Goran, 23 Dec 2026; the AI-built app fix on 1 Jan 2027. Proof comes from case-studies.ts only.
  */
 import { links } from './links';
 
 export interface Package {
-  id: 'free-audit' | 'ai-built-app' | 'ai-ready-sprint' | 'ai-feature' | 'systems-partner';
+  id: 'free-audit' | 'ai-built-app' | 'ai-ready-sprint' | 'ai-feature' | 'embedded-partner';
   name: string;
+  step: 'start' | 'project' | 'partner';
+  /** the problem in the client's words: the row on /packages opens with it */
+  problem: string;
+  /** the pages that say more about it */
+  pages: { label: string; href: string }[];
   /** what the client has at the end, one line */
   outcome: string;
   for: string;
@@ -35,6 +44,9 @@ export const packages: Package[] = [
   {
     id: 'free-audit',
     name: 'Free audit',
+    step: 'start',
+    problem: 'We don’t know what to fix first',
+    pages: [{ label: 'What the audit checks', href: links.auditPage }],
     outcome: 'You know what drifted and what to fix first.',
     for: 'Any team with a Figma file.',
     priceLabel: 'Free',
@@ -50,6 +62,9 @@ export const packages: Package[] = [
   {
     id: 'ai-built-app',
     name: 'Fix your AI-built app',
+    step: 'project',
+    problem: 'Our AI-built app looks generic',
+    pages: [{ label: 'See what we fix', href: links.fixAppPage }],
     outcome: 'Your app looks like a real product, and the next screen your agent builds fits in.',
     for: 'Founders with a working app built with AI.',
     priceLabel: '$9,000',
@@ -64,7 +79,7 @@ export const packages: Package[] = [
       'Your main screens redesigned and rebuilt',
       'Written rules for your coding agent',
     ],
-    notIncluded: ['New features, backend or security work', 'A full design system (that is the sprint)'],
+    notIncluded: ['New features, backend or security work', 'A full design system (that is its own project)'],
     timeline: [
       { when: 'Week 1', what: 'Review the app. Agree the look and the main screens.' },
       { when: 'Week 2', what: 'Color, type, spacing and primitive components in your code.' },
@@ -77,7 +92,10 @@ export const packages: Package[] = [
   },
   {
     id: 'ai-ready-sprint',
-    name: 'AI-ready sprint',
+    name: 'Build your design system',
+    step: 'project',
+    problem: 'Every screen in our product looks different',
+    pages: [{ label: 'For legacy products', href: links.legacyPage }],
     outcome: 'Your team and its coding agents build on one system, in Figma and in code.',
     for: 'SaaS teams with years of UI drift.',
     priceLabel: '$24,000',
@@ -91,7 +109,7 @@ export const packages: Package[] = [
       'Core components, Figma to code',
       'AI-ready docs and agent setup',
     ],
-    notIncluded: ['A full product redesign', 'Support after handover (that is Systems partner)'],
+    notIncluded: ['A full product redesign', 'Support after handover (that is Embedded partner)'],
     timeline: [
       { when: 'Week 1', what: 'Drift map and full audit. Pick the pilot screen.' },
       { when: 'Week 2', what: 'Token model: light, dark and brand.' },
@@ -111,7 +129,10 @@ export const packages: Package[] = [
   },
   {
     id: 'ai-feature',
-    name: 'AI feature on your system',
+    name: 'Ship an AI feature',
+    step: 'project',
+    problem: 'We are adding AI to our product',
+    pages: [{ label: 'How we design with AI', href: '/product-design#ai-workflows-in-delivery' }],
     outcome: 'One AI feature, designed and shipped in your code, with the controls people need to trust it.',
     for: 'Teams adding AI to their product.',
     priceLabel: '$15,000',
@@ -120,7 +141,7 @@ export const packages: Package[] = [
     payment: 'Two parts: at the start and at handover',
     needsFirst: 'A design system',
     includes: ['Framing and flows', 'Design and prototype in code', 'Approvals, run history and review states'],
-    notIncluded: ['Model or backend AI work', 'A design system build (that is the sprint)'],
+    notIncluded: ['Model or backend AI work', 'A design system build (that is its own project)'],
     timeline: [
       { when: 'Week 1', what: 'Frame the job and the limits. Map the flows.' },
       { when: 'Week 2', what: 'Design and prototype in code on real data.' },
@@ -134,23 +155,46 @@ export const packages: Package[] = [
     cta: call,
   },
   {
-    id: 'systems-partner',
-    name: 'Systems partner',
-    outcome: 'Your system keeps up with the product, without a systems hire.',
-    for: 'Teams after a sprint.',
+    id: 'embedded-partner',
+    name: 'Embedded partner',
+    step: 'partner',
+    problem: 'We need design help every month',
+    pages: [
+      { label: 'For design systems', href: '/design-systems#embedded-partner' },
+      { label: 'For product design', href: '/product-design#embedded-partner' },
+    ],
+    outcome: 'Our team works inside yours. Design system, product design or both: you decide.',
+    for: 'Teams that want design help every month.',
     priceLabel: '$6,000',
     price: 6000,
     per: 'month',
     time: 'Monthly',
     payment: 'Monthly, in advance',
-    needsFirst: 'A sprint',
-    includes: ['A monthly drift review with the numbers', 'New components as the roadmap needs them', 'Office hours for your team'],
-    notIncluded: ['New product features (that is product design)'],
-    offers: [{ label: 'Systems partner, monthly', href: '/design-systems#systems-partner-monthly' }],
+    needsFirst: 'Nothing. You can start here.',
+    includes: [
+      'Our team, in your tools and your repo',
+      'Design systems: components, tokens, docs and drift reviews',
+      'Product design: flows, screens and prototypes in your code',
+      'You set the priorities, and can change them as you go',
+    ],
+    notIncluded: ['A fixed scope with an end date (that is a project)'],
+    offers: [{ label: 'Embedded partner for design systems', href: '/design-systems#embedded-partner' }],
     proofNeeded: 'A monthly drift review chart from a real client.',
     cta: call,
   },
 ];
+
+/** not a package: the price depends on the workflow. It has a row on /packages, between the projects and the partner */
+export const regulatedWork = {
+  id: 'regulated-software',
+  name: 'Regulated software design',
+  step: 'project' as const,
+  problem: 'Our workflows have approvals and signatures',
+  outcome: 'People can sign, approve and finish their work, and every screen follows the same rules.',
+  priceLabel: 'Fixed quote',
+  time: 'After a call',
+  pages: [{ label: 'For regulated software', href: links.regulatedPage }],
+};
 
 export const packageHref = (id: Package['id']) => `/packages#${id}`;
 
@@ -160,8 +204,8 @@ export const pricingRules = {
   items: [
     'The scope is written down on day one, including what is not in it.',
     'Change requests get a price before any work on them.',
-    'The app fix, the sprint and the AI feature are paid in two parts.',
-    'Systems partner is billed monthly, in advance.',
+    'Every project is paid in two parts: at the start and at handover.',
+    'Embedded partner is billed monthly, in advance.',
   ],
 };
 
@@ -170,5 +214,5 @@ export const packageFaq = [
   { q: 'What if our product is bigger than a package?', a: 'The free audit shows the real size. If it is bigger, we quote a fixed price for your scope before you commit.' },
   { q: 'We built our app with AI. Where do we start?', a: 'With Fix your AI-built app. We work from the live app and its code, so you do not need a Figma file or an audit first.' },
   { q: 'Can we use our existing library?', a: 'Yes, and we usually do. We keep what holds up and fold the rest into one system.' },
-  { q: 'What happens after the sprint?', a: 'Your team runs it with the docs and routine we hand over. Or we stay on as your Systems partner.' },
+  { q: 'What happens after a project?', a: 'Your team runs it with the docs and routine we hand over. Or we stay on as your Embedded partner.' },
 ];

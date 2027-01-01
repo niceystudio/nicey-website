@@ -4,7 +4,7 @@
  * Used by the homepage, the service pages and the case studies. /packages has its own, PackagesHeroA.
  *
  *   label    a small line above it: the client and the kind of work, on case studies
- *   title    the h1; a line break in it is kept
+ *   title    the h1; a line break in it is kept, and a word with a hyphen (AI-powered) never splits
  *   size     display on the homepage, h1 where a lot follows
  *   lede     one or two sentences under it
  *   tint     blue (default) or pink
@@ -31,6 +31,7 @@ interface Props {
   over?: boolean;
 }
 const { label, title, size = 'h1', lede, tint = 'blue', image, over = false } = Astro.props;
+const words = title.split(/(\S+-\S+)/);
 ---
 
 <section class:list={['ha', !image && 'ha--plain', over && 'ha--over']} style={`--shade:${RAMPS[tint][2]}`}>
@@ -38,7 +39,7 @@ const { label, title, size = 'h1', lede, tint = 'blue', image, over = false } = 
     <Light tint={tint} {...SITE_LIGHT} />
     <div class="container-page ha-in">
       {label && <p class="ha-label label m-0 light-shade">{label}</p>}
-      <h1 class:list={['ha-title light-shade m-0 text-balance whitespace-pre-line', size === 'display' ? 'text-display max-w-[14ch]' : 'text-h1 max-w-[18ch]']}>{title}</h1>
+      <h1 class:list={['ha-title light-shade m-0 text-balance whitespace-pre-line', size === 'display' ? 'text-display max-w-[14ch]' : 'text-h1 max-w-[18ch]']}>{words.map((w, i) => (i % 2 ? <span class="whitespace-nowrap">{w}</span> : w))}</h1>
       <div class="ha-aside light-shade">
         <p class="ha-lede m-0">{lede}</p>
         {Astro.slots.has('default') && <div class="ha-ctas"><slot /></div>}

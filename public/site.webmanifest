@@ -1,7 +1,7 @@
 {
   "name": "Nicey Studio",
   "short_name": "Nicey",
-  "description": "A design systems studio for legacy products and teams scaling with agents.",
+  "description": "An AI design systems agency for B2B products.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#ffffff",

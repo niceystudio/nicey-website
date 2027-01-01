@@ -13,7 +13,7 @@ export const homeArticle: Article = {
   lede: 'A plain guide to hiring outside help for your design system and product design: what the work includes, the signs it is time, how coding agents change the brief, and how to pick a partner.',
   updated: '2027-01-01',
   author: founder.name,
-  about: ['Design systems agency', 'Design systems', 'Product design', 'AI-ready design systems', 'Design tokens'],
+  about: ['AI design systems agency', 'Design systems agency', 'Design systems', 'Product design', 'AI-ready design systems', 'Design tokens'],
   sections: [
     {
       id: 'what-a-design-systems-agency-does',
@@ -31,7 +31,7 @@ export const homeArticle: Article = {
             '<strong>Token architecture.</strong> Reduce those values to a small set of named design tokens (primitive, semantic and component layers) with light, dark and brand modes.',
             '<strong>Component library.</strong> Rebuild the components in Figma and in code against those tokens, with every state and property defined.',
             '<strong>Documentation.</strong> Write what each token and component is for, when to use it and what it must never do, for people and for coding agents.',
-            '<strong>Adoption.</strong> Prove it on a real surface of the product and hand it over with a review routine, or stay on as a partner.',
+            '<strong>Adoption.</strong> Prove it on a real surface of the product and hand it over with a review routine, or stay on as an embedded partner.',
           ],
         },
         {
