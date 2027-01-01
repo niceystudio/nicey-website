@@ -39,6 +39,17 @@ npm run build    # type check + production build
 - **Type:** Inter Display (headings), Inter (text), IBM Plex Mono (labels, code) and Happy Times (quotes), on the scale of designsystems.surf. Sizes are fixed px that step at 1080px and 810px: the `--text-*` tokens and "Type on smaller screens" in `src/styles/global.css`. See them on `/brand`. The studio tools still draw exported pictures in Stack Sans Headline and PT Serif, like the share images.
 - **Styles and tokens:** `src/styles/global.css`, direction A in `src/directions/a/a.css` and `a-case.css`
 
+## Before a case study goes live
+
+Check every new or changed case study, and any page that shows a client's work, against this list:
+
+- The title and the challenge say what we made, not what was broken at the client. Never suggest a compliance, legal or security failure.
+- No roadmap, unreleased work, internal process or staffing. No names of the client's internal files or tools.
+- Screenshots use sample data: no customer names, build numbers or other companies.
+- Each quote is approved, word for word, by the person who said it.
+- Numbers show the result, not the size of the client's codebase.
+- The client has seen the page and said yes in writing.
+
 ## Backgrounds
 
 Each background has three parts: the drawing in `src/lib/<name>-field.ts`, the component in `src/components/ui/`, and the tool in `src/pages/tools/`.

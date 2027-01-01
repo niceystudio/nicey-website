@@ -31,10 +31,10 @@ export const rules = {
   heading: 'Where the rules get in the way.',
   head: ['What goes wrong', 'How we design it'],
   rows: [
-    ['One screen asks for a signature and another skips it', 'One set of rules that every screen, import and automation follows'],
+    ['Every screen handles signatures in its own way', 'One set of rules that every screen, import and automation follows'],
     ['People sign twice, or reach a step they cannot finish', 'Signature, PIN and comment in one step. If something is missing, a link to set it up'],
     ['A bulk change fails and nobody knows why', 'The screen says how many can move and how many cannot, and lets people go on with the rest'],
-    ['An automation skips a step that needs a person', 'It stops and says exactly why'],
+    ['An automation reaches a step that needs a person', 'It stops and says exactly why'],
     ['Nobody can tell who changed what', 'Every change is recorded in the history of the record'],
   ],
 };
@@ -42,7 +42,7 @@ export const rules = {
 export const regulatedWork = {
   caption: 'QBench, lab software',
   heading: 'One workflow for every place a status can change.',
-  figure: { value: '8 → 1', label: 'A test could change status in 8 places, each with its own rules. Now they all follow one model.' },
+  figure: { value: '8 → 1', label: 'A test can change status in 8 places. They all follow one model.' },
   link: { href: caseHref('qbench-status-workflows'), label: 'Read the case study' },
   shots: [
     { src: '/work/qbench/status/01-draw-detail.webp', width: 1280, height: 960, alt: 'QBench workflow editor: two statuses joined by a move, and the rules of that move on the right', caption: 'An admin draws the workflow once and sets the rules for each move.' },
