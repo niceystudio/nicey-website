@@ -163,7 +163,7 @@ export const caseStudies: CaseStudy[] = [
     linkName: 'QBench design system',
     metaTitle: 'QBench design system: Figma library for AI agents · Nicey',
     metaDescription: 'QBench’s lab software grew for years without a designer. We rebuilt its design system as one Figma library that people and AI agents read the same way.',
-    updated: '2026-12-23',
+    updated: '2027-01-01',
     name: 'QBench',
     band: 'lavender',
     kicker: 'Case study · Design system · LIMS software',
@@ -376,14 +376,14 @@ export const caseStudies: CaseStudy[] = [
             title: 'From PRD to screen',
             steps: [
               { n: '01', name: 'PRD', text: 'Issue list: filters, table, pagination.' },
-              { n: '02', name: 'generate-screen', text: 'Reads design-conventions.md and library.json, then builds in Figma.' },
-              { n: '03', name: 'check-screen', text: 'Walks every layer against the library and the allowed list.' },
+              { n: '02', name: 'Build', text: 'One skill reads the written rules and the component library, then builds in Figma.' },
+              { n: '03', name: 'Check', text: 'A second skill walks every layer against the library and the allowed list.' },
               { n: '04', name: 'Designer', text: 'Refines the screen and hands it to development.' },
             ],
           },
           {
             kind: 'checks',
-            title: 'Test run · check-screen',
+            title: 'Test run · screen check',
             subject: 'Issue list · 239 layers',
             status: 'Pass · 0 issues',
             items: [
@@ -412,7 +412,7 @@ export const caseStudies: CaseStudy[] = [
         { label: 'Docs', text: 'Every component says when to use it and what to use instead: 126 of 126 sets.' },
         {
           label: 'A check that stops off-system code',
-          text: 'A lint rule enforces the tokens, whether or not an agent read a single document.',
+          text: 'Automated checks enforce the tokens, whether or not an agent read a single document.',
         },
       ],
       footnote:
@@ -449,7 +449,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         q: 'How do AI agents use the system?',
-        a: 'They read what people read: design-conventions.md and library.json. One skill builds a screen in Figma from the published library (243 components it may use), a second walks every layer against it, and a designer refines the result. In code, a lint rule enforces the tokens whether or not an agent read a single document.',
+        a: 'They read what people read: the written rules and the component library. One skill builds a screen in Figma from the published library (243 components it may use), a second walks every layer against it, and a designer refines the result. In code, automated checks keep design and code in sync.',
       },
       {
         q: 'Can the team grow the system without you?',
@@ -474,7 +474,7 @@ export const caseStudies: CaseStudy[] = [
     slug: 'qbench-status-workflows',
     linkName: 'QBench status workflows',
     metaTitle: 'QBench status workflows: lab software UX design · Nicey',
-    updated: '2026-12-23',
+    updated: '2027-01-01',
     name: 'QBench',
     band: 'sage',
     kicker: 'Case study · Product design · LIMS software',
@@ -502,8 +502,8 @@ export const caseStudies: CaseStudy[] = [
       ],
       related: { slug: 'qbench-design-system', label: 'QBench design system' },
       challenge: [
-        'A test’s status could change in 8 places: screens, bulk edits, imports, automations and the API. Each one had its own idea of what happens next.',
-        'So the same move could ask for a signature in one place and skip it in another, which is a real problem in a regulated lab.',
+        'A test’s status could change in 8 places: screens, bulk edits, imports, automations and the API. Each place handled the change on its own.',
+        'Labs need the same steps every time, so the rules had to live in one model that every place follows.',
       ],
       results: [
         'Now every place follows one workflow. People get the same steps in the same order: fields first, then signature, PIN and comment together.',
@@ -535,7 +535,7 @@ export const caseStudies: CaseStudy[] = [
       {
         kicker: '01 · Map',
         heading: 'First, we found every place a status can change.',
-        lede: 'Screens, bulk edits, imports, automations and the API. Each one had its own idea of what happens next.',
+        lede: 'Screens, bulk edits, imports, automations and the API. Each place handled the change on its own.',
         blocks: [
           {
             kind: 'surfaces',
@@ -695,7 +695,7 @@ export const caseStudies: CaseStudy[] = [
       },
     },
     changed: {
-      text: 'One status model shipped as an MVP, with compliance built into the flow instead of left to each screen, the same on every surface.',
+      text: 'One status model shipped as an MVP, with compliance built into the flow, the same on every surface.',
       collect: {
         label: 'To collect · business result',
         text: '[One result since launch: bulk update adoption, fewer compliance errors or fewer status tickets.]',

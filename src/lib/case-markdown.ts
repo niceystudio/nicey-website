@@ -82,7 +82,7 @@ export function caseMarkdown(s: CaseStudy, url: string): string {
     out.push(`## ${s.numbersHeading}`, '', ...s.numbers.map((n) => `- **${n.value}** ${n.label}. ${n.meaning}`), '');
   }
   if (s.proofViz === 'surfaces') {
-    out.push('## Before and after', '', '- Places that change a status: **8**, each with its own rules → **one status model**', '');
+    out.push('## Before and after', '', '- Places that change a status: **8 separate places → one status model**', '');
   }
   if (s.proofViz === 'names') {
     out.push('## Before and after', '', '- Code names on variables: **13 of 553 → 554 of 554**', '');

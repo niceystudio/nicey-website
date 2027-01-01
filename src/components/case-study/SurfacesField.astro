@@ -1,7 +1,7 @@
 ---
 /**
  * QBench status workflows, before / after: the eight places a test status can change.
- * Before, each surface ends in its own rule set. After, every line runs into one status model.
+ * Before, each surface runs on its own. After, every line runs into one status model.
  * The surface names are the ones listed in the QBench Figma (Status Workflows page).
  */
 const surfaces = [
@@ -30,7 +30,7 @@ const after = surfaces.map((_, i) => {
   const y = rowY(i);
   return `M${x0} ${y} C ${x0 + 120} ${y}, ${mx - 140} ${my}, ${mx - 52} ${my}`;
 });
-const NOTE_BEFORE = 'Each place had its own idea of what happens next, and of which compliance steps to ask for.';
+const NOTE_BEFORE = 'Each place handled a status change on its own.';
 // 23 Nov (Figma check): imports, automations and the API don't run the steps — a move that needs a person stops them
 const NOTE_AFTER = 'Now every place follows one workflow. People get the same steps in the same order; imports, automations and the API stop when a move needs a person.';
 ---
@@ -40,9 +40,9 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
     <span class="label flex items-center gap-2 text-ink-2">
       <i aria-hidden="true" class="block size-[7px] rounded-full bg-accent"></i>QBench · Status changes
     </span>
-    <p class="sf-figure" aria-hidden="true"><span data-sf-fig>8</span><span class="sf-of"> rule sets</span></p>
-    <p class="sr-only" aria-live="polite" data-sf-live>Before: 8 places, each with its own rules.</p>
-    <p class="m-0 mt-5 text-lead">for the 8 places that can change a test’s status</p>
+    <p class="sf-figure" aria-hidden="true"><span data-sf-fig>8</span><span class="sf-of"> places</span></p>
+    <p class="sr-only" aria-live="polite" data-sf-live>Before: 8 separate places.</p>
+    <p class="m-0 mt-5 text-lead">for changing a test’s status</p>
     <p class="sf-note m-0 mt-3 max-w-[40ch] text-pretty text-ink-2" data-sf-note data-before={NOTE_BEFORE} data-after={NOTE_AFTER}>
       {NOTE_BEFORE}
     </p>
@@ -58,7 +58,7 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
       class="sf-svg"
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label="Eight places that change a status. Before: each ends in its own rule set. After: all run into one status model."
+      aria-label="Eight places that change a status. Before: each runs on its own. After: all run into one status model."
     >
       {
         surfaces.map((name, i) => (
@@ -221,7 +221,7 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
     transition: opacity 300ms var(--ease-out) 300ms;
   }
 
-  /* before: own rule sets visible, the model hidden */
+  /* before: separate ends visible, the model hidden */
   .sf:not(.is-after) .sf-after path {
     stroke-dashoffset: 1;
     opacity: 0;
@@ -263,9 +263,9 @@ const NOTE_AFTER = 'Now every place follows one workflow. People get the same st
       root.classList.toggle('is-after', after);
       btns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.sfState === '1') === after)));
       if (fig) fig.textContent = after ? '1' : '8';
-      if (of) of.textContent = after ? ' model' : ' rule sets';
+      if (of) of.textContent = after ? ' model' : ' places';
       if (note) note.textContent = (after ? note.dataset.after : note.dataset.before) ?? '';
-      if (live) live.textContent = after ? 'After: all 8 places run one status model.' : 'Before: 8 places, each with its own rules.';
+      if (live) live.textContent = after ? 'After: all 8 places run one status model.' : 'Before: 8 separate places.';
     };
     btns.forEach((b) =>
       b.addEventListener('click', () => {
