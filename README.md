@@ -40,6 +40,15 @@ npm run build    # type check + production build
 - **Type:** Inter Display (headings), Inter (text), IBM Plex Mono (labels, code) and Happy Times (quotes), on the scale of designsystems.surf. Sizes are fixed px that step at 1080px and 810px: the `--text-*` tokens and "Type on smaller screens" in `src/styles/global.css`. See them on `/brand`. The studio tools still draw exported pictures in Stack Sans Headline and PT Serif, like the share images.
 - **Styles and tokens:** `src/styles/global.css`, direction A in `src/directions/a/a.css` and `a-case.css`
 
+## When an offer changes
+
+A new name, price, scope or package is never one page. In the same change:
+
+- Edit the facts in `src/data/packages.ts`. Pages read names, prices and times from there, so never type them by hand.
+- Search `src/` for the old name and the old idea ("the sprint", "six weeks", "monthly"), and read the pages around it: homepage, `/packages`, both service pages, every problem page, the cost guide, the audit page, FAQs and articles.
+- Update what people see before they arrive: page titles and descriptions, `llms.txt` (`src/lib/site-markdown.ts`), and the share image in `public/share/` when its headline changed.
+- Add the old name to `RETIRED` in `src/integrations/seo-check.ts`. The build then fails on any page that still says it.
+
 ## Before a case study goes live
 
 Check every new or changed case study, and any page that shows a client's work, against this list:

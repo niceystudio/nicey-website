@@ -45,7 +45,7 @@ export const costArticle: Article = {
     {
       id: 'how-much-does-a-design-system-cost',
       title: 'How much does a design system cost?',
-      answer: `With Nicey, a design system for one product costs ${sprint.priceLabel} and takes ${sprint.time}. The price is fixed before work starts. The audit that comes first is free, and looking after the system later is ${partner.priceLabel} per month if you want it.`,
+      answer: `With Nicey, a design system for one product costs ${sprint.priceLabel} and takes ${sprint.time}. The price is fixed before work starts. The audit that comes first is free, and ${partner.name}, our team inside yours, is ${partner.priceLabel} per month if you want us to stay.`,
       blocks: [
         {
           table: {

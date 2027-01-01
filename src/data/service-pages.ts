@@ -153,7 +153,7 @@ export const designSystemsPage: ServicePage = {
       { q: 'Do you build in code, or only in Figma?', a: 'Both. Figma stays the source of truth, and we build matching components in your stack, mapped together.' },
       { q: 'Can the system handle dark mode and several brands?', a: 'Yes. Light, dark and each brand are modes of one token model. Components never change between them.' },
       { q: 'What does “AI-ready” actually mean?', a: 'Components and tokens have descriptions, components use semantic tokens, and inputs declare their slots. Your agents get a rules file too.' },
-      { q: 'What does the monthly partnership include?', a: 'Our team working inside yours. For a design system that means drift reviews, new components, updated agent context and office hours. You can also use the time for product design.' },
+      { q: 'What does Embedded partner include?', a: 'Our team working inside yours. For a design system that means drift reviews, new components, updated agent context and office hours. You can also use the time for product design.' },
     ],
   },
   article: designSystemsArticle,

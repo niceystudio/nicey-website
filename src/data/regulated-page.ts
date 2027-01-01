@@ -58,6 +58,7 @@ export const starts = {
     ['A complex workflow, like approvals or signatures', `<a href="${links.bookCall}" target="_blank" rel="noopener">A call<span class="sr-only"> (opens in a new tab)</span></a>`, 'A fixed quote for your scope'],
     ['An AI feature that people can check and approve', named('ai-feature'), price('ai-feature')],
     ['Every screen to look and work the same', named('ai-ready-sprint'), price('ai-ready-sprint')],
+    ['Design help every month', named('embedded-partner'), `${pkg('embedded-partner').priceLabel} per month`],
     ['To see what is inconsistent first', named('free-audit', links.auditPage), price('free-audit')],
   ],
 };
