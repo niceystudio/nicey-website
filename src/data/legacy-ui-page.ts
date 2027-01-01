@@ -1,14 +1,14 @@
 /**
  * /modernize-legacy-ui: for teams with a legacy product that now ship faster with AI. Scope and prices come from packages.ts, QBench facts from case-studies.ts.
  * The whole product is possible, but its price and time are only promised after the audit: products differ too much in size.
- * QBench is ongoing work since 2025, not a six week sprint: keep the two apart.
+ * QBench is ongoing work since 2025, not a six week project: keep the two apart.
  */
 import { packages, type Package } from './packages';
 import { links } from './links';
 
 const pkg = (id: Package['id']) => packages.find((p) => p.id === id)!;
 const audit = pkg('free-audit');
-const partner = pkg('systems-partner');
+const partner = pkg('embedded-partner');
 export const sprintPackage = pkg('ai-ready-sprint');
 const sprint = sprintPackage;
 
@@ -58,7 +58,7 @@ export const legacySteps = {
 export const legacyFaq = [
   { q: 'Can we modernize a legacy UI without a full rewrite?', a: 'Yes. Tokens and core components come first, then one real screen. The other screens follow area by area, while the product stays live.' },
   { q: 'Do we have to stop shipping?', a: 'No. At QBench, the system and the redesign ran in parallel while the team kept shipping.' },
-  { q: 'Will you fix the whole product?', a: 'Yes, if you want us to. The sprint builds the system and the first screen. The rest gets its own plan and fixed price, and you decide then.' },
+  { q: 'Will you fix the whole product?', a: 'Yes, if you want us to. The first project builds the system and the first screen. The rest gets its own plan and fixed price, and you decide then.' },
   { q: 'Why is there no price here for the whole product?', a: 'Because one product has twenty screens and another has hundreds. The free audit shows the real size, so we do not guess before it.' },
   { q: 'Does it work with Claude Code and Cursor?', a: 'Yes. The rules are files in your repo that any coding agent can read. The check runs even when an agent skips them.' },
   { q: 'Will you change our backend?', a: 'No. We work on the interface: tokens, components, screens and the rules for building them.' },

@@ -76,7 +76,7 @@ export const designSystemsPage: ServicePage = {
   index: {
     caption: 'What’s included',
     heading: 'Six parts, one system.',
-    intro: 'Pick the parts you need, or get them all in the six week AI-ready sprint. Most teams start with the free audit.',
+    intro: 'Pick the parts you need, or get them all in one six week project. Most teams start with the free audit.',
   },
   offers: [
     {
@@ -113,12 +113,12 @@ export const designSystemsPage: ServicePage = {
       proof: { value: '243', caption: 'components the agent may use, all from the published library.', href: '/work/qbench-design-system', source: 'QBench' },
     },
     {
-      id: 'systems-partner-monthly',
-      name: 'Systems partner, monthly',
+      id: 'embedded-partner',
+      name: 'Embedded partner, monthly',
       headline: 'A systems team, without hiring one yet.',
       lede: 'We stay on monthly to keep the system current.',
       youGet: ['A monthly drift review with the numbers', 'New components as the roadmap needs them', 'Office hours for your team'],
-      cta: { href: '/packages#systems-partner', label: 'See the package' },
+      cta: { href: '/packages#embedded-partner', label: 'See the package' },
     },
     {
       id: 'free-audit-to-start',
@@ -176,7 +176,7 @@ export const productDesignPage: ServicePage = {
   },
   index: {
     caption: 'What’s included',
-    heading: 'Three ways we design products.',
+    heading: 'Four ways we design products.',
     intro: 'Each runs on a design system: yours, or the one we build with you.',
   },
   offers: [
@@ -205,6 +205,14 @@ export const productDesignPage: ServicePage = {
       lede: 'Agents connected to Figma and your repo, with a review gate that keeps their work on-system.',
       youGet: ['Agents set up with MCP and context', 'Brief templates and a review gate', 'AI feature patterns as components'],
       cta: { href: '/packages#ai-feature', label: 'See the package' },
+    },
+    {
+      id: 'embedded-partner',
+      name: 'Embedded partner, monthly',
+      headline: 'A product designer on your team, every month.',
+      lede: 'We work in your tools and your repo, on whatever the roadmap needs next.',
+      youGet: ['Flows and screens with every state', 'Prototypes in your code', 'Pairing with your engineers'],
+      cta: { href: '/packages#embedded-partner', label: 'See how it works' },
     },
   ],
   work: { caption: 'Work', heading: 'Products designed on the system.', slugs: ['everbreed', 'qbench-status-workflows'] },

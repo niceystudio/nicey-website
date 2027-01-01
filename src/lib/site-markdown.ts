@@ -20,7 +20,7 @@ export function siteMarkdown(base: URL): string {
     `- [Home](${abs('/index.md')}): the homepage as Markdown: services, how we work, work, FAQ, and a guide to working with a design systems agency`,
     `- [Design systems](${abs('/design-systems.md')}): audit and consolidation, token architecture and theming, component library from Figma to code, AI-ready documentation, monthly partnership; with a field guide to design systems for people and agents`,
     `- [Product design](${abs('/product-design.md')}): product and UX design, design engineering, AI workflows in delivery; with a guide to product design with AI in the loop`,
-    `- [Packages](${abs('/packages.md')}): fixed scope, price and timeline: free audit, Fix your AI-built app, AI-ready sprint, AI feature on your system, systems partner`,
+    `- [Packages](${abs('/packages.md')}): a free audit, then projects with a fixed scope, price and timeline (Fix your AI-built app, Build your design system, Ship an AI feature), then Embedded partner by the month`,
     `- [Fix your AI-built app](${abs('/fix-ai-built-app.md')}): for apps built with AI that work but look generic or inconsistent; main screens, primitive components and agent rules in your code, fixed price`,
     `- [Modernize your legacy UI](${abs('/modernize-legacy-ui.md')}): for legacy products whose teams now ship with AI; one design system under old and new screens, without a full rewrite`,
     `- [Regulated software design](${abs('/regulated-software-design.md')}): product design for regulated B2B software such as lab systems; e-signatures, approvals, required fields and change history`,

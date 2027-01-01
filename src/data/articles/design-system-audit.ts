@@ -10,7 +10,7 @@ import { packages, packageHref, type Package } from '../packages';
 const pkg = (id: Package['id']) => packages.find((p) => p.id === id)!;
 const audit = pkg('free-audit');
 const sprint = pkg('ai-ready-sprint');
-const partner = pkg('systems-partner');
+const partner = pkg('embedded-partner');
 
 export const auditPage = {
   slug: 'design-system-audit',
@@ -110,8 +110,8 @@ export const auditArticle: Article = {
         {
           list: [
             '<strong>Fix it yourselves.</strong> Start at the top of the list and work down.',
-            `<strong>Build it with us.</strong> The <a href="${packageHref(sprint.id)}">${sprint.name}</a> is ${sprint.priceLabel} for ${sprint.time}. You get one system in Figma and in code.`,
-            `<strong>Keep us on.</strong> <a href="${packageHref(partner.id)}">${partner.name}</a> is ${partner.priceLabel} per ${partner.per}, once the system is in place.`,
+            `<strong>Build it with us.</strong> <a href="${packageHref(sprint.id)}">${sprint.name}</a> is a project: ${sprint.priceLabel}, ${sprint.time}. You get one system in Figma and in code.`,
+            `<strong>Keep us on.</strong> <a href="${packageHref(partner.id)}">${partner.name}</a> is ${partner.priceLabel} per ${partner.per} for design systems, once the system is in place.`,
           ],
         },
       ],

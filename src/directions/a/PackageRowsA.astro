@@ -1,0 +1,213 @@
+---
+/**
+ * /packages, under the steps: one row per offer (Goran, 1 Jan). It opens with the problem in the client's words, then
+ * the offer, its price and the page that says more. What is in it stays folded, and opens when a link points at the row.
+ */
+import { packages, regulatedWork, type Package } from '../../data/packages';
+import SectionHead from '../../components/SectionHead.astro';
+import Label from '../../components/ui/Label.astro';
+import List from '../../components/ui/List.astro';
+import Steps from '../../components/ui/Steps.astro';
+
+type Row = Pick<Package, 'name' | 'step' | 'problem' | 'outcome' | 'priceLabel' | 'time' | 'pages'> & { id: string; pkg?: Package };
+const row = (p: Package): Row => ({ ...p, priceLabel: p.per ? `From ${p.priceLabel}` : p.priceLabel, time: p.per ? `per ${p.per}` : p.time, pkg: p });
+const rows: Row[] = [...packages.filter((p) => p.step !== 'partner').map(row), regulatedWork, ...packages.filter((p) => p.step === 'partner').map(row)];
+const tags = { start: 'Free', project: 'Project', partner: 'Monthly' };
+---
+
+<section id="offers" class="container-page pr" aria-labelledby="pr-h">
+  <SectionHead id="pr-h">What do you need help with?</SectionHead>
+  <ul class="pr-rows" role="list">
+    {rows.map((r) => (
+      <li id={r.id} class="pr-row">
+        <div class="pr-problem">
+          <span class={`pr-tag pr-tag--${r.step}`}>{tags[r.step]}</span>
+          <h3 class="text-h3 m-0 text-balance">{r.problem}</h3>
+        </div>
+        <div class="pr-offer">
+          <p class="pr-name text-h4 m-0">{r.name}</p>
+          <p class="pr-out m-0">{r.outcome}</p>
+          <p class="pr-pages m-0">{r.pages.map((l) => <><a href={l.href}>{l.label}</a>{' '}</>)}</p>
+        </div>
+        <p class="pr-price m-0"><span class="text-h4">{r.priceLabel}</span>{' '}<span class="pr-time">{r.time}</span></p>
+        {r.pkg && (
+          <details class="pr-more">
+            <summary>What’s included<span class="sr-only"> in {r.name}</span></summary>
+            <div class="pr-in">
+              <div>
+                <Label as="p">Included</Label>
+                <List items={r.pkg.includes} />
+              </div>
+              <div>
+                <Label as="p">Not included</Label>
+                <List items={r.pkg.notIncluded} kind="out" />
+              </div>
+              <div>
+                <Label as="p">Needs first</Label>
+                <p class="m-0">{r.pkg.needsFirst}</p>
+              </div>
+              <div>
+                <Label as="p">Payment</Label>
+                <p class="m-0">{r.pkg.payment}</p>
+              </div>
+              {r.pkg.timeline && <div class="pr-weeks"><Steps layout="list" items={r.pkg.timeline.map((t) => ({ when: t.when, name: t.what }))} /></div>}
+            </div>
+          </details>
+        )}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  const open = () => {
+    const row = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    const more = row?.querySelector<HTMLDetailsElement>(':scope > .pr-more');
+    if (more) more.open = true;
+  };
+  open();
+  addEventListener('hashchange', open);
+</script>
+
+<style>
+  .pr {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    padding-bottom: var(--spacing-section);
+  }
+  .pr-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--color-line-strong);
+  }
+  .pr-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-sm);
+    padding-block: var(--spacing-lg);
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .pr-problem,
+  .pr-offer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-2xs);
+  }
+  /* the colour of its step above */
+  .pr-tag {
+    padding: 2px var(--spacing-xs);
+    border-radius: var(--radius-button);
+    background: var(--color-ice-soft);
+    color: var(--color-navy);
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+  }
+  .pr-tag--start {
+    background: var(--color-pink-mist);
+  }
+  .pr-tag--partner {
+    background: var(--color-ice);
+  }
+  .pr-out {
+    max-width: 44ch;
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .pr-pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--spacing-md);
+  }
+  .pr-pages a,
+  .pr-more summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit-min);
+    color: var(--color-ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--color-line-strong);
+    text-underline-offset: 6px;
+  }
+  .pr-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--spacing-2xs);
+  }
+  .pr-time {
+    color: var(--color-ink-2);
+  }
+  .pr-more summary {
+    width: fit-content;
+    gap: var(--spacing-2xs);
+    cursor: pointer;
+    list-style: none;
+    font-weight: 400;
+    text-decoration: none;
+    color: var(--color-ink-2);
+  }
+  .pr-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .pr-more summary::before {
+    content: '+';
+    width: 1ch;
+  }
+  .pr-more[open] summary::before {
+    content: '\2212';
+  }
+  .pr-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-md) var(--spacing-lg);
+    margin-top: var(--spacing-xs);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-code);
+    background: var(--color-surface);
+  }
+  .pr-in > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-width: 0;
+  }
+  .pr-in :global(p) {
+    margin: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pr-pages a:hover {
+      text-decoration-color: currentColor;
+    }
+    .pr-more summary:hover {
+      color: var(--color-ink);
+    }
+  }
+  @media (min-width: 640px) {
+    .pr-in {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pr-weeks {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 900px) {
+    .pr-row {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) 128px;
+      gap: var(--spacing-2xs) var(--spacing-lg);
+    }
+    .pr-problem :global(h3) {
+      max-width: 18ch;
+    }
+    .pr-price {
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .pr-more {
+      grid-column: 2 / -1;
+    }
+  }
+</style>

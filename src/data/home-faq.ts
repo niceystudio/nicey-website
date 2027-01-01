@@ -18,6 +18,6 @@ export const homeFaqs = [
   },
   {
     q: 'Who maintains the system after you leave?',
-    a: 'Your team, with the docs and routine we set up. Or we stay on as your systems partner, monthly.',
+    a: 'Your team, with the docs and routine we set up. Or we stay on as your embedded partner, monthly.',
   },
 ];

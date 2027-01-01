@@ -30,7 +30,7 @@ export const fixes = {
 };
 
 export const fixOrSprint = {
-  heading: 'The fix or the sprint?',
+  heading: 'The fix or a design system?',
   head: ['', fix.name, sprint.name],
   rows: [
     ['Pick it when', 'You have one young app and a small team', 'You have a product with years of UI drift and a team building on it'],

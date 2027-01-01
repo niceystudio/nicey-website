@@ -201,7 +201,7 @@ export const designSystemsArticle: Article = {
       id: 'who-maintains-the-system',
       title: 'Who maintains the system afterwards',
       answer:
-        'After the build, your team owns the system with the documentation, review cadence and tooling we set up. A named owner, a monthly review and a changelog are the minimum. If you would rather not staff it yet, we stay on as your systems partner on a monthly retainer.',
+        'After the build, your team owns the system with the documentation, review cadence and tooling we set up. A named owner, a monthly review and a changelog are the minimum. If you would rather not staff it yet, we stay on as your embedded partner, monthly.',
       blocks: [
         {
           p: 'A design system is a product with internal users. It needs someone to triage requests, decide what becomes a component, and keep the descriptions and contracts current as the product changes. Without that, even a well-built system starts drifting within a year.',

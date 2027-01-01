@@ -1,173 +1,132 @@
 ---
 /**
- * The top of /packages: the headline and the actions first, beside one picture of the main path (Goran, 1 Jan: the
- * picture and the button matter more than every package fitting in). The free audit takes week 1, the sprint weeks 2
- * to 7, then the partner has no end. All five packages, with prices, are in the table right below.
- *
- * When the time of the audit or the sprint changes in packages.ts, change its weeks here and the week in the headline.
+ * The top of /packages: three steps up, from free to monthly (Goran, 1 Jan). Each step is one choice with one button;
+ * the rows right below say which project fits which problem. Prices come from packages.ts.
  */
+import { packages } from '../../data/packages';
 import { links } from '../../data/links';
 import Button from '../../components/ui/Button.astro';
-import Stage from '../../components/ui/Stage.astro';
+
+const projects = packages.filter((p) => p.step === 'project');
+const lowest = projects.reduce((a, b) => (a.price! < b.price! ? a : b));
+const weeks = projects.map((p) => parseInt(p.time, 10));
+const partner = packages.find((p) => p.step === 'partner')!;
+const out = { target: '_blank', rel: 'noopener' };
 ---
 
-<section class="pt container-page" aria-labelledby="pt-h">
-  <div class="pt-intro">
-    <h1 id="pt-h" class="text-h1 m-0">Start free.<br />One system by week&nbsp;seven.</h1>
-    <p class="pt-lede m-0">The audit shows what drifted and the sprint fixes it. Built your app with AI? Start with <a href="#ai-built-app">the app fix</a>.</p>
-    <div class="pt-ctas">
-      <Button href={links.startAudit} target="_blank" rel="noopener">Get a free audit<span class="sr-only"> (opens in a new tab)</span></Button>
-      <Button variant="secondary" href={links.bookCall} target="_blank" rel="noopener">Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
-    </div>
+<section class="ps container-page" aria-labelledby="ps-h">
+  <div class="ps-head">
+    <h1 id="ps-h" class="text-h1 m-0 text-balance">Start free. Go as far as you need.</h1>
+    <p class="ps-lede m-0">Take the steps in order, and stop after any of them. Built your app with AI? <a href={links.fixAppPage}>Start with the app fix</a>.</p>
   </div>
-  <div class="pt-visual" aria-hidden="true">
-    <Stage ground="bands" class="pt-stage">
-      <div class="pt-card">
-        <div class="pt-scale"><span>Week 1</span><span>Week 7</span></div>
-        <div class="pt-bars">
-          <div class="pt-row"><span class="pt-bar pt-audit"></span><span class="pt-beside">Free audit</span></div>
-          <div class="pt-row"><span class="pt-bar pt-sprint">AI-ready sprint</span></div>
-          <div class="pt-row"><span class="pt-bar pt-partner">Systems partner</span></div>
-        </div>
-      </div>
-    </Stage>
-  </div>
+  <ol class="ps-steps" role="list">
+    <li class="ps-step ps-start">
+      <p class="ps-when m-0">1 week</p>
+      <h2 class="text-h3 m-0">Free audit</h2>
+      <p class="ps-text m-0">See what drifted and what to fix first.</p>
+      <p class="ps-price text-h3 m-0">Free</p>
+      <Button href={links.startAudit} {...out}>Get a free audit<span class="sr-only"> (opens in a new tab)</span></Button>
+    </li>
+    <li class="ps-step ps-project">
+      <p class="ps-when m-0">{Math.min(...weeks)} to {Math.max(...weeks)} weeks</p>
+      <h2 class="text-h3 m-0">Project</h2>
+      <p class="ps-text m-0">We fix it: an app, a design system or one AI feature.</p>
+      <p class="ps-price text-h3 m-0">From {lowest.priceLabel}</p>
+      <Button variant="on-band" href="#offers">See projects</Button>
+    </li>
+    <li class="ps-step ps-partner">
+      <p class="ps-when m-0">Month to month</p>
+      <h2 class="text-h3 m-0">{partner.name}</h2>
+      <p class="ps-text m-0">We stay on your team, so design keeps up with the product.</p>
+      <p class="ps-price text-h3 m-0">From {partner.priceLabel} a {partner.per}</p>
+      <Button variant="on-band" href={links.bookCall} {...out}>Book a call<span class="sr-only"> (opens in a new tab)</span></Button>
+    </li>
+  </ol>
 </section>
 
 <style>
-  .pt {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--spacing-xl);
-    align-items: center;
-    padding-block: var(--spacing-lg) var(--spacing-3xl);
-  }
-  .pt-intro {
+  .ps {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-md);
+    gap: var(--spacing-lg);
+    padding-block: var(--spacing-lg) var(--spacing-3xl);
   }
-  .pt-lede {
-    max-width: 40ch;
+  .ps-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+  .ps-lede {
     font-size: var(--text-lead);
     line-height: var(--text-lead--line-height);
-    font-weight: var(--text-lead--font-weight);
     letter-spacing: var(--text-lead--letter-spacing);
+    color: var(--color-ink-2);
     text-wrap: pretty;
   }
-  .pt-lede a {
-    color: inherit;
+  .ps-lede a {
+    color: var(--color-ink);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .pt-ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-xs);
-  }
-
-  /* ---------- the picture: ten columns, one per week, the last three for what comes after ---------- */
-  .pt-card {
-    --cols: repeat(10, minmax(0, 1fr));
-    overflow: hidden;
-    padding: var(--spacing-sm);
-    border-radius: var(--radius-code);
-    background: var(--color-page);
-    box-shadow: var(--shadow-window);
-    color: var(--color-ink);
-  }
-  .pt-scale {
+  .ps-steps {
     display: grid;
-    grid-template-columns: var(--cols);
-    padding-bottom: var(--spacing-xs);
-    border-bottom: 1px solid var(--color-line);
-    font-size: var(--text-body-sm);
-    color: var(--color-muted);
-    white-space: nowrap;
-  }
-  .pt-scale span:first-child {
-    grid-column: 1 / 5;
-  }
-  /* it ends where the sprint ends */
-  .pt-scale span:last-child {
-    grid-column: 5 / 8;
-    justify-self: end;
-    font-weight: 500;
-    color: var(--color-ink);
-  }
-  .pt-bars {
-    display: grid;
-    gap: var(--spacing-2xs);
-    padding-top: var(--spacing-sm);
-  }
-  .pt-row {
-    display: grid;
-    grid-template-columns: var(--cols);
-    align-items: center;
-  }
-  .pt-bar {
-    display: flex;
-    align-items: center;
-    height: 72px;
-    padding-inline: var(--spacing-sm);
-    border-radius: 12px;
-    color: var(--color-navy);
-    font-weight: 500;
-    line-height: 1.25;
-  }
-  .pt-audit {
-    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-sm);
+    margin: 0;
     padding: 0;
-    background: var(--color-pink);
+    list-style: none;
   }
-  .pt-beside {
-    grid-column: 2 / -1;
-    padding-left: var(--spacing-xs);
-    font-weight: 500;
+  /* the steps are light in both themes, so the words and the button on them stay navy */
+  .ps-step {
+    --color-ink: var(--color-navy);
+    --color-on-ink: #ffffff;
+    --color-button-ring: rgb(8 27 48 / 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-2xs);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-panel);
+    color: var(--color-navy);
   }
-  .pt-sprint {
-    grid-column: 2 / 8;
+  .ps-start {
+    background: var(--color-pink-mist);
+  }
+  .ps-project {
+    background: var(--color-ice-soft);
+  }
+  .ps-partner {
     background: var(--color-ice);
-    font-size: var(--text-h4);
-    letter-spacing: var(--text-h4--letter-spacing);
   }
-  /* no end: it fades out */
-  .pt-partner {
-    grid-column: 8 / -1;
-    padding-inline: var(--spacing-xs) 0;
-    background: linear-gradient(to right, color-mix(in srgb, var(--color-ice) 45%, var(--color-page)), var(--color-page));
-    color: var(--color-ink);
+  .ps-when {
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
   }
-
-  /* the bars come in once, in time order */
-  @media (prefers-reduced-motion: no-preference) {
-    .pt-row {
-      animation: pt-in 500ms var(--ease-out) backwards;
-    }
-    .pt-row:nth-child(2) {
-      animation-delay: 200ms;
-      animation-duration: 800ms;
-    }
-    .pt-row:nth-child(3) {
-      animation-delay: 700ms;
-    }
+  .ps-text {
+    max-width: 32ch;
+    text-wrap: pretty;
   }
-  @keyframes pt-in {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0);
-    }
+  .ps-price {
+    margin-top: auto;
+    padding-block: var(--spacing-sm) var(--spacing-2xs);
   }
-
-  @media (min-width: 1024px) {
-    .pt {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (min-width: 900px) {
+    .ps {
       padding-top: var(--spacing-xl);
     }
-    .pt-visual :global(.stage) {
-      min-height: 440px;
+    /* each step stands higher than the one before */
+    .ps-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: end;
+    }
+    .ps-start {
+      min-height: 296px;
+    }
+    .ps-project {
+      min-height: 344px;
+    }
+    .ps-partner {
+      min-height: 392px;
     }
   }
 </style>
