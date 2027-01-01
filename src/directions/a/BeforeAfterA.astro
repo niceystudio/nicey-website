@@ -1,0 +1,273 @@
+---
+/**
+ * One screen of an invented invoicing app, before and after the fix. It is an example and says so; swap it for a real
+ * client's screen when there is one. The colors and radii of "before" are wrong on purpose, so they are written here and
+ * not taken from the tokens. Out of the Markdown twins (data-md-skip): the table below says the same in words.
+ */
+import SectionHead from '../../components/SectionHead.astro';
+---
+
+<section class="container-page ba" aria-labelledby="ba-head" data-md-skip>
+  <SectionHead id="ba-head" caption="Example">The same screen, before and after.</SectionHead>
+  <div class="ba-grid">
+    <figure class="ba-fig">
+      <div class="ba-stage">
+        <div class="ba-app is-before" role="img" aria-label="Before: an invoices screen with a purple gradient header, emoji, three different button styles and no clear next step.">
+          <div class="b-hero">
+            <b>✨ Welcome back, Alex! 👋</b>
+            <span>Manage your invoices effortlessly 🚀</span>
+            <i>Get Started</i>
+          </div>
+          <div class="b-stats">
+            <span class="b-s1"><em>💰 Revenue</em><b>$12,400</b></span>
+            <span class="b-s2"><em>📄 Invoices</em><b>24</b></span>
+            <span class="b-s3"><em>⚠️ Overdue</em><b>3</b></span>
+          </div>
+          <div class="b-row b-r1"><span>Acme Inc.</span><b>$2,400</b><i>PAID ✅</i></div>
+          <div class="b-row b-r2"><span>Northside</span><b>$860</b><i>View</i></div>
+          <div class="b-row b-r3"><span>Blue Oak</span><b>$1,150</b><i>Send Reminder</i></div>
+        </div>
+      </div>
+      <figcaption class="caption">Before: three button styles, three card styles and no clear next step.</figcaption>
+    </figure>
+    <figure class="ba-fig">
+      <div class="ba-stage">
+        <div class="ba-app is-after" role="img" aria-label="After: the same invoices screen with one button style, one list and the three overdue invoices first.">
+          <div class="a-top"><b>Invoices</b><i class="a-btn">New invoice</i></div>
+          <div class="a-alert"><span><b>3 invoices are overdue</b><em>$3,210 to collect</em></span><i class="a-btn a-btn--quiet">Send reminders</i></div>
+          <div class="a-list">
+            <div class="a-row a-head"><span>Client</span><span>Status</span><span>Amount</span></div>
+            <div class="a-row"><span>Blue Oak</span><span><i class="a-tag is-late">Overdue</i></span><b>$1,150</b></div>
+            <div class="a-row"><span>Northside</span><span><i class="a-tag">Sent</i></span><b>$860</b></div>
+            <div class="a-row"><span>Acme Inc.</span><span><i class="a-tag">Paid</i></span><b>$2,400</b></div>
+            <div class="a-row"><span>Fieldwork</span><span><i class="a-tag">Paid</i></span><b>$1,300</b></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="caption">After: one button, one list, and what needs attention comes first.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .ba {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
+  }
+  .ba-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-lg);
+  }
+  @media (min-width: 810px) {
+    .ba-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-md);
+    }
+  }
+  .ba-fig {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    margin: 0;
+  }
+  .ba-stage {
+    display: grid;
+    flex: 1;
+    padding: clamp(12px, 3vw, 32px);
+    border-radius: 24px;
+    background: var(--color-surface);
+  }
+  /* both screens are light in both themes: they are pictures of an app, not parts of this site */
+  .ba-app {
+    display: flex;
+    flex-direction: column;
+    min-height: 372px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #081b30;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .ba-app :is(i, em) {
+    font-style: normal;
+  }
+  .ba-app :is(b) {
+    font-weight: 600;
+  }
+
+  /* ---------- before ---------- */
+  .is-before {
+    gap: 10px;
+    padding: 12px;
+    background: #f5f3ff;
+    color: #1f2937;
+  }
+  .b-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 16px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #6d28d9, #c026d3);
+    box-shadow: 0 10px 24px rgb(109 40 217 / 0.35);
+    color: #ffffff;
+    text-align: center;
+  }
+  .b-hero b {
+    font-size: 18px;
+  }
+  .b-hero i {
+    margin-top: 8px;
+    padding: 6px 18px;
+    border-radius: 99px;
+    background: #ffffff;
+    color: #6d28d9;
+    font-weight: 700;
+  }
+  .b-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    text-align: center;
+  }
+  .b-stats span {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 2px;
+    background: #ffffff;
+  }
+  .b-stats em {
+    font-size: 11px;
+  }
+  .b-stats b {
+    font-size: 17px;
+  }
+  .b-s1 {
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.12);
+  }
+  .b-s2 {
+    border: 2px solid #a78bfa;
+    border-radius: 6px;
+  }
+  .b-s3 {
+    border-radius: 12px;
+    background: #fee2e2 !important;
+  }
+  .b-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #ffffff;
+  }
+  .b-row span {
+    flex: 1;
+  }
+  .b-row i {
+    white-space: nowrap;
+  }
+  .b-r1 {
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+  }
+  .b-r1 i {
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .b-r2 {
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+  }
+  .b-r2 i {
+    color: #2563eb;
+    text-decoration: underline;
+  }
+  .b-r3 {
+    border-left: 4px solid #b91c1c;
+  }
+  .b-r3 i {
+    padding: 7px 10px;
+    border-radius: 3px;
+    background: #b91c1c;
+    color: #ffffff;
+  }
+
+  /* ---------- after ---------- */
+  .is-after {
+    gap: 16px;
+    padding: 20px;
+  }
+  .a-top,
+  .a-alert {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .a-top b {
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+  .a-btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #081b30;
+    color: #ffffff;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .a-btn--quiet {
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px rgb(8 27 48 / 0.2);
+    color: #081b30;
+  }
+  .a-alert {
+    padding: 12px;
+    border-radius: 8px;
+    background: #d3eafa;
+  }
+  .a-alert span {
+    display: flex;
+    flex-direction: column;
+  }
+  .a-alert em,
+  .a-head {
+    color: #3d4d5e;
+  }
+  .a-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px 64px;
+    align-items: center;
+    padding-block: 12px;
+    border-top: 1px solid rgb(8 27 48 / 0.1);
+  }
+  .a-head {
+    padding-block: 0 8px;
+    border-top: 0;
+    font-size: 12px;
+  }
+  .a-row > :last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .a-tag {
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #f3f3f3;
+    font-size: 12px;
+  }
+  .a-tag.is-late {
+    background: #ffebf7;
+    color: #7a2f5f;
+  }
+</style>

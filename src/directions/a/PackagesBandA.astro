@@ -11,7 +11,7 @@ import Button from '../../components/ui/Button.astro';
   <SectionHead id="pb-head" caption="Packages">Fixed scope. Fixed price. Fixed date.</SectionHead>
   <ul class="pb-cards" role="list">
     {packages.map((p) => (
-      <li>
+      <li class={p.id === 'ai-ready-sprint' ? 'pb-main' : undefined}>
         <Card title={p.name} href={packageHref(p.id)} tone={p.id === 'ai-ready-sprint' ? 'accent' : 'plain'}>
           <p>{p.outcome}</p>
           <Figure value={p.priceLabel} size="sm" class="pb-price">{p.per ? `per ${p.per}` : p.time}</Figure>
@@ -41,11 +41,21 @@ import Button from '../../components/ui/Button.astro';
     .pb-cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    /* five cards: the sprint takes a row of its own, so none is left alone */
+    .pb-main {
+      grid-column: 1 / -1;
+    }
   }
   @media (min-width: 1100px) {
     .pb-cards {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: var(--spacing-sm);
+    }
+    .pb-cards li {
+      grid-column: span 2;
+    }
+    .pb-cards li:nth-child(n + 4) {
+      grid-column: span 3;
     }
   }
   /* prices share one line across the row, however long the text above is */
