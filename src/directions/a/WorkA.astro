@@ -1,7 +1,8 @@
 ---
 /**
  * Homepage work: one row per client, name on the left, what we did on the right. A row with a case study is a link and
- * shows a picture beside the cursor on hover; the others say that the case study is on its way.
+ * shows a picture beside the cursor on hover; the others say that the case study is on its way. With `site`, the name goes
+ * to the client's website and the rest of the row to the case study.
  */
 import SectionHead from '../../components/SectionHead.astro';
 import { links } from '../../data/links';
@@ -12,6 +13,8 @@ interface Row {
   description: string;
   /** null: the case study is still being made, so the row isn't a link */
   href: string | null;
+  /** the client's website, linked from the name */
+  site?: string;
   preview?: { src: string; poster?: string; width: number; height: number };
 }
 
@@ -20,6 +23,7 @@ const rows: Row[] = [
     name: 'QBench',
     meta: 'Design system + product · LIMS',
     href: links.work.qbench,
+    site: 'https://qbench.com',
     preview: { src: '/work/qbench/product.webp', width: 320, height: 197 },
     description: 'Years of drift, now one token system. Plus a status workflow, shipped as an MVP.',
   },
@@ -56,19 +60,27 @@ const rows: Row[] = [
   <ul class="wk-list" role="list">
     {
       rows.map((r) => {
-        const Tag = r.href ? 'a' : 'div';
+        const Tag = r.href && !r.site ? 'a' : 'div';
         return (
           <li id={`work-${r.name.toLowerCase()}`}>
-            <Tag href={r.href ?? undefined} class:list={['wk-row', r.href && 'wk-row--link']} data-wk={r.preview && r.name}>
+            <Tag href={r.site ? undefined : (r.href ?? undefined)} class:list={['wk-row', r.href && 'wk-row--link']} data-wk={r.preview && r.name}>
               <span class="wk-who">
-                <span class="wk-name">{r.name}</span>
+                <span class="wk-name">
+                  {r.site ? <a href={r.site} class="wk-site" target="_blank" rel="noopener">{r.name}<span class="sr-only"> website (opens in a new tab)</span></a> : r.name}
+                </span>
                 <span class="caption-sm text-ink-2">{r.meta}</span>
               </span>
               <span class="wk-what">
                 <span>{r.description}</span>
                 {!r.href && <span class="wk-soon">Case study in progress</span>}
               </span>
-              {r.href && <span class="wk-arr" aria-hidden="true">→</span>}
+              {r.href && !r.site && <span class="wk-arr" aria-hidden="true">→</span>}
+              {r.href && r.site && (
+                <a href={r.href} class="wk-go">
+                  <span class="sr-only">{r.name} case study</span>
+                  <span class="wk-arr" aria-hidden="true">→</span>
+                </a>
+              )}
             </Tag>
           </li>
         );
@@ -150,9 +162,43 @@ const rows: Row[] = [
     line-height: 1;
     transition: transform 200ms var(--ease-out);
   }
-  .wk-row--link:focus-visible {
+  .wk-row--link:focus-visible,
+  .wk-go:focus-visible::after {
     outline: 2px solid var(--color-focus);
     outline-offset: -2px;
+  }
+  /* two links in one row: the case study link covers the row, the name stands above it */
+  .wk-row:has(.wk-go) {
+    position: relative;
+  }
+  .wk-go {
+    justify-self: end;
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+  }
+  .wk-go::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  .wk-name:has(.wk-site) {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+  }
+  .wk-site {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+  .wk-site:hover {
+    text-decoration-thickness: 2px;
+  }
+  .wk-site:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .wk-row--link:hover .wk-name {
@@ -171,7 +217,8 @@ const rows: Row[] = [
       grid-column: 1;
       grid-row: 2;
     }
-    .wk-arr {
+    .wk-row > .wk-arr,
+    .wk-go {
       grid-column: 2;
       grid-row: 1;
     }

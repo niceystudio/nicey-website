@@ -10,6 +10,7 @@
 import './a.css';
 import { SITE } from '../../lib/site';
 import { caseMarkdown } from '../../lib/case-markdown';
+import { inlineLinks } from '../../lib/inline-links';
 import { caseCovers, caseHref, getCaseStudy, hasGap, nextPublished, type CaseStudy } from '../../data/case-studies';
 import { founder } from '../../data/people';
 import type { Tint } from '../../lib/light-field';
@@ -95,7 +96,7 @@ const team = [
             {c.facts.filter((f) => f.term !== 'Result').map((f) => (
               <div>
                 <dt class="label text-ink-2">{f.term}</dt>
-                <dd class="m-0">{f.detail}</dd>
+                <dd class="m-0" set:html={inlineLinks(f.detail)} />
               </div>
             ))}
           </dl>
@@ -103,7 +104,7 @@ const team = [
             {story.map((b) => (
               <div class="cp-story-block">
                 <h3 class="m-0 text-h3">{b.h}</h3>
-                {b.ps.map((p) => <p class="m-0">{p}</p>)}
+                {b.ps.map((p) => <p class="m-0" set:html={inlineLinks(p)} />)}
               </div>
             ))}
           </div>
@@ -174,13 +175,14 @@ const team = [
     flex-direction: column;
     gap: var(--spacing-3xs);
   }
-  .cp-client {
+  /* global: links inside the copy come from inlineLinks */
+  :global(.cp-client) {
     color: inherit;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
   }
-  .cp-client:hover {
+  :global(.cp-client:hover) {
     text-decoration-thickness: 2px;
   }
   .cp-story {
