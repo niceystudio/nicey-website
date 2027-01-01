@@ -2,6 +2,9 @@
 /**
  * The top of /packages: three steps up, from free to monthly (Goran, 1 Jan). Each step is one choice with one button;
  * the rows right below say which project fits which problem. Prices come from packages.ts.
+ *
+ * On load the steps are one stack; the project slides out and rises, then the partner goes furthest and rises highest.
+ * On narrow screens they come in one after the other. No motion under reduced motion.
  */
 import { packages } from '../../data/packages';
 import { links } from '../../data/links';
@@ -69,6 +72,7 @@ const out = { target: '_blank', rel: 'noopener' };
     text-underline-offset: 4px;
   }
   .ps-steps {
+    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-sm);
@@ -86,17 +90,29 @@ const out = { target: '_blank', rel: 'noopener' };
     align-items: flex-start;
     gap: var(--spacing-2xs);
     padding: var(--spacing-md);
-    border-radius: var(--radius-panel);
+    position: relative;
     color: var(--color-navy);
   }
+  /* the colour is a layer of its own, so it can rise while the words stand still */
+  .ps-step::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: var(--radius-panel);
+    background: var(--bg);
+  }
   .ps-start {
-    background: var(--color-pink-mist);
+    --bg: var(--color-pink-mist);
+    z-index: 3;
   }
   .ps-project {
-    background: var(--color-ice-soft);
+    --bg: var(--color-ice-soft);
+    z-index: 2;
   }
   .ps-partner {
-    background: var(--color-ice);
+    --bg: var(--color-ice);
+    z-index: 1;
   }
   .ps-when {
     font-size: var(--text-body-sm);
@@ -127,6 +143,63 @@ const out = { target: '_blank', rel: 'noopener' };
     }
     .ps-partner {
       min-height: 392px;
+    }
+  }
+
+  /* ---------- the stack opens: --out is how many steps it travels, --rise how much higher it ends ---------- */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+    .ps-project {
+      --out: 1;
+      --rise: 48px;
+      --at: 250ms;
+      --go: 500ms;
+    }
+    .ps-partner {
+      --out: 2;
+      --rise: 96px;
+      --at: 500ms;
+      --go: 700ms;
+    }
+    .ps-step:not(.ps-start) {
+      animation: ps-slide var(--go) var(--ease-resolve) var(--at) backwards;
+    }
+    .ps-step:not(.ps-start)::before {
+      animation: ps-rise 450ms var(--ease-out) calc(var(--at) + var(--go) - 100ms) backwards;
+    }
+    .ps-step:not(.ps-start) > :global(*) {
+      animation: ps-show 300ms var(--ease-out) calc(var(--at) + var(--go)) backwards;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
+    .ps-step:not(.ps-start) {
+      animation: ps-up 450ms var(--ease-out) 150ms backwards;
+    }
+    .ps-partner.ps-step {
+      animation-delay: 300ms;
+    }
+  }
+  @keyframes ps-slide {
+    from {
+      transform: translateX(calc(var(--out) * (-100% - var(--spacing-sm))));
+    }
+  }
+  @keyframes ps-rise {
+    from {
+      clip-path: inset(var(--rise) 0 0 round var(--radius-panel));
+    }
+    to {
+      clip-path: inset(0 round var(--radius-panel));
+    }
+  }
+  @keyframes ps-show {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes ps-up {
+    from {
+      opacity: 0;
+      transform: translateY(32px);
     }
   }
 </style>
