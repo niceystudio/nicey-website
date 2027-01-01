@@ -1,0 +1,49 @@
+---
+/** /fix-ai-built-app: the package for apps built with AI, on a page of its own (Goran, 1 Jan). Content: FixAppBodyA. */
+import '../directions/a/a.css';
+import { SITE } from '../lib/site';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import SectionBar from '../components/SectionBar.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import FixAppBodyA from '../directions/a/FixAppBodyA.astro';
+import { fixAppFaq, fixAppPage, fixAppPackage } from '../data/fix-app-page';
+
+const site = Astro.site ?? SITE;
+const pageUrl = new URL(`/${fixAppPage.slug}`, site).href;
+const home = new URL('/', site).href;
+const mdHref = `/${fixAppPage.slug}.md`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      name: fixAppPage.name,
+      description: fixAppPage.metaDescription,
+      serviceType: 'Product design and UI cleanup',
+      url: pageUrl,
+      provider: { '@type': 'Organization', name: 'Nicey Studio', url: home },
+      offers: { '@type': 'Offer', price: fixAppPackage.price, priceCurrency: 'USD' },
+    },
+    { '@type': 'FAQPage', mainEntity: fixAppFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Nicey', item: home },
+        { '@type': 'ListItem', position: 2, name: fixAppPage.name, item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Base title={fixAppPage.metaTitle} description={fixAppPage.metaDescription} markdownHref={mdHref} jsonLd={jsonLd}>
+  <div class="dir-a">
+    <Header variant="case" overlay />
+    <SectionBar />
+    <main id="main" tabindex="-1" data-human>
+      <FixAppBodyA />
+    </main>
+    <SiteFooter mdHref={mdHref} directionA band="blue" />
+  </div>
+</Base>

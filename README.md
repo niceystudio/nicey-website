@@ -17,6 +17,7 @@ npm run build    # type check + production build
 | `/` homepage | `src/pages/index.astro` → `src/directions/a/HomeA.astro` |
 | `/work/<slug>` case studies | `src/pages/work/[slug].astro` → `src/components/case-study/CaseStudy.astro` |
 | `/design-systems`, `/product-design` service pages | `src/pages/design-systems.astro`, `product-design.astro` → `src/directions/a/ServicePageA.astro` |
+| `/fix-ai-built-app` package page | `src/pages/fix-ai-built-app.astro` → `src/directions/a/FixAppBodyA.astro`, copy in `src/data/fix-app-page.ts`, scope and price in `src/data/packages.ts` |
 | `/design-system-audit` free audit | `src/pages/design-system-audit.astro` → `src/directions/a/AuditBodyA.astro`, copy in `src/data/articles/design-system-audit.ts` |
 | `/design-system-cost` guide | `src/pages/design-system-cost.astro` → `src/directions/a/CostBodyA.astro`, copy in `src/data/articles/design-system-cost.ts` |
 | `/tools` | `src/pages/tools.astro`: every studio tool on one page, for the team. Unlisted |

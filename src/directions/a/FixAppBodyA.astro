@@ -1,0 +1,68 @@
+---
+/** /fix-ai-built-app content. Copy: src/data/fix-app-page.ts, package facts: src/data/packages.ts. The Markdown twin renders this component alone. */
+import { fixAppFaq, fixAppPackage, fixAppPage, fixes, fixOrSprint } from '../../data/fix-app-page';
+import { packageHref } from '../../data/packages';
+import { links } from '../../data/links';
+import Button from '../../components/ui/Button.astro';
+import Table from '../../components/ui/Table.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Faq from '../../components/Faq.astro';
+import PageHeroA from './PageHeroA.astro';
+import BeforeAfterA from './BeforeAfterA.astro';
+import PackageDetailA from './PackageDetailA.astro';
+import BookCallA from './BookCallA.astro';
+---
+
+<PageHeroA title={fixAppPage.h1} lede={fixAppPage.lede}>
+  <Button variant="on-band" href={links.bookCall} target="_blank" rel="noopener">
+    Book a call<span class="sr-only"> (opens in a new tab)</span>
+  </Button>
+  <Button variant="on-band-outline" href="#what-you-get">See what you get</Button>
+</PageHeroA>
+
+<BeforeAfterA />
+
+<section class="container-page fx-sec" aria-labelledby="fx-fixes">
+  <SectionHead id="fx-fixes">{fixes.heading}</SectionHead>
+  <Table boxed head={fixes.head} rows={fixes.rows} class="fx-pairs" />
+</section>
+
+<div class="container-page fx-detail">
+  <PackageDetailA pkg={fixAppPackage} id="what-you-get" heading="What you get" own />
+</div>
+
+<section class="container-page fx-sec" aria-labelledby="fx-or">
+  <SectionHead id="fx-or">{fixOrSprint.heading}</SectionHead>
+  <Table boxed head={fixOrSprint.head} rows={fixOrSprint.rows} />
+  <p class="fx-more m-0">Read more: <a href={packageHref('ai-ready-sprint')}>AI-ready sprint</a>, <a href="/packages">all packages</a></p>
+</section>
+
+<Faq items={fixAppFaq} heading="Questions about the fix" />
+<BookCallA />
+
+<style>
+  .fx-sec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    padding-bottom: var(--spacing-section);
+  }
+  /* two columns of equal weight: what you see, what you get */
+  @media (min-width: 810px) {
+    .fx-sec :global(.fx-pairs :is(th, td)) {
+      width: 50%;
+    }
+  }
+  .fx-detail {
+    padding-bottom: var(--spacing-section);
+  }
+  .fx-more {
+    color: var(--color-ink-2);
+    font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
+  }
+  .fx-more a {
+    color: var(--color-ink);
+    text-underline-offset: 4px;
+  }
+</style>

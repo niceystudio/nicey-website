@@ -10,7 +10,7 @@ export const productDesignArticle: Article = {
   caption: 'Field guide',
   title: 'Product design with AI in the loop: a practical guide',
   lede: 'How product design works now that prototypes cost minutes and coding agents can build what you draw: what changes in the process, how to design AI features people trust, and where design engineering fits.',
-  updated: '2026-12-26',
+  updated: '2027-01-01',
   author: founder.name,
   about: ['Product design', 'UX design', 'Design engineering', 'AI product design', 'AI-assisted prototyping', 'Design systems'],
   sections: [
@@ -65,6 +65,9 @@ export const productDesignArticle: Article = {
         },
         {
           p: 'That is why at Nicey <a href="/design-systems">design systems</a> are the primary practice and product design runs alongside it. In the <a href="/work/qbench-status-workflows">QBench status workflows</a> project, complex lab workflows were designed directly on the system we had built, so the new screens shipped consistent from day one.',
+        },
+        {
+          p: 'If the app was built with AI and has no system yet, start smaller: <a href="/fix-ai-built-app">fix the main screens and give the agent one set of rules</a>.',
         },
         {
           callout: 'A gap in the system found while designing a feature is the best kind of design system work: it is real, it is needed now, and it is tested before it ships.',

@@ -17,6 +17,7 @@ export const links = {
   /** the service pages (src/pages/design-systems.astro, product-design.astro) */
   /** the free audit's own page; on the homepage the buttons go to its #audit section instead */
   auditPage: '/design-system-audit',
+  fixAppPage: '/fix-ai-built-app',
   exploreDesignSystems: '/design-systems',
   exploreProductDesign: '/product-design',
   /** site footer and structured data: contact and profiles */

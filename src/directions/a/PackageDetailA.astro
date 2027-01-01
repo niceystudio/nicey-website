@@ -1,0 +1,114 @@
+---
+/** One package: who and how much on the left, what on the right. On /packages and on the package's own page. */
+import type { Package } from '../../data/packages';
+import Button from '../../components/ui/Button.astro';
+import Figure from '../../components/ui/Figure.astro';
+import Label from '../../components/ui/Label.astro';
+import List from '../../components/ui/List.astro';
+import Steps from '../../components/ui/Steps.astro';
+
+interface Props {
+  pkg: Package;
+  id?: string;
+  heading?: string;
+  /** on the package's own page: no links to read more about it */
+  own?: boolean;
+}
+const { pkg: p, id = p.id, heading = p.name, own = false } = Astro.props;
+---
+
+<section id={id} class="pk-detail" aria-labelledby={`${id}-h`}>
+  <div class="pk-side">
+    <h2 id={`${id}-h`} class="text-h2 m-0">{heading}</h2>
+    <p class="pk-out m-0">{p.outcome}</p>
+    <Figure value={p.priceLabel} size="sm">{p.per ? `per ${p.per}` : p.time}</Figure>
+    <Button href={p.cta.href} variant={p.id === 'ai-ready-sprint' ? 'primary' : 'secondary'} target={p.cta.external ? '_blank' : undefined} rel={p.cta.external ? 'noopener' : undefined}>
+      {p.cta.label}{p.cta.external && <span class="sr-only"> (opens in a new tab)</span>}
+    </Button>
+  </div>
+  <div class="pk-main">
+    <div class="pk-cols">
+      <div>
+        <Label as="h3">Included</Label>
+        <List items={p.includes} />
+      </div>
+      <div>
+        <Label as="h3">Not included</Label>
+        <List items={p.notIncluded} kind="out" />
+      </div>
+    </div>
+    {p.timeline && <Steps layout="list" items={p.timeline.map((t) => ({ when: t.when, name: t.what }))} />}
+    {p.proof && (
+      <Figure value={p.proof.value} size="sm">{p.proof.caption}{' '}<a href={p.proof.href}>Seen at {p.proof.source}</a></Figure>
+    )}
+    {!own && <p class="pk-offers m-0">Read more: {p.offers.map((o, j) => <>{j > 0 && ', '}<a href={o.href}>{o.label}</a></>)}</p>}
+  </div>
+</section>
+
+<style>
+  .pk-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-xl);
+    padding-block: var(--spacing-2xl);
+    border-top: 1px solid var(--color-line-strong);
+  }
+  .pk-side,
+  .pk-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+    min-width: 0;
+  }
+  .pk-main {
+    align-items: stretch;
+    gap: var(--spacing-xl);
+  }
+  .pk-out {
+    max-width: 36ch;
+    font-size: var(--text-body-lg);
+    letter-spacing: var(--text-body-lg--letter-spacing);
+    line-height: var(--text-body-lg--line-height);
+    color: var(--color-ink-2);
+  }
+  .pk-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-lg);
+  }
+  .pk-cols > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+  .pk-cols :global(h3) {
+    margin: 0;
+  }
+  @media (min-width: 640px) {
+    .pk-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pk-offers {
+    color: var(--color-ink-2);
+    font-size: var(--text-body-sm);
+    letter-spacing: var(--text-body-sm--letter-spacing);
+    line-height: var(--text-body--line-height);
+  }
+  .pk-offers a {
+    color: var(--color-ink);
+    text-underline-offset: 4px;
+  }
+  @media (min-width: 1024px) {
+    .pk-detail {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: var(--spacing-3xl);
+    }
+    .pk-side {
+      position: sticky;
+      top: 104px;
+      align-self: start;
+    }
+  }
+</style>
