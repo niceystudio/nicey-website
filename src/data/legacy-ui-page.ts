@@ -1,5 +1,6 @@
 /**
  * /modernize-legacy-ui: for teams with a legacy product that now ship faster with AI. Scope and prices come from packages.ts, QBench facts from case-studies.ts.
+ * The whole product is possible, but its price and time are only promised after the audit: products differ too much in size.
  * QBench is ongoing work since 2025, not a six week sprint: keep the two apart.
  */
 import { packages, type Package } from './packages';
@@ -46,19 +47,20 @@ export const legacyProof = {
 };
 
 export const legacySteps = {
-  heading: 'One area at a time, not a rewrite.',
+  heading: 'The whole product, one area at a time.',
   items: [
     { name: audit.name, text: `${audit.time}. Send your Figma file and see what drifted and what to fix first.` },
-    { name: `${sprint.name}, ${sprint.priceLabel}`, text: `${sprint.time}. Tokens, core components, agent rules and one real screen built on them.` },
-    { name: 'The rest of the product', text: `Your team moves the other screens over, area by area. Or we stay on for ${partner.priceLabel} a ${partner.per}.` },
+    { name: `${sprint.name}, ${sprint.priceLabel}`, text: `${sprint.time}. Tokens, core components, agent rules and the first real screen built on them.` },
+    { name: 'The rest of the product', text: 'The audit shows how big it is. You get a plan and a fixed price before you commit, or your team moves the screens over itself.' },
   ],
 };
 
 export const legacyFaq = [
   { q: 'Can we modernize a legacy UI without a full rewrite?', a: 'Yes. Tokens and core components come first, then one real screen. The other screens follow area by area, while the product stays live.' },
   { q: 'Do we have to stop shipping?', a: 'No. At QBench, the system and the redesign ran in parallel while the team kept shipping.' },
-  { q: 'Will every screen be fixed after the sprint?', a: 'No. You get the system and one screen built on it. Your team moves the rest over, or we do it with you.' },
+  { q: 'Will you fix the whole product?', a: 'Yes, if you want us to. The sprint builds the system and the first screen. The rest gets its own plan and fixed price, and you decide then.' },
+  { q: 'Why is there no price here for the whole product?', a: 'Because one product has twenty screens and another has hundreds. The free audit shows the real size, so we do not guess before it.' },
   { q: 'Does it work with Claude Code and Cursor?', a: 'Yes. The rules are files in your repo that any coding agent can read. The check runs even when an agent skips them.' },
   { q: 'Will you change our backend?', a: 'No. We work on the interface: tokens, components, screens and the rules for building them.' },
-  { q: 'Can our team run it without you?', a: 'Yes. We hand over the docs, the rules and the checks. Staying on with us is optional.' },
+  { q: 'Can our team run it without you?', a: `Yes. We hand over the docs, the rules and the checks. Staying on with us is optional, and costs ${partner.priceLabel} a ${partner.per}.` },
 ];

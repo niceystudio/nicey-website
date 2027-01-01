@@ -63,7 +63,7 @@ export const starts = {
 };
 
 export const regulatedFaq = [
-  { q: 'Which regulated fields have you worked in?', a: 'Lab software with QBench, legal tech with Clerky and insurance with Omnisafe.' },
+  { q: 'Which regulated fields have you worked in?', a: 'Lab software with QBench, clinical trial data with Rivia, legal tech with Clerky and insurance with Omnisafe.' },
   { q: 'Will you make us compliant with rules like 21 CFR Part 11?', a: 'No. Your quality team decides what is compliant. We design the steps they need, such as signatures, required fields and history, so people can follow them.' },
   { q: 'Can AI features work in a regulated product?', a: 'Yes, when a person stays in control. We design approvals, run history and review states, so people can see what the AI did and sign off.' },
   { q: 'Do we need a design system first?', a: 'No. If you have one, we design on it. If not, we build the parts the workflow needs.' },
