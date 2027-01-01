@@ -1,6 +1,6 @@
 # Nicey website
 
-Nicey Studio's site: a design systems studio. Built with [Astro](https://astro.build) and Tailwind, static, deployed on Vercel.
+Nicey Studio's site: an AI design systems agency. Built with [Astro](https://astro.build) and Tailwind, static, deployed on Vercel.
 
 ## Run it
 
