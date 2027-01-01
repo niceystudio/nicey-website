@@ -8,6 +8,8 @@ import { links } from './links';
 export interface Package {
   id: 'free-audit' | 'ai-built-app' | 'ai-ready-sprint' | 'ai-feature' | 'systems-partner';
   name: string;
+  /** the service it belongs to: the homepage lists the packages under these two */
+  service: 'design-systems' | 'product-design';
   /** what the client has at the end, one line */
   outcome: string;
   for: string;
@@ -35,6 +37,7 @@ export const packages: Package[] = [
   {
     id: 'free-audit',
     name: 'Free audit',
+    service: 'design-systems',
     outcome: 'You know what drifted and what to fix first.',
     for: 'Any team with a Figma file.',
     priceLabel: 'Free',
@@ -50,6 +53,7 @@ export const packages: Package[] = [
   {
     id: 'ai-built-app',
     name: 'Fix your AI-built app',
+    service: 'product-design',
     outcome: 'Your app looks like a real product, and the next screen your agent builds fits in.',
     for: 'Founders with a working app built with AI.',
     priceLabel: '$9,000',
@@ -78,6 +82,7 @@ export const packages: Package[] = [
   {
     id: 'ai-ready-sprint',
     name: 'AI-ready sprint',
+    service: 'design-systems',
     outcome: 'Your team and its coding agents build on one system, in Figma and in code.',
     for: 'SaaS teams with years of UI drift.',
     priceLabel: '$24,000',
@@ -112,6 +117,7 @@ export const packages: Package[] = [
   {
     id: 'ai-feature',
     name: 'AI feature on your system',
+    service: 'product-design',
     outcome: 'One AI feature, designed and shipped in your code, with the controls people need to trust it.',
     for: 'Teams adding AI to their product.',
     priceLabel: '$15,000',
@@ -136,6 +142,7 @@ export const packages: Package[] = [
   {
     id: 'systems-partner',
     name: 'Systems partner',
+    service: 'design-systems',
     outcome: 'Your system keeps up with the product, without a systems hire.',
     for: 'Teams after a sprint.',
     priceLabel: '$6,000',
