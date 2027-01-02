@@ -68,7 +68,7 @@ const other = p.slug === 'design-systems'
             </Stage>
           )}
           {o.proof && (
-            <Figure value={o.proof.value} size="sm">
+            <Figure value={o.proof.value} size="sm" words>
               {o.proof.caption}{' '}{o.proof.href && <a href={o.proof.href}>Seen at {o.proof.source}</a>}
             </Figure>
           )}
@@ -84,7 +84,7 @@ const other = p.slug === 'design-systems'
     <section id="results" aria-labelledby="sv-num-head" class="container-page sv-sec">
       <SectionHead id="sv-num-head" headingClass="max-w-[18ch]">{p.numbers.heading}</SectionHead>
       <div class="sv-nums">
-        {p.numbers.items.map((n) => <Figure value={n.value}>{n.label}</Figure>)}
+        {p.numbers.items.map((n) => <Figure value={n.value} words>{n.label}</Figure>)}
       </div>
       <Button href={p.numbers.link.href} variant="secondary" class="sv-more">{p.numbers.link.label}</Button>
     </section>

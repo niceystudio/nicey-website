@@ -27,7 +27,7 @@ import Table from '../components/ui/Table.astro';
 import Stage from '../components/ui/Stage.astro';
 import Media from '../components/ui/Media.astro';
 import { designSystemsPage, productDesignPage } from '../data/service-pages';
-import { publishedCaseStudies, caseHref } from '../data/case-studies';
+import { publishedCaseStudies, caseHref, getCaseStudy } from '../data/case-studies';
 import { RULES } from '../data/brand-rules';
 import { byGroup, colorFamilies, tokens } from '../lib/design-tokens';
 import { components, usedIn } from '../lib/design-components';
@@ -341,7 +341,10 @@ const px = (v: string) => (/^\d+px$/.test(v) ? Number(v.replace('px', '')) : 0);
             <code class="br-val">{file('Figure')}</code>
           </header>
           <div class="br-sheet br-grid4">
-            {designSystemsPage.numbers!.items.map((n) => <Figure value={n.value}>{n.label}</Figure>)}
+            {getCaseStudy('qbench-status-workflows').numbers.map((n) => <Figure value={n.value}>{n.label}</Figure>)}
+          </div>
+          <div class="br-sheet br-grid3">
+            {designSystemsPage.numbers!.items.map((n) => <Figure value={n.value} words>{n.label}</Figure>)}
           </div>
           <div class="br-sheet br-grid4">
             <Figure value="Free" size="sm">Inside a card, or beside text.</Figure>

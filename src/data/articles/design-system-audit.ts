@@ -99,7 +99,7 @@ export const auditArticle: Article = {
             ],
           },
         },
-        { p: 'In the QBench library, components depended on 11 outside libraries through 1,071 references. After the cleanup there were none. <a href="/work/qbench-design-system">See the QBench case study</a>.' },
+        { p: 'In the QBench library, components depended on files outside the system, so a change in one could quietly break another. After the cleanup, everything lives in one library. <a href="/work/qbench-design-system">See the QBench case study</a>.' },
       ],
     },
     {

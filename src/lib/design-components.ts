@@ -52,8 +52,8 @@ export const components: Component[] = [
   {
     name: 'Figure',
     file: 'src/components/ui/Figure.astro',
-    what: 'A number that carries a point: a result, a count, a price. Only real numbers, always with a line that says what they are.',
-    api: ['value; unit: small text after it', "size: 'lg' for a row of results | 'sm' inside a card or beside text", 'slot: one short line, links allowed'],
+    what: 'A number that carries a point, or a few words on what changed for the client’s team. Only real numbers a buyer would repeat, always with a line that says what they are.',
+    api: ['value; unit: small text after it', 'words: the value is a short phrase, at heading size', "size: 'lg' for a row of results | 'sm' inside a card or beside text", 'slot: one short line, links allowed'],
   },
   {
     name: 'List',

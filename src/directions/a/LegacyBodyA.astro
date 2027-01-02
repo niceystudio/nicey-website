@@ -33,7 +33,7 @@ import BookCallA from './BookCallA.astro';
 <SectionA id="lg-proof" heading={legacyProof.heading} caption={legacyProof.caption}>
   <p class="lg-text m-0">{legacyProof.text}</p>
   <div class="lg-figs">
-    {legacyProof.items.map((n) => <Figure value={n.value} size="sm">{n.label}</Figure>)}
+    {legacyProof.items.map((n) => <Figure value={n.value} size="sm" words>{n.label}</Figure>)}
   </div>
   <Button variant="secondary" href={legacyProof.link.href}>{legacyProof.link.label}</Button>
 </SectionA>

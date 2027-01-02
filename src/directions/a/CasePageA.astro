@@ -110,7 +110,7 @@ const team = [
           </div>
         </div>
         <div class="cp-nums">
-          {s.numbers.map((n) => <Figure value={n.value}>{n.label}</Figure>)}
+          {s.numbers.map((n) => <Figure value={n.benefit ?? n.value} words={!!n.benefit}>{n.evidence ?? n.label}</Figure>)}
         </div>
       </section>
 
