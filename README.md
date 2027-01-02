@@ -29,6 +29,8 @@ npm run build    # type check + production build
 | `/ai-ready.md` | the self-check prompt's checklist |
 | `/llms.txt`, `/sitemap.xml`, `/robots.txt` | generated in `src/pages` |
 
+Search engines index only the pages in the sitemap. Team and utility pages set `noindex` on their layout; the agent files (`.md`, `llms.txt`, `llms-full.txt`, `tokens.json`) get it as a header in `vercel.json`. Don't block any of them in `robots.txt`: a blocked page's `noindex` is never read.
+
 ## Where to change things
 
 - **Case study text and client facts:** `src/data/case-studies.ts` (each study's `client` holds the card, overview, challenge and result; lorem marks what is still to write). A study with `wip: true` has no page yet.

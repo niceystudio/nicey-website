@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    { "source": "/(.*)\\.md", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/(llms|llms-full)\\.txt", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
+    { "source": "/tokens\\.json", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ]
+}
