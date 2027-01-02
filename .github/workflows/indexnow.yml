@@ -1,0 +1,34 @@
+# After a merge to master goes live, send the changed pages to IndexNow. Run by hand to send every page.
+name: IndexNow
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for the Vercel deploy
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" --jq '[.statuses[] | select(.context == "Vercel")][0].state')
+            [ "$state" = success ] && exit 0
+            case "$state" in failure|error) break ;; esac
+            sleep 15
+          done
+          echo "Vercel deploy did not succeed (last state: $state)"
+          exit 1
+      - run: node scripts/indexnow.mjs ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }}
