@@ -111,7 +111,8 @@ export interface CaseStudy {
     | { kind: 'image'; placeholder: string; src?: Shot; alt?: string }
     | { kind: 'audit'; heading: string; text: string; cta: string };
   numbersHeading: string;
-  numbers: { value: string; label: string; meaning: string }[];
+  /** with `benefit`, the page leads with what the team gained and `evidence` carries the number under it (Goran, 2 Jan) */
+  numbers: { value: string; label: string; meaning: string; benefit?: string; evidence?: string }[];
   /** a custom visual on the right of the hero */
   heroVisual?: 'qbench-build' | 'qbench-status' | 'everbreed';
   /** one line above the hero visual that says what it shows */
@@ -224,7 +225,7 @@ export const caseStudies: CaseStudy[] = [
         { term: 'Industry', detail: 'Lab software (LIMS), B2B SaaS' },
         { term: 'Year', detail: '2025 – ongoing' },
         { term: 'The work', detail: 'Design system, tokens, component docs, AI agent skills' },
-        { term: 'Result', detail: '1,071 → 0 references to libraries outside the Foundation' },
+        { term: 'Result', detail: 'One library: a change reaches every component, and no outside file can break it' },
       ],
       related: { slug: 'qbench-status-workflows', label: 'QBench status workflows' },
       challenge: [
@@ -254,16 +255,15 @@ export const caseStudies: CaseStudy[] = [
         value: '1,071 → 0',
         label: 'references to libraries outside the Foundation',
         meaning: 'So design and code pull from one source, and nothing breaks when an outside file changes.',
-      },
-      {
-        value: '11 → 0',
-        label: 'external libraries the components depended on',
-        meaning: 'So the library no longer leans on files nobody maintains.',
+        benefit: 'Nothing breaks when an outside file changes',
+        evidence: 'The library had 1,071 references to outside files. Now it has none.',
       },
       {
         value: '2 files → 1',
         label: 'for tokens and components',
         meaning: 'So a change to a token reaches every component on its own.',
+        benefit: 'One change reaches every component',
+        evidence: 'Tokens and components moved from two files into one.',
       },
     ],
     chapters: [
@@ -793,7 +793,7 @@ export const caseStudies: CaseStudy[] = [
         { term: 'Industry', detail: 'Agtech: breeding management, web and mobile' },
         { term: 'Year', detail: '2025 – ongoing' },
         { term: 'The work', detail: 'Design system: DS Desktop and DS Mobile, tokens, code sync' },
-        { term: 'Result', detail: '53 → 0 tokens out of sync between Figma and code' },
+        { term: 'Result', detail: 'The code matches the design, and nobody keeps the config by hand' },
       ],
       challenge: [
         '53 tokens were out of sync between Figma and code, and 210 token aliases were written by hand to bridge the gap.',
@@ -820,21 +820,15 @@ export const caseStudies: CaseStudy[] = [
         value: '53 → 0',
         label: 'tokens out of sync between Figma and code',
         meaning: 'So engineers can trust that the code matches the design.',
+        benefit: 'Engineers can trust that the code matches the design',
+        evidence: '53 tokens were out of sync between Figma and code. Now none are.',
       },
       {
         value: '210 → 0',
         label: 'hand-written token aliases',
         meaning: 'So the utility config is generated from Figma, not kept by hand.',
-      },
-      {
-        value: '302 / 302',
-        label: 'tokens with a code name and a scope',
-        meaning: 'So code reads the system mechanically. Nothing was renamed.',
-      },
-      {
-        value: '144 → 72',
-        label: 'button variants',
-        meaning: 'So Focus and Pressed were added without doubling the matrix.',
+        benefit: 'Nobody updates the config by hand',
+        evidence: '210 hand-written aliases are gone. The config is generated from Figma.',
       },
     ],
     chapters: [

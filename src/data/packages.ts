@@ -124,7 +124,7 @@ export const packages: Package[] = [
       { label: 'Component library', href: '/design-systems#component-library-figma-to-code' },
       { label: 'AI-ready documentation', href: '/design-systems#ai-ready-documentation' },
     ],
-    proof: { value: '1,071 → 0', caption: 'references to outside libraries, repointed to the system.', href: '/work/qbench-design-system', source: 'QBench' },
+    proof: { value: 'No stop in shipping', caption: 'The product kept shipping while its system was rebuilt.', href: '/work/qbench-design-system', source: 'QBench' },
     cta: call,
   },
   {

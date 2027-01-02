@@ -137,7 +137,7 @@ export const homeArticle: Article = {
           },
         },
         {
-          p: 'We migrate in slices instead of a big-bang rewrite. The pilot surface is something from your own roadmap, so the first thing the system produces is a feature you were going to ship anyway. See it applied in the <a href="/work/qbench-design-system">QBench design system case study</a>, where 1,071 references to outside libraries went to zero.',
+          p: 'We migrate in slices instead of a big-bang rewrite. The pilot surface is something from your own roadmap, so the first thing the system produces is a feature you were going to ship anyway. See it applied in the <a href="/work/qbench-design-system">QBench design system case study</a>, where the product kept shipping while its system was rebuilt.',
         },
       ],
     },

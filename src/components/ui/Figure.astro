@@ -1,22 +1,24 @@
 ---
 /**
- * A number that carries a point: a result, a count, a price.
+ * A number that carries a point: a result, a count, a price. Or, with `words`, what changed for the client's team.
  *
  *   value    "1,071", "Free". Shrinks to stay on one line in a narrow column
  *   unit     small text after it ("/ month")
+ *   words    the value is a short phrase: heading size, and it wraps
  *   size     lg for a row of results · sm inside a card or beside a paragraph
  *   slot     one short line saying what the number is; links are fine
  */
 interface Props {
   value: string;
   unit?: string;
+  words?: boolean;
   size?: 'lg' | 'sm';
   class?: string;
 }
-const { value, unit, size = 'lg', class: cls } = Astro.props;
+const { value, unit, words = false, size = 'lg', class: cls } = Astro.props;
 ---
 
-<div class:list={['fig', `fig--${size}`, cls]}>
+<div class:list={['fig', `fig--${size}`, words && 'fig--words', cls]}>
   <p class="fig-v m-0">{value}{unit && <span class="fig-u"> {unit}</span>}</p>
   {Astro.slots.has('default') && <p class="fig-l m-0"><slot /></p>}
 </div>
@@ -45,6 +47,13 @@ const { value, unit, size = 'lg', class: cls } = Astro.props;
     font-size: min(var(--text-h2), 19cqi);
     letter-spacing: var(--text-h2--letter-spacing);
     line-height: var(--text-h2--line-height);
+  }
+  .fig--words .fig-v {
+    font-size: var(--text-h3);
+    letter-spacing: var(--text-h3--letter-spacing);
+    line-height: var(--text-h3--line-height);
+    white-space: normal;
+    text-wrap: balance;
   }
   .fig-u {
     font-family: var(--font-sans);

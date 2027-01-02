@@ -39,9 +39,9 @@ export const legacyProof = {
   heading: 'Lab software that kept shipping while the system changed.',
   text: 'QBench grew for years without a designer. We rebuilt its design system as one library that designers, developers and AI agents read the same way.',
   items: [
-    { value: '2 files → 1', label: 'for tokens and components, so a token change reaches every component' },
-    { value: '99.5%', label: 'of values bound to a token, across 1,610 component variants' },
-    { value: '243', label: 'components the agent may use, all from the published library' },
+    { value: 'Change it once', label: 'One change reaches every component that uses it.' },
+    { value: 'One area at a time', label: 'Engineers checked it on real screens before it rolled out.' },
+    { value: 'Approved parts only', label: 'Agents build with the components the team published.' },
   ],
   link: { href: links.work.qbench, label: 'Read the QBench case study' },
 };

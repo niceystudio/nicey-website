@@ -78,7 +78,10 @@ export function caseMarkdown(s: CaseStudy, url: string): string {
     }
     if (c.related) out.push(`## More for ${c.name}`, '', `- [${c.related.label}](${new URL(`/work/${c.related.slug}`, url).href})`, '');
   }
-  if ((!s.proofViz || s.proofViz === 'aliases') && s.numbers.length) {
+  const gains = s.numbers.filter((n) => n.benefit);
+  if (gains.length) {
+    out.push('## What the team gained', '', ...gains.map((n) => `- **${n.benefit}.** ${n.evidence}`), '');
+  } else if ((!s.proofViz || s.proofViz === 'aliases') && s.numbers.length) {
     out.push(`## ${s.numbersHeading}`, '', ...s.numbers.map((n) => `- **${n.value}** ${n.label}. ${n.meaning}`), '');
   }
   if (s.proofViz === 'surfaces') {

@@ -31,6 +31,7 @@ export interface Offer {
   body?: string[];
   youGet: string[];
   picture?: Picture;
+  /** what it changes for the team, and where we did it */
   proof?: { value: string; caption: string; href?: string; source?: string };
   cta?: { href: string; label: string };
 }
@@ -48,7 +49,7 @@ export interface ServicePage {
   heroImage: Picture;
   index: { caption: string; heading: string; intro: string };
   offers: Offer[];
-  /** big figures with a link to where they were measured */
+  /** what changes for the client's team, in words (Goran, 2 Jan: benefits, not counts of tokens), with a link to the work */
   numbers?: { caption: string; heading: string; items: { value: string; label: string }[]; link: { href: string; label: string } };
   /** case studies to point at (published slugs) */
   work: { caption: string; heading: string; slugs: string[] };
@@ -102,7 +103,7 @@ export const designSystemsPage: ServicePage = {
       lede: 'Every state drawn, one API across the library, and a map between Figma and code.',
       youGet: ['A Figma library with every state', 'Matching components in your stack', 'A doc page per component'],
       picture: { src: '/work/everbreed/pedigree-cover.webp', alt: 'Everbreed component library: the pedigree card in every size and for each sex', width: 1600, height: 1000 },
-      proof: { value: '28', caption: 'components focus with the same ring style.', href: '/work/qbench-design-system', source: 'QBench' },
+      proof: { value: 'Learn it once', caption: 'Components show keyboard focus the same way.', href: '/work/qbench-design-system', source: 'QBench' },
     },
     {
       id: 'ai-ready-documentation',
@@ -110,7 +111,7 @@ export const designSystemsPage: ServicePage = {
       headline: 'Written for the reader that never asks.',
       lede: 'Your designers, engineers and coding agents read the same words.',
       youGet: ['A description on every token and component', 'An agent rules file and allowed components', 'CI checks that catch off-system code'],
-      proof: { value: '243', caption: 'components the agent may use, all from the published library.', href: '/work/qbench-design-system', source: 'QBench' },
+      proof: { value: 'Approved parts only', caption: 'Agents build with the components the team published.', href: '/work/qbench-design-system', source: 'QBench' },
     },
     {
       id: 'embedded-partner',
@@ -130,13 +131,12 @@ export const designSystemsPage: ServicePage = {
     },
   ],
   numbers: {
-    caption: 'Measured, not described',
+    caption: 'What changes for your team',
     heading: 'What a finished system looks like.',
     items: [
-      { value: '1,071 → 0', label: 'references to outside libraries, repointed to the system' },
-      { value: '99.5%', label: 'of values bound to a token, across 1,610 component variants' },
-      { value: '2 files → 1', label: 'for tokens and components, so a token change reaches every component' },
-      { value: '716', label: 'layers fade with one opacity token when disabled' },
+      { value: 'Change one thing safely', label: 'Nothing breaks because a file somewhere else changed.' },
+      { value: 'Review the feature', label: 'Color and spacing are already decided.' },
+      { value: 'Change it once', label: 'Every component that uses it follows.' },
     ],
     link: { href: '/work/qbench-design-system', label: 'Read the QBench case study' },
   },

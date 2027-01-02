@@ -83,7 +83,7 @@ export const designSystemsArticle: Article = {
           },
         },
         {
-          p: 'The payoff is measurable. In the <a href="/work/qbench-design-system">QBench design system</a>, the agent may use 243 components, all from the published library, and a new screen passes a check for tokens from outside the library, raw colour or spacing values, and components outside the allowed list.',
+          p: 'The payoff is less cleanup, because the agent has less to guess. In the <a href="/work/qbench-design-system">QBench design system</a>, the agent may use 243 components, all from the published library, and a new screen passes a check for tokens from outside the library, raw colour or spacing values, and components outside the allowed list.',
         },
         {
           callout:
@@ -101,7 +101,7 @@ export const designSystemsArticle: Article = {
           p: 'Primitives answer “what values exist?” (<code translate="no">violet.500</code>, <code translate="no">space.4</code>). Semantic tokens answer “what is this for?” (<code translate="no">color.accent</code>, <code translate="no">border.critical.default</code>). Component tokens answer “what does this part use?” (<code translate="no">button.surface.primary.hover</code>). Themes and brands swap the semantic layer; components never have to change.',
         },
         {
-          p: 'At QBench the three layers came to 256 primitives and 178 semantic tokens, with component tokens on top, and 99.5% of values across 1,610 component variants are bound to a token.',
+          p: 'At QBench the three layers came to 256 primitives and 178 semantic tokens, with component tokens on top, and 99.5% of values across 1,610 component variants are bound to a token. In practice, a colour or spacing decision is made once and reaches every component that uses it.',
         },
         { h3: 'Metadata that makes tokens usable' },
         {
@@ -122,7 +122,7 @@ export const designSystemsArticle: Article = {
       blocks: [
         {
           list: [
-            '<strong>Every state.</strong> Default, hover, focus, pressed, disabled and error, not only default and hover. At QBench, 28 components share one focus ring and 716 layers fade with one opacity token when disabled.',
+            '<strong>Every state.</strong> Default, hover, focus, pressed, disabled and error, not only default and hover. At QBench, 28 components share one focus ring and 716 layers fade with one opacity token when disabled, so a state changed once changes everywhere.',
             '<strong>One component API.</strong> The same name for the state axis everywhere and one size scale everywhere, so an agent that learns Button already knows Input.',
             '<strong>Declared slots.</strong> Leading icon, trailing action and helper text are properties with types, not hidden layers.',
             '<strong>Tokens only.</strong> No raw fills, strokes, radii or shadows; effects come from styles or variables.',
@@ -186,7 +186,7 @@ export const designSystemsArticle: Article = {
         {
           list: [
             '<strong>Tokens first.</strong> Introduce semantic tokens and map current values onto them. Nothing changes visually yet, but every screen now has one place to change.',
-            '<strong>Repoint libraries.</strong> At QBench, 1,071 references to outside libraries were repointed to the system, and two files became one.',
+            '<strong>Repoint libraries.</strong> At QBench, 1,071 references to outside libraries were repointed to the system, and two files became one. A change outside the system can no longer break a component.',
             '<strong>Pilot surface.</strong> One real feature from the roadmap is built entirely through the system, and it has to pass a defect gate: T1 blocking, T2 architectural, T3 minor.',
             '<strong>Roll out by surface.</strong> Each next area migrates when it is next touched for product reasons, so migration rides on work you are already doing.',
           ],
